@@ -9,12 +9,20 @@
   // ------------------------------------------------------------- guias
   var GUIAS = [
     {
-      sigla: 'AP1+LGP1',
-      nome: 'AP1 + LGP1 — Ponte das 3 Notações',
-      desc: 'O mesmo algoritmo em pseudocódigo, Pascal e C++ — e onde a tradução cobra preço em prova.',
-      href: 'Algoritimos_e_linguagem_de_programacao_-_Linguagem_de_programacao_1/LGP-AP1-index.html',
+      sigla: 'AP1',
+      nome: 'Algoritmos e Programação 1',
+      desc: 'Lógica de programação, etapas de resolução de problemas, estruturas de controle, vetores, matrizes e modularização.',
+      href: 'algoritmos_e_programacao_1/AP1-index.html',
       cor: '#60A5FA',
-      tags: ['Pseudocódigo', 'Pascal', 'C++', 'Testes de mesa']
+      tags: ['Algoritmos', 'Pseudocódigo', 'Matrizes', 'Sub-rotinas']
+    },
+    {
+      sigla: 'LGP1',
+      nome: 'Linguagem de Programação 1',
+      desc: 'Fundamentos de C++: compilação, tipos e divisão inteira, precedência, decisão, laços, arrays e passagem por referência.',
+      href: 'linguagem_de_programacao_1/LGP1-index.html',
+      cor: '#38BDF8',
+      tags: ['C++', 'Tipos', 'Arrays', 'Funções &']
     },
     {
       sigla: 'ATC 1',
@@ -47,14 +55,6 @@
       href: 'Sistemas_operacionais/SO-index-p2.html',
       cor: '#4ADE80',
       tags: ['Memória virtual', 'E/S', 'chmod', 'Segurança']
-    },
-    {
-      sigla: 'CAD',
-      nome: 'Caderno de Exercícios Práticos',
-      desc: 'Bateria de exercícios práticos do semestre, para treinar as disciplinas lado a lado.',
-      href: 'caderno_de_exercicios_praticos_ifsp_ads.html',
-      cor: '#FBBF24',
-      tags: ['Exercícios', 'Prática', 'Revisão']
     }
   ];
 

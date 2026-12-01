@@ -44,13 +44,13 @@ GLOSSARIO = [
     {
         "sigla": "IFSP",
         "nome": "Instituto Federal de São Paulo",
-        "desc": "A instituição de ensino. O curso é o Técnico em Análise e "
+        "desc": "A instituição de ensino. O curso é o de Tecnologia em Análise e "
                 "Desenvolvimento de Sistemas (TADS), na modalidade EAD.",
     },
     {
         "sigla": "ADS",
         "nome": "Análise e Desenvolvimento de Sistemas",
-        "desc": "O curso técnico. Este site cobre o 1º semestre.",
+        "desc": "Curso superior de tecnologia. Este site cobre o 1º semestre.",
     },
     {
         "sigla": "AP1",
@@ -140,8 +140,8 @@ REFERENCIAS = [
         "nome": "Algoritmos e Programação 1",
         "cor": "#60A5FA",
         "guias": [
-            {"titulo": "AP1 + LGP1 — Guia Visual de Revisão",
-             "href": "Algoritimos_e_linguagem_de_programacao_-_Linguagem_de_programacao_1/LGP-AP1-index.html"},
+            {"titulo": "AP1 — Algoritmos e Programação 1",
+             "href": "algoritmos_e_programacao_1/AP1-index.html"},
         ],
         "principal": {
             "tipo": "Livro-texto",
@@ -204,14 +204,14 @@ REFERENCIAS = [
         "id": "lgp1",
         "sigla": "LGP1",
         "nome": "Linguagem de Programação 1",
-        "cor": "#60A5FA",
+        "cor": "#38BDF8",
         "guias": [
-            {"titulo": "AP1 + LGP1 — Guia Visual de Revisão",
-             "href": "Algoritimos_e_linguagem_de_programacao_-_Linguagem_de_programacao_1/LGP-AP1-index.html"},
+            {"titulo": "LGP1 — Linguagem de Programação 1 (C++)",
+             "href": "linguagem_de_programacao_1/LGP1-index.html"},
         ],
         "principal": {
             "tipo": "Livro-texto",
-            "citacao": "SAVITCH, John. C++ Absolutamente. São Paulo: Pearson "
+            "citacao": "SAVITCH, Walter. C++ Absolutamente. São Paulo: Pearson "
                        "Addison Wesley, 2004.",
             "nota": "Base bibliográfica indicada nos materiais de leitura das "
                     "etapas 4, 6 e 8 do curso (tradução brasileira de Absolute "
@@ -414,7 +414,7 @@ REFERENCIAS = [
                         "sistemas operacionais. Rio de Janeiro: LTC.",
              "nota": "Leitura complementar do Módulo 1 (Cap. 1 e 4), indicada pelo "
                     "roteiro do curso."},
-            {"citacao": "SILBERSCHATZ, Abraham; OSERMAN, Peter; GALL, Greg. "
+            {"citacao": "SILBERSCHATZ, Abraham; GALVIN, Peter Baer; GAGNE, Greg. "
                         "Fundamentos de sistemas operacionais. 9. ed. São Paulo: "
                         "Pearson.",
              "nota": "Leitura complementar do Módulo 2 (Cap. 8, 9, 10 e 11), "

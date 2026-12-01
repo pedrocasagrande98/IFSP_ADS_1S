@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP1 — Algoritmos e Programação 1 | Estudos ADS (IFSP)</title>
+  <meta name="description" content="Resumo teórico dos conteúdos de Algoritmos e Programação 1 (AP1) — 1º semestre de ADS no IFSP." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/style.css" />
+  <style>
+    :root { --page-accent: #60A5FA; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sec);
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      transition: background .15s, color .15s;
+    }
+    .nav-links a:hover { background: var(--bg-sub); color: var(--text-main); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .section-block {
+      margin-top: 40px;
+      scroll-margin-top: 78px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--page-accent);
+      background: var(--bg-sub);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      flex: none;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(18px, 2.4vw, 22px);
+      font-weight: 600;
+      letter-spacing: -.015em;
+    }
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .box + .box { margin-top: 14px; }
+    .grid-2 .box + .box,
+    .grid-3 .box + .box { margin-top: 0; }
+
+    .box h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      letter-spacing: -.01em;
+    }
+    .box h4 {
+      margin: 14px 0 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+    .box p {
+      margin: 0 0 10px;
+      font-size: 13.8px;
+      color: var(--text-sec);
+      line-height: 1.65;
+    }
+    .box p:last-child { margin-bottom: 0; }
+    .box ul, .box ol {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-sec);
+      font-size: 13.6px;
+    }
+    .box li { margin: 5px 0; line-height: 1.6; }
+    .box li strong { color: var(--text-main); font-weight: 600; }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .flow-step {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .flow-step .step-k {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--page-accent);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .flow-step strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+    .flow-step p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-sec);
+      line-height: 1.55;
+    }
+
+    pre {
+      margin: 10px 0 0;
+      padding: 14px 16px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.6px;
+      line-height: 1.65;
+      color: var(--text-bright);
+    }
+    pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+    .kw { color: #60A5FA; font-weight: 600; }
+    .cm { color: #71717A; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.2px;
+      min-width: 480px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-sub);
+      color: var(--text-bright);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    td { color: var(--text-sec); }
+    td strong { color: var(--text-main); }
+    tr:last-child td { border-bottom: 0; }
+
+    .note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--bg-sub);
+      border-left: 2px solid var(--page-accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 13.2px;
+      color: var(--text-sec);
+      line-height: 1.6;
+    }
+    .note strong { color: var(--text-main); }
+
+    .foot-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .foot-links a {
+      color: var(--text-sec);
+      text-decoration: none;
+      font-size: 12.8px;
+    }
+    .foot-links a:hover { color: var(--page-accent); text-decoration: underline; }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .flow { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .topbar-actions { width: 100%; justify-content: space-between; }
+      .nav-links { gap: 2px; }
+      .nav-links a { padding: 6px 8px; font-size: 12.4px; }
+      .box { padding: 16px; }
+      .section-head { flex-direction: column; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">AP1</span>
+    <span class="brand-txt">
+      <strong>Algoritmos e Programação 1</strong>
+      <small>IFSP ADS • 1º Semestre</small>
+    </span>
+  </a>
+  <div class="topbar-actions">
+    <nav class="nav-links" aria-label="Módulos de AP1">
+      <a href="#m1">1. Fundamentos</a>
+      <a href="#m2">2. Repetição e Vetores</a>
+      <a href="#m3">3. Matrizes e Sub-rotinas</a>
+    </nav>
+    <a class="btn-back" href="../index.html" title="Voltar ao Estudos ADS — IFSP 1º Semestre">← Início</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Algoritmos e Programação 1</h1>
+    <p class="lead">
+      A base conceitual de resolução de problemas computacionais antes da codificação: lógica de
+      programação, representação de algoritmos em pseudocódigo, estruturas de controle, coleções
+      homogêneas (vetores e matrizes) e modularização por sub-rotinas.
+    </p>
+    <div class="hero-meta">
+      <span class="tag">Livro-base: Ascencio &amp; Campos (3ª ed.)</span>
+      <span class="tag">Capítulos 1 e 3 a 8</span>
+      <span class="tag">Português Estruturado</span>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MÓDULO 1                                                              -->
+  <!-- ===================================================================== -->
+  <section class="section-block" id="m1">
+    <div class="section-head">
+      <span class="section-num">M1</span>
+      <div>
+        <h2>Fundamentos, Lógica e Estrutura Condicional</h2>
+        <p class="section-sub">Cap. 1 (p. 1–10), Cap. 3 (p. 19–20) e Cap. 4 (p. 53–55 — Tabela-verdade)</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="box">
+        <h3>O que é um algoritmo e as etapas até o programa</h3>
+        <p>
+          A finalidade de um computador é <strong>receber, manipular e armazenar dados</strong>.
+          Um <strong>algoritmo</strong> é uma sequência finita, ordenada e sem ambiguidades de passos
+          capaz de resolver um problema computacional em tempo finito. Antes de escrever qualquer
+          linha de código, a disciplina separa o desenvolvimento em três etapas:
+        </p>
+        <div class="flow">
+          <div class="flow-step">
+            <span class="step-k">Etapa 1</span>
+            <strong>Análise</strong>
+            <p>Compreender o problema e definir com precisão os dados de entrada, o processamento necessário e a saída esperada.</p>
+          </div>
+          <div class="flow-step">
+            <span class="step-k">Etapa 2</span>
+            <strong>Algoritmo</strong>
+            <p>Descrever a solução de forma independente de linguagem (descrição narrativa, fluxograma ou pseudocódigo).</p>
+          </div>
+          <div class="flow-step">
+            <span class="step-k">Etapa 3</span>
+            <strong>Codificação</strong>
+            <p>Traduzir o algoritmo validado para uma linguagem de programação — um programa é a codificação de um algoritmo.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h3>Formas de representação</h3>
+          <ul>
+            <li><strong>Descrição narrativa:</strong> passos em linguagem natural. Fácil de ler, mas sujeita a ambiguidades.</li>
+            <li><strong>Fluxograma:</strong> diagrama com blocos padronizados (início/fim, entrada/saída, processo e decisão).</li>
+            <li><strong>Português estruturado (pseudocódigo):</strong> notação formal próxima de uma linguagem real, mas focada na lógica.</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <h3>Memória, variáveis e tipos de dados</h3>
+          <p>
+            Variáveis são espaços nomeados na memória para guardar dados durante a execução.
+            No pseudocódigo da disciplina, os tipos primitivos são agrupados em três categorias:
+          </p>
+          <ul>
+            <li><strong>NUMÉRICO:</strong> valores inteiros ou reais usados em cálculos.</li>
+            <li><strong>LITERAL:</strong> caracteres isolados ou sequências de texto (strings).</li>
+            <li><strong>LÓGICO:</strong> valores booleanos (verdadeiro ou falso).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h3>Estrutura sequencial e identificadores</h3>
+          <p>
+            Os comandos são executados em ordem, de cima para baixo. A atribuição usa a seta
+            <code>←</code> ("recebe"), a entrada usa <code>LEIA</code> e a saída usa <code>ESCREVA</code>.
+          </p>
+          <ul>
+            <li>Identificadores começam por <strong>letra</strong> ou <code>_</code>.</li>
+            <li>Não podem conter espaços, caracteres especiais (<code>@ $ + - % !</code>) nem palavras reservadas.</li>
+          </ul>
+<pre><code><span class="kw">ALGORITMO</span>
+  <span class="kw">DECLARE</span> n1, n2, media <span class="kw">NUMÉRICO</span>
+  <span class="kw">LEIA</span> n1, n2
+  media ← (n1 + n2) / 2
+  <span class="kw">ESCREVA</span> "Média = ", media
+<span class="kw">FIM_ALGORITMO</span></code></pre>
+        </div>
+
+        <div class="box">
+          <h3>Estrutura condicional e tabela-verdade</h3>
+          <p>
+            Permite desviar o fluxo conforme uma expressão booleana. Na condicional <strong>simples</strong>
+            (<code>SE ... ENTÃO</code>), o bloco executa apenas se a condição for verdadeira; na
+            <strong>composta</strong> (<code>SE ... ENTÃO ... SENÃO</code>), exatamente um dos dois caminhos é executado.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>A</th>
+                  <th>B</th>
+                  <th>A E B (AND)</th>
+                  <th>A OU B (OR)</th>
+                  <th>NÃO A (NOT)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>V</td><td>V</td><td><strong>V</strong></td><td><strong>V</strong></td><td>F</td></tr>
+                <tr><td>V</td><td>F</td><td>F</td><td><strong>V</strong></td><td>F</td></tr>
+                <tr><td>F</td><td>V</td><td>F</td><td><strong>V</strong></td><td><strong>V</strong></td></tr>
+                <tr><td>F</td><td>F</td><td>F</td><td>F</td><td><strong>V</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            <strong>Regra de bloco:</strong> em pseudocódigo, <code>INÍCIO</code> e <code>FIM</code>
+            só são obrigatórios quando o ramo contém dois ou mais comandos.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MÓDULO 2                                                              -->
+  <!-- ===================================================================== -->
+  <section class="section-block" id="m2">
+    <div class="section-head">
+      <span class="section-num">M2</span>
+      <div>
+        <h2>Estruturas de Repetição e Vetores</h2>
+        <p class="section-sub">Cap. 5 (p. 95–100) e Cap. 6 (p. 151–155)</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="box">
+        <h3>Os três laços de repetição</h3>
+        <p>
+          Estruturas de repetição automatizam blocos que precisam rodar várias vezes. A escolha
+          depende de saber ou não o número de iterações e do momento em que a condição é testada:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Estrutura</th>
+                <th>Quando usar</th>
+                <th>Momento do teste</th>
+                <th>Mínimo de execuções</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>PARA</strong></td>
+                <td>Número conhecido de repetições (com <code>PASSO</code> opcional; padrão = 1).</td>
+                <td>Controlado por faixa (início → fim)</td>
+                <td>0 ou mais (conforme limites)</td>
+              </tr>
+              <tr>
+                <td><strong>ENQUANTO</strong></td>
+                <td>Número indefinido de repetições, sujeito a uma condição inicial.</td>
+                <td>No <strong>início</strong> (pré-testado)</td>
+                <td><strong>0 vezes</strong> (pode não entrar)</td>
+              </tr>
+              <tr>
+                <td><strong>REPITA … ATÉ</strong></td>
+                <td>Número indefinido, mas o bloco precisa rodar ao menos uma vez.</td>
+                <td>No <strong>final</strong> (pós-testado)</td>
+                <td><strong>Pelo menos 1 vez</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h3>Contador × Acumulador</h3>
+          <ul>
+            <li><strong>Contador:</strong> registra quantas vezes um evento ocorreu, somando um valor fixo (ex.: <code>cont ← cont + 1</code>). Sempre inicia em <code>0</code>.</li>
+            <li><strong>Acumulador:</strong> consolida o resultado de um cálculo ao longo das iterações (ex.: soma ou produto de valores lidos).</li>
+          </ul>
+          <p class="note">
+            <strong>Elemento neutro:</strong> todo acumulador precisa ser inicializado com o valor neutro
+            da operação — <code>0</code> para adição e <code>1</code> para multiplicação.
+          </p>
+        </div>
+
+        <div class="box">
+          <h3>Vetores (variável composta homogênea unidimensional)</h3>
+          <p>
+            Um <strong>vetor</strong> agrupa diversas posições do <strong>mesmo tipo</strong> sob um único
+            identificador, alocadas de forma sequencial na memória e diferenciadas por um <strong>índice</strong>.
+          </p>
+<pre><code><span class="kw">DECLARE</span> notas[5] <span class="kw">NUMÉRICO</span>
+<span class="kw">PARA</span> i ← 1 <span class="kw">ATÉ</span> 5 <span class="kw">FAÇA</span>
+  <span class="kw">LEIA</span> notas[i]
+<span class="kw">FIM_PARA</span></code></pre>
+          <p class="note">
+            <strong>Indexação na teoria:</strong> no pseudocódigo de AP1 (e em Pascal), os índices começam
+            em <code>1</code> (<code>1..N</code>). Nas linguagens da família C, começam em <code>0</code> (<code>0..N-1</code>).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MÓDULO 3                                                              -->
+  <!-- ===================================================================== -->
+  <section class="section-block" id="m3">
+    <div class="section-head">
+      <span class="section-num">M3</span>
+      <div>
+        <h2>Matrizes e Modularização (Sub-rotinas)</h2>
+        <p class="section-sub">Cap. 7 (p. 194–200) e Cap. 8 (p. 252–255)</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="grid-2">
+        <div class="box">
+          <h3>Matrizes (variável composta multidimensional)</h3>
+          <p>
+            Estende o conceito de vetor para duas ou mais dimensões (linha, coluna, profundidade).
+            Uma matriz <code>M[4, 5]</code> organiza 4 linhas × 5 colunas (20 posições do mesmo tipo)
+            e é percorrida com dois laços <code>PARA</code> aninhados.
+          </p>
+          <ul>
+            <li><strong>Por linha (Forma 1):</strong> laço externo varia linhas (<code>i</code>), interno varia colunas (<code>j</code>), acesso <code>M[i, j]</code>.</li>
+            <li><strong>Por coluna (Forma 2):</strong> laço externo varia colunas (<code>i</code>), interno varia linhas (<code>j</code>), acesso <code>M[j, i]</code>.</li>
+            <li><strong>Diagonal principal:</strong> elementos onde <code>i = j</code> (em matrizes quadradas).</li>
+          </ul>
+          <p class="note">
+            <strong>Busca de maior/menor:</strong> inicialize <code>maior ← M[1, 1]</code>, nunca com <code>0</code>,
+            para não falhar quando todos os elementos forem negativos.
+          </p>
+        </div>
+
+        <div class="box">
+          <h3>Modularização: Funções × Procedimentos</h3>
+          <p>
+            Modularizar significa dividir um algoritmo complexo em <strong>sub-rotinas</strong> menores,
+            reutilizáveis e mais fáceis de testar e manter. Durante a chamada, o algoritmo principal
+            fica <strong>suspenso</strong> e retoma exatamente do ponto em que parou.
+          </p>
+          <ul>
+            <li><strong>Função:</strong> calcula e devolve um valor escalar ao chamador via <code>RETORNE</code> (que encerra a sub-rotina imediatamente).</li>
+            <li><strong>Procedimento:</strong> executa uma sequência de ações (como exibir dados ou alterar parâmetros) sem retornar valor.</li>
+            <li><strong>Recursão:</strong> técnica em que uma sub-rotina chama a si mesma até atingir um <strong>caso base</strong>, desempilhando os resultados no retorno.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Parâmetros, escopo e passagem de dados</h3>
+        <p>
+          Os dados enviados na chamada são chamados de <strong>parâmetros reais (argumentos)</strong>;
+          as variáveis declaradas no cabeçalho da sub-rotina são os <strong>parâmetros formais</strong>.
+          A ligação entre eles é sempre <strong>posicional</strong> (pela ordem, não pelo nome).
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Conceito</th>
+                <th>Comportamento</th>
+                <th>Impacto prático</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Variável local</strong></td>
+                <td>Declarada dentro da sub-rotina; criada na chamada e destruída ao final.</td>
+                <td>Isola responsabilidades e evita efeitos colaterais.</td>
+              </tr>
+              <tr>
+                <td><strong>Variável global</strong></td>
+                <td>Declarada fora das sub-rotinas; visível em todo o algoritmo.</td>
+                <td>Uso excessivo dificulta manutenção e rastreamento de erros.</td>
+              </tr>
+              <tr>
+                <td><strong>Passagem por valor</strong></td>
+                <td>Envia uma cópia; o parâmetro se comporta como <strong>variável local</strong>.</td>
+                <td>Alterações internas <strong>não</strong> modificam a variável original.</td>
+              </tr>
+              <tr>
+                <td><strong>Passagem por referência</strong></td>
+                <td>Liga o parâmetro ao dado original (comportamento análogo a <strong>global</strong>).</td>
+                <td>Alterações internas <strong>persistem</strong> no chamador após o retorno.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>AP1 — Algoritmos e Programação 1 • Síntese teórica baseada nos roteiros e no livro-texto do semestre.</p>
+  <div class="foot-links">
+    <a href="../index.html#ref-ap1">Ver referências bibliográficas de AP1</a>
+    <a href="../linguagem_de_programacao_1/LGP1-index.html">Próxima: LGP1 — Linguagem de Programação 1 →</a>
+  </div>
+</footer>
+
+</body>
+</html>

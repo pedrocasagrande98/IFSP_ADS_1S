@@ -9,9 +9,8 @@ O repositório publica **apenas** arquivos de texto (`.html`, `.css`, `.js`) e
 texto de referência. **Nenhum PDF, MP3 ou recorte de livro vai para o
 repositório.**
 
-Motivo: as obras usadas no semestre são comercializadas. Publicar material
-protegido — mesmo em recorte — expõe o autor a problema legal, ainda que o
-acervo pessoal tenha sido obtido por download irregular.
+Motivo: as obras usadas no semestre são comercializadas e protegidas por
+direitos autorais, por isso nenhum recorte ou cópia é publicado aqui.
 
 Consequência prática: a aba **Referências** informa *qual* livro, *qual*
 edição e *quais* capítulos foram trabalhados, para que qualquer pessoa
@@ -33,8 +32,11 @@ Pages/                                     ← raiz do repositório no GitHub
 ├─ biblioteca/
 │  └─ index.html                           Página standalone de Referências + Glossário (GERADO)
 │
-├─ Algoritimos_e_linguagem_de_programacao_-_Linguagem_de_programacao_1/
-│  └─ LGP-AP1-index.html                   Guia AP1 + LGP1
+├─ algoritmos_e_programacao_1/
+│  └─ AP1-index.html                       Guia AP1 (lógica, controle, vetores, matrizes e sub-rotinas)
+│
+├─ linguagem_de_programacao_1/
+│  └─ LGP1-index.html                      Guia LGP1 (fundamentos de C++, tipos, laços, arrays e funções)
 │
 ├─ arquitetura_de_computadores/
 │  ├─ ATC-index-p1.html                    Guia ATC — Parte 1 (numeração, ponto flutuante)
@@ -43,9 +45,6 @@ Pages/                                     ← raiz do repositório no GitHub
 ├─ Sistemas_operacionais/
 │  ├─ SO-index-p1.html                     Guia SO — Bloco 1 (escalonamento, concorrência, impasses)
 │  └─ SO-index-p2.html                     Guia SO — Bloco 2 (memória virtual, E/S, segurança)
-│
-├─ caderno_de_exercicios_praticos_ifsp_ads.html
-│                                        Caderno de exercícios (rascunhos salvos no navegador)
 │
 └─ tools/
    └─ gerar_biblioteca.py                   Gerador das abas Referências e Siglas
@@ -60,7 +59,7 @@ Pages/                                     ← raiz do repositório no GitHub
 | `assets/style.css`             | escrito à mão                          | sim           |
 | `assets/biblioteca.js`         | gerado por `tools/gerar_biblioteca.py`  | **não**       |
 | `biblioteca/index.html`        | gerado por `tools/gerar_biblioteca.py`  | **não**       |
-| os 6 arquivos `*-index*.html`  | escritos à mão (CSS inline / Tailwind CDN) | sim        |
+| os 6 arquivos `*-index*.html`  | escritos à mão (`style.css` / CSS inline / Tailwind CDN) | sim |
 
 Regra: se você quiser mudar uma referência ou uma sigla, edite
 `tools/gerar_biblioteca.py` e rode o gerador. Editar `assets/biblioteca.js` à
@@ -97,10 +96,10 @@ GitHub Pages não é um problema aqui — justamente porque não subimos PDFs.
 
 ## Os guias (páginas-guia)
 
-Os 6 guias são arquivos HTML autocontidos:
+Os 6 guias são arquivos HTML organizados por disciplina:
 
-- **CSS inline** em `ATC-index-p1/p2.html`, `LGP-AP1-index.html` e no
-  `caderno_de_exercicios_praticos_ifsp_ads.html` — abrem offline.
+- **CSS compartilhado (`assets/style.css`)** em `AP1-index.html` e `LGP1-index.html` — abrem offline.
+- **CSS inline** em `ATC-index-p1/p2.html` — abrem offline.
 - **Tailwind via CDN** em `SO-index-p1/p2.html` — precisam de internet para
   o estilo (o conteúdo funciona sem).
 

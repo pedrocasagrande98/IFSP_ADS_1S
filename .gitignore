@@ -17,5 +17,6 @@ __pycache__/
 .venv/
 venv/
 
-# Saída
+# Saída e acervo local de referência (não publicar PDFs/binários)
 _pages/
+Referencia-do-semestre/

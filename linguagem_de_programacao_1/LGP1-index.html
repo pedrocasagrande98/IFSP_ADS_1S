@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LGP1 — Linguagem de Programação 1 | Estudos ADS (IFSP)</title>
+  <meta name="description" content="Resumo teórico dos conteúdos de Linguagem de Programação 1 (LGP1 em C++) — 1º semestre de ADS no IFSP." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/style.css" />
+  <style>
+    :root { --page-accent: #38BDF8; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sec);
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      transition: background .15s, color .15s;
+    }
+    .nav-links a:hover { background: var(--bg-sub); color: var(--text-main); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .section-block {
+      margin-top: 40px;
+      scroll-margin-top: 78px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--page-accent);
+      background: var(--bg-sub);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      flex: none;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(18px, 2.4vw, 22px);
+      font-weight: 600;
+      letter-spacing: -.015em;
+    }
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .box h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      letter-spacing: -.01em;
+    }
+    .box p {
+      margin: 0 0 10px;
+      font-size: 13.8px;
+      color: var(--text-sec);
+      line-height: 1.65;
+    }
+    .box p:last-child { margin-bottom: 0; }
+    .box ul, .box ol {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-sec);
+      font-size: 13.6px;
+    }
+    .box li { margin: 5px 0; line-height: 1.6; }
+    .box li strong { color: var(--text-main); font-weight: 600; }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    pre {
+      margin: 10px 0 0;
+      padding: 14px 16px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.6px;
+      line-height: 1.65;
+      color: var(--text-bright);
+    }
+    pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+    .kw { color: #38BDF8; font-weight: 600; }
+    .tp { color: #A78BFA; }
+    .cm { color: #71717A; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.2px;
+      min-width: 480px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-sub);
+      color: var(--text-bright);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    td { color: var(--text-sec); }
+    td strong { color: var(--text-main); }
+    tr:last-child td { border-bottom: 0; }
+
+    .note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--bg-sub);
+      border-left: 2px solid var(--page-accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 13.2px;
+      color: var(--text-sec);
+      line-height: 1.6;
+    }
+    .note strong { color: var(--text-main); }
+
+    .prec-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: grid;
+      gap: 6px;
+    }
+    .prec-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      margin: 0;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+    .prec-n {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--page-accent);
+      width: 18px;
+      text-align: center;
+      flex: none;
+    }
+
+    .foot-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .foot-links a {
+      color: var(--text-sec);
+      text-decoration: none;
+      font-size: 12.8px;
+    }
+    .foot-links a:hover { color: var(--page-accent); text-decoration: underline; }
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .topbar-actions { width: 100%; justify-content: space-between; }
+      .nav-links { gap: 2px; }
+      .nav-links a { padding: 6px 8px; font-size: 12.4px; }
+      .box { padding: 16px; }
+      .section-head { flex-direction: column; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">LGP1</span>
+    <span class="brand-txt">
+      <strong>Linguagem de Programação 1</strong>
+      <small>IFSP ADS • 1º Semestre</small>
+    </span>
+  </a>
+  <div class="topbar-actions">
+    <nav class="nav-links" aria-label="Módulos de LGP1">
+      <a href="#m1">1. Base e Decisão</a>
+      <a href="#m2">2. Laços e Arrays</a>
+      <a href="#m3">3. Funções e Escopo</a>
+    </nav>
+    <a class="btn-back" href="../index.html" title="Voltar ao Estudos ADS — IFSP 1º Semestre">← Início</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Linguagem de Programação 1</h1>
+    <p class="lead">
+      A passagem da lógica para uma linguagem compilada e fortemente tipada (C++): compilação com
+      <code>g++</code>, sistema de tipos, precedência de operadores, estruturas de controle,
+      arrays indexados em zero, funções e passagem de parâmetros por referência.
+    </p>
+    <div class="hero-meta">
+      <span class="tag">Linguagem: C++ (g++ / MSYS2)</span>
+      <span class="tag">Etapas 1 a 8</span>
+      <span class="tag">Base: Savitch &amp; Ascencio</span>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MÓDULO 1                                                              -->
+  <!-- ===================================================================== -->
+  <section class="section-block" id="m1">
+    <div class="section-head">
+      <span class="section-num">M1</span>
+      <div>
+        <h2>Ambiente, Estrutura de Programa, Tipos e Decisão</h2>
+        <p class="section-sub">Etapas 1, 2 e 3 — Do algoritmo ao código compilado em C++</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="grid-2">
+        <div class="box">
+          <h3>Anatomia mínima de um programa C++</h3>
+          <p>
+            Diferente de linguagens interpretadas, o código-fonte <code>.cpp</code> precisa ser
+            traduzido para código de máquina por um compilador (<code>g++</code>) antes de rodar.
+            A entrada e saída padrão da disciplina usa <code>cin</code> e <code>cout</code> (de <code>&lt;iostream&gt;</code>).
+          </p>
+<pre><code><span class="kw">#include</span> &lt;iostream&gt;
+<span class="kw">using namespace</span> std;
+
+<span class="tp">int</span> main() {
+  <span class="tp">int</span> idade;
+  cin &gt;&gt; idade;           <span class="cm">// entrada padrão</span>
+  cout &lt;&lt; idade &lt;&lt; endl;  <span class="cm">// saída padrão</span>
+  <span class="kw">return</span> 0;               <span class="cm">// término normal</span>
+}</code></pre>
+          <p class="note">
+            <strong>Case-sensitive:</strong> C++ diferencia maiúsculas de minúsculas — <code>int Main()</code>
+            não substitui <code>int main()</code> e gera erro de ligação.
+          </p>
+        </div>
+
+        <div class="box">
+          <h3>Sistema de tipos e constantes</h3>
+          <p>
+            Cada variável declara previamente qual tipo de dado ocupa aquela região de memória, o que
+            define o espaço reservado e as operações permitidas:
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tipo</th>
+                  <th>Uso típico</th>
+                  <th>Exemplo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>int</code></td><td>Números inteiros</td><td>idade, contadores</td></tr>
+                <tr><td><code>double</code></td><td>Reais com ponto flutuante</td><td>preços, médias</td></tr>
+                <tr><td><code>char</code></td><td>Caractere único (aspas simples)</td><td><code>'M'</code>, <code>'A'</code></td></tr>
+                <tr><td><code>bool</code></td><td>Lógico (<code>cout</code> exibe <code>1</code>/<code>0</code>)</td><td><code>true</code> / <code>false</code></td></tr>
+                <tr><td><code>string</code></td><td>Sequência de texto</td><td>nomes, mensagens</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            <strong><code>const</code>:</strong> <code>const double PI = 3.14159;</code> protege um valor
+            contra alterações acidentais ao longo do programa.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h3>Operadores e divisão inteira</h3>
+          <ul>
+            <li><strong>Divisão inteira:</strong> quando ambos os operandos são <code>int</code>, a parte decimal é <strong>descartada</strong> (não arredondada): <code>7 / 2 == 3</code>. O tipo do resultado depende dos operandos, não da variável receptora.</li>
+            <li><strong>Módulo (<code>%</code>):</strong> devolve o resto da divisão e funciona <strong>somente com inteiros</strong> (<code>10 % 3 == 1</code>).</li>
+            <li><strong><code>=</code> × <code>==</code>:</strong> <code>=</code> atribui; <code>==</code> compara. Escrever <code>if (x = 10)</code> compila, mas altera <code>x</code> em vez de testá-lo.</li>
+            <li><strong>Compostos:</strong> <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code> e incremento/decremento (<code>++</code>, <code>--</code>).</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <h3>Precedência geral de operadores (maior → menor)</h3>
+          <ol class="prec-list">
+            <li><span class="prec-n">1</span><span>Parênteses <code>( )</code> — forçam a ordem de avaliação</span></li>
+            <li><span class="prec-n">2</span><span>Negação lógica <code>!</code></span></li>
+            <li><span class="prec-n">3</span><span>Multiplicativos <code>*</code>, <code>/</code>, <code>%</code></span></li>
+            <li><span class="prec-n">4</span><span>Aditivos <code>+</code>, <code>-</code></span></li>
+            <li><span class="prec-n">5</span><span>Relacionais <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code></span></li>
+            <li><span class="prec-n">6</span><span>Conjunção lógica <code>&amp;&amp;</code> (avaliada antes de <code>||</code>)</span></li>
+            <li><span class="prec-n">7</span><span>Disjunção lógica <code>||</code></span></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Estruturas de decisão: <code>if / else</code>, <code>else if</code> e aninhamento</h3>
+        <p>
+          Em C++, a condição do <code>if</code> vai obrigatoriamente entre parênteses, e as chaves
+          <code>{ }</code> delimitam blocos com mais de um comando (mantê-las sempre é boa prática).
+        </p>
+        <ul>
+          <li><strong><code>if / else</code>:</strong> garante que exatamente um dos dois blocos seja executado.</li>
+          <li><strong>Cadeia <code>else if</code>:</strong> usada quando a mesma variável é testada em faixas mutuamente exclusivas. Assim que uma condição é verdadeira, as demais são ignoradas — por isso escreve-se da faixa mais restritiva para a mais abrangente.</li>
+          <li><strong><code>if</code> aninhado:</strong> usado quando a segunda decisão depende do resultado da primeira.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MÓDULO 2                                                              -->
+  <!-- ===================================================================== -->
+  <section class="section-block" id="m2">
+    <div class="section-head">
+      <span class="section-num">M2</span>
+      <div>
+        <h2>Seleção Múltipla, Laços de Repetição e Arrays</h2>
+        <p class="section-sub">Etapas 4, 5 e 6 — Controle de fluxo e coleções homogêneas em memória</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="grid-2">
+        <div class="box">
+          <h3>Seleção múltipla: <code>switch / case</code></h3>
+          <p>
+            Ideal quando uma única variável é comparada contra valores fixos e discretos.
+            A expressão testada precisa ser de <strong>tipo integral</strong> (<code>int</code>,
+            <code>char</code> ou <code>enum</code>) — não aceita <code>double</code> nem <code>string</code>.
+          </p>
+          <p class="note">
+            <strong>Fall-through:</strong> sem <code>break</code> ao fim de um <code>case</code>, a
+            execução continua silenciosamente para o caso seguinte, sem aviso do compilador.
+          </p>
+        </div>
+
+        <div class="box">
+          <h3>Critério de escolha dos laços</h3>
+          <ul>
+            <li><strong><code>for</code>:</strong> reúne inicialização, condição e atualização numa linha. Preferido quando o número de iterações é conhecido.</li>
+            <li><strong><code>while</code>:</strong> pré-testado; pode executar <strong>0 vezes</strong> se a condição já iniciar falsa.</li>
+            <li><strong><code>do-while</code>:</strong> pós-testado; garante <strong>pelo menos 1 execução</strong> e exige <code>;</code> após o <code>while (cond);</code>.</li>
+          </ul>
+          <p class="note">
+            <strong>Laços aninhados:</strong> <code>break</code> (encerra o laço) e <code>continue</code>
+            (pula para a próxima iteração) atuam sempre apenas sobre o <strong>laço mais interno</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Arrays (vetores e matrizes em C++)</h3>
+        <p>
+          Um <strong>array</strong> armazena uma coleção fixa de elementos do mesmo tipo em posições
+          contíguas de memória. Em C++, a indexação começa sempre em <strong>0</strong>: num
+          <code>int notas[5]</code>, os índices válidos vão de <code>0</code> a <code>4</code>.
+        </p>
+        <div class="grid-2" style="margin-top: 12px;">
+          <div>
+<pre><code><span class="tp">int</span> a[4] = {5, 12, 1}; <span class="cm">// a[3] recebe 0</span>
+
+<span class="kw">for</span> (<span class="tp">int</span> i = 0; i &lt; 4; i++) {
+  cout &lt;&lt; a[i] &lt;&lt; endl;
+}</code></pre>
+          </div>
+          <div>
+            <ul>
+              <li><strong>Sem proteção automática de limite:</strong> acessar <code>notas[5]</code> não gera erro de compilação, produzindo comportamento indefinido em tempo de execução.</li>
+              <li><strong>Inicialização parcial:</strong> posições omitidas numa lista <code>{ ... }</code> são preenchidas com <code>0</code>.</li>
+              <li><strong>Padrões clássicos:</strong> busca sequencial (<code>while (!achou &amp;&amp; i &lt; n)</code>), maior elemento (iniciando com <code>v[0]</code>), arrays parcialmente preenchidos (<code>const int MAXIMO</code> + valor sentinela) e matrizes <code>m[L][C]</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MÓDULO 3                                                              -->
+  <!-- ===================================================================== -->
+  <section class="section-block" id="m3">
+    <div class="section-head">
+      <span class="section-num">M3</span>
+      <div>
+        <h2>Funções, Passagem de Parâmetros e Escopo</h2>
+        <p class="section-sub">Etapas 7 e 8 — Modularização, referências (&amp;) e tempo de vida das variáveis</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="grid-2">
+        <div class="box">
+          <h3>Definição e assinatura de funções</h3>
+          <p>
+            Uma função encapsula um bloco reutilizável identificado por <strong>tipo de retorno</strong>,
+            <strong>nome</strong> e <strong>lista de parâmetros</strong>. Em C++, o compilador lê o
+            arquivo de cima para baixo — por isso declara-se a função (ou seu protótipo) <strong>antes do <code>main()</code></strong>.
+          </p>
+          <ul>
+            <li>Funções com retorno devolvem o valor via <code>return expr;</code>.</li>
+            <li>Funções <code>void</code> não retornam valor, mas aceitam <code>return;</code> sozinho para encerrar mais cedo.</li>
+            <li>Argumentos na chamada são associados aos parâmetros pela <strong>posição</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <h3>Passagem por valor × por referência (<code>&amp;</code>)</h3>
+          <p>
+            Por padrão, C++ passa argumentos <strong>por valor</strong> (uma cópia local). Para que a
+            função modifique a variável original do chamador, usa-se <strong>referência</strong> com
+            <code>&amp;</code> no cabeçalho — o parâmetro vira um apelido para o mesmo endereço de memória.
+          </p>
+<pre><code><span class="tp">void</span> dobrar(<span class="tp">int</span> &amp;n) {  <span class="cm">// &amp; só na declaração</span>
+  n = n * 2;
+}
+
+<span class="tp">int</span> main() {
+  <span class="tp">int</span> x = 5;
+  dobrar(x);           <span class="cm">// chamada sem &amp; -&gt; x vira 10</span>
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Escopo e ciclo de vida na memória</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Aspecto</th>
+                <th>Variável local</th>
+                <th>Variável global</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Onde é declarada</strong></td>
+                <td>Dentro de uma função ou bloco <code>{ }</code>.</td>
+                <td>Fora de todas as funções (no topo do arquivo).</td>
+              </tr>
+              <tr>
+                <td><strong>Tempo de vida</strong></td>
+                <td>Criada a cada chamada e destruída quando a função termina.</td>
+                <td>Existe durante toda a execução do programa.</td>
+              </tr>
+              <tr>
+                <td><strong>Persistência</strong></td>
+                <td><strong>Não</strong> mantém valor entre chamadas sucessivas.</td>
+                <td>Mantém o valor entre chamadas, mas reduz rastreabilidade.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          <strong>Regra prática de design:</strong> prefira passagem <strong>por valor</strong> quando a
+          função só precisa ler o dado, use <strong>por referência (<code>&amp;</code>)</strong> apenas
+          quando precisar alterar o original (é válido misturar ambos na mesma assinatura) e evite
+          variáveis globais sempre que possível.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>LGP1 — Linguagem de Programação 1 • Síntese teórica das Etapas 1 a 8 em C++.</p>
+  <div class="foot-links">
+    <a href="../algoritmos_e_programacao_1/AP1-index.html">← Anterior: AP1 — Algoritmos e Programação 1</a>
+    <a href="../index.html#ref-lgp1">Ver referências bibliográficas de LGP1</a>
+  </div>
+</footer>
+
+</body>
+</html>
