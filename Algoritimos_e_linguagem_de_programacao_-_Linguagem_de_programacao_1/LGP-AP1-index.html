@@ -15,30 +15,34 @@
      * 1. DESIGN TOKENS & BASE DARK-MODE TÉCNICO
      * ========================================================================= */
     :root {
-      --bg-main: #0B1120;
-      --bg-card: #111827;
-      --bg-sub: #1E293B;
-      --bg-deep: #070C17;
-      --border: #2B394F;
-      --border-soft: #1F2937;
+      --bg-main: #0A0A0B;
+      --bg-card: #121215;
+      --bg-sub: #18181B;
+      --bg-hover: #18181C;
+      --bg-deep: #0A0A0B;
 
-      --text-main: #F1F5F9;
-      --text-sec: #CBD5E1;
-      --text-muted: #94A3B8;
+      --border: #242429;
+      --border-strong: #3F3F46;
+      --border-soft: #27272A;
 
-      --cyan: #38BDF8;
-      --indigo: #818CF8;
-      --emerald: #10B981;
-      --amber: #F59E0B;
-      --rose: #F43F5E;
+      --text-main: #F4F4F5;
+      --text-bright: #E4E4E7;
+      --text-sec: #A1A1AA;
+      --text-muted: #71717A;
+
+      --cyan: #60A5FA;
+      --indigo: #A78BFA;
+      --emerald: #4ADE80;
+      --amber: #FBBF24;
+      --rose: #F87171;
 
       --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.58);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
     }
 
     *, *::before, *::after {
@@ -75,7 +79,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(11, 17, 32, 0.92);
+      background: rgba(18, 18, 21, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -102,15 +106,16 @@
       width: 40px;
       height: 40px;
       border-radius: 11px;
-      background: linear-gradient(135deg, var(--cyan), var(--indigo));
-      color: #0B1120;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-soft);
+      color: #0A0A0B;
       font-family: var(--font-mono);
       font-weight: 800;
       font-size: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+      box-shadow: 0 0 18px rgba(96, 165, 250, 0.28);
       flex-shrink: 0;
     }
 
@@ -192,57 +197,57 @@
     }
 
     .btn-cyan {
-      background-color: rgba(56, 189, 248, 0.14);
-      border-color: rgba(56, 189, 248, 0.45);
-      color: #7DD3FC;
+      background-color: rgba(96, 165, 250, 0.14);
+      border-color: rgba(96, 165, 250, 0.45);
+      color: #93C5FD;
     }
 
     .btn-cyan:hover:not(:disabled) {
-      background-color: rgba(56, 189, 248, 0.25);
+      background-color: rgba(96, 165, 250, 0.25);
       color: #FFFFFF;
     }
 
     .btn-solid {
       background-color: var(--cyan);
       border-color: var(--cyan);
-      color: #0B1120;
+      color: #0A0A0B;
     }
 
     .btn-solid:hover:not(:disabled) {
-      background-color: #7DD3FC;
-      border-color: #7DD3FC;
+      background-color: #93C5FD;
+      border-color: #93C5FD;
     }
 
     .btn-emerald {
-      background-color: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #6EE7B7;
+      background-color: rgba(74, 222, 128, 0.16);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #86EFAC;
     }
 
     .btn-emerald:hover:not(:disabled) {
-      background-color: rgba(16, 185, 129, 0.28);
+      background-color: rgba(74, 222, 128, 0.28);
       color: #FFFFFF;
     }
 
     .btn-indigo {
-      background-color: rgba(129, 140, 248, 0.16);
-      border-color: rgba(129, 140, 248, 0.45);
+      background-color: rgba(167, 139, 250, 0.16);
+      border-color: rgba(167, 139, 250, 0.45);
       color: #C7D2FE;
     }
 
     .btn-indigo:hover:not(:disabled) {
-      background-color: rgba(129, 140, 248, 0.28);
+      background-color: rgba(167, 139, 250, 0.28);
       color: #FFFFFF;
     }
 
     .btn-amber {
-      background-color: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.45);
+      background-color: rgba(251, 191, 36, 0.15);
+      border-color: rgba(251, 191, 36, 0.45);
       color: #FCD34D;
     }
 
     .btn-amber:hover:not(:disabled) {
-      background-color: rgba(245, 158, 11, 0.26);
+      background-color: rgba(251, 191, 36, 0.26);
       color: #FFFFFF;
     }
 
@@ -282,10 +287,10 @@
     }
 
     .pill-btn.active {
-      background-color: rgba(56, 189, 248, 0.18);
+      background-color: rgba(96, 165, 250, 0.18);
       border-color: var(--cyan);
       color: #FFFFFF;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 12px rgba(96, 165, 250, 0.18);
     }
 
     .status-dot {
@@ -304,8 +309,8 @@
     /* Mini-barra do Modo Revisão Ativa */
     .review-banner {
       display: none;
-      background-color: rgba(56, 189, 248, 0.14);
-      border-top: 1px solid rgba(56, 189, 248, 0.32);
+      background-color: rgba(96, 165, 250, 0.14);
+      border-top: 1px solid rgba(96, 165, 250, 0.32);
       padding: 8px 16px;
       text-align: center;
       font-size: 12px;
@@ -327,8 +332,8 @@
       display: inline;
       padding: 1px 6px;
       border-radius: 6px;
-      background-color: rgba(56, 189, 248, 0.12);
-      border-bottom: 1px dashed rgba(56, 189, 248, 0.5);
+      background-color: rgba(96, 165, 250, 0.12);
+      border-bottom: 1px dashed rgba(96, 165, 250, 0.5);
       color: #E0F2FE;
       font-weight: 600;
       transition: filter 0.22s ease, background-color 0.22s ease, color 0.22s ease;
@@ -336,7 +341,7 @@
 
     body.review-active .cloze:not(.revealed) {
       filter: blur(5.5px);
-      background-color: rgba(56, 189, 248, 0.28);
+      background-color: rgba(96, 165, 250, 0.28);
       cursor: pointer;
       user-select: none;
     }
@@ -347,8 +352,8 @@
 
     body.review-active .cloze.revealed {
       filter: none;
-      background-color: rgba(16, 185, 129, 0.2);
-      border-bottom-color: rgba(16, 185, 129, 0.72);
+      background-color: rgba(74, 222, 128, 0.2);
+      border-bottom-color: rgba(74, 222, 128, 0.72);
       color: #A7F3D0;
       cursor: pointer;
     }
@@ -373,7 +378,7 @@
     }
 
     .hero {
-      background: linear-gradient(135deg, #111827 0%, #172338 55%, #111827 100%);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 28px;
@@ -392,8 +397,8 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--cyan);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(96, 165, 250, 0.12);
+      border: 1px solid var(--border-soft);
       padding: 4px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
@@ -458,11 +463,11 @@
       flex-shrink: 0;
     }
 
-    .sec-cyan { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: var(--cyan); }
+    .sec-cyan { background: rgba(96, 165, 250, 0.14); border-color: rgba(96, 165, 250, 0.45); color: var(--cyan); }
     .sec-rose { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.45); color: var(--rose); }
-    .sec-emerald { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: var(--emerald); }
-    .sec-indigo { background: rgba(129, 140, 248, 0.14); border-color: rgba(129, 140, 248, 0.45); color: var(--indigo); }
-    .sec-amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: var(--amber); }
+    .sec-emerald { background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.45); color: var(--emerald); }
+    .sec-indigo { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.45); color: var(--indigo); }
+    .sec-amber { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.45); color: var(--amber); }
 
     .section-head h2 {
       font-size: clamp(18px, 2.2vw, 24px);
@@ -525,10 +530,10 @@
       border: 1px solid;
     }
 
-    .badge-cyan { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.42); color: var(--cyan); }
-    .badge-indigo { background: rgba(129, 140, 248, 0.14); border-color: rgba(129, 140, 248, 0.42); color: var(--indigo); }
-    .badge-emerald { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.42); color: var(--emerald); }
-    .badge-amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.42); color: var(--amber); }
+    .badge-cyan { background: rgba(96, 165, 250, 0.14); border-color: rgba(96, 165, 250, 0.42); color: var(--cyan); }
+    .badge-indigo { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.42); color: var(--indigo); }
+    .badge-emerald { background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.42); color: var(--emerald); }
+    .badge-amber { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.42); color: var(--amber); }
     .badge-rose { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.45); color: var(--rose); }
 
     .c-cyan { color: var(--cyan); }
@@ -554,7 +559,7 @@
     th, td {
       padding: 10px 12px;
       text-align: left;
-      border-bottom: 1px solid #1E293B;
+      border-bottom: 1px solid #18181B;
       vertical-align: top;
     }
 
@@ -573,7 +578,7 @@
     }
 
     tbody tr:hover td {
-      background-color: rgba(56, 189, 248, 0.04);
+      background-color: rgba(96, 165, 250, 0.04);
     }
 
     /* Alertas & Code Boxes */
@@ -586,8 +591,8 @@
     }
 
     .callout-amber {
-      background: rgba(245, 158, 11, 0.1);
-      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(251, 191, 36, 0.1);
+      border-color: rgba(251, 191, 36, 0.5);
       color: #FEF3C7;
     }
 
@@ -598,8 +603,8 @@
     }
 
     .callout-cyan {
-      background: rgba(56, 189, 248, 0.1);
-      border-color: rgba(56, 189, 248, 0.42);
+      background: rgba(96, 165, 250, 0.1);
+      border-color: rgba(96, 165, 250, 0.42);
       color: #E0F2FE;
     }
 
@@ -611,7 +616,7 @@
       font-family: var(--font-mono);
       font-size: 12.5px;
       line-height: 1.65;
-      color: #E2E8F0;
+      color: #E4E4E7;
       overflow-x: auto;
       white-space: pre;
     }
@@ -624,19 +629,19 @@
     }
 
     .code-line.hl {
-      background-color: rgba(56, 189, 248, 0.2);
+      background-color: rgba(96, 165, 250, 0.2);
       color: #FFFFFF;
       font-weight: 700;
     }
 
     .code-line.hl-amber {
-      background-color: rgba(245, 158, 11, 0.22);
+      background-color: rgba(251, 191, 36, 0.22);
       color: #FEF3C7;
       font-weight: 700;
     }
 
     .code-line.hl-emerald {
-      background-color: rgba(16, 185, 129, 0.22);
+      background-color: rgba(74, 222, 128, 0.22);
       color: #D1FAE5;
       font-weight: 700;
     }
@@ -676,8 +681,8 @@
     }
 
     .prec-step.highlight-and {
-      border-color: rgba(245, 158, 11, 0.65);
-      background-color: rgba(245, 158, 11, 0.1);
+      border-color: rgba(251, 191, 36, 0.65);
+      background-color: rgba(251, 191, 36, 0.1);
     }
 
     .truth-grids {
@@ -723,10 +728,10 @@
     }
 
     .expr-btn.active {
-      background-color: rgba(56, 189, 248, 0.2);
+      background-color: rgba(96, 165, 250, 0.2);
       border-color: var(--cyan);
       color: #FFFFFF;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 12px rgba(96, 165, 250, 0.18);
     }
 
     .eval-stack {
@@ -746,7 +751,7 @@
 
     .console-out {
       background-color: #030712;
-      border: 1px solid rgba(16, 185, 129, 0.45);
+      border: 1px solid rgba(74, 222, 128, 0.45);
       border-radius: 11px;
       padding: 14px 16px;
       font-family: var(--font-mono);
@@ -773,19 +778,19 @@
       background-color: rgba(15, 23, 42, 0.9);
       border-radius: 8px;
       padding: 8px 4px;
-      border: 1px solid #1E293B;
+      border: 1px solid #18181B;
     }
 
     .m-hdr.active-row {
       border-color: var(--cyan);
       color: var(--cyan);
-      background-color: rgba(56, 189, 248, 0.14);
+      background-color: rgba(96, 165, 250, 0.14);
     }
 
     .m-hdr.active-col {
       border-color: var(--indigo);
       color: var(--indigo);
-      background-color: rgba(129, 140, 248, 0.14);
+      background-color: rgba(167, 139, 250, 0.14);
     }
 
     .m-cell {
@@ -815,15 +820,15 @@
     }
 
     .m-cell.visited {
-      background-color: rgba(56, 189, 248, 0.1);
-      border-color: rgba(56, 189, 248, 0.35);
+      background-color: rgba(96, 165, 250, 0.1);
+      border-color: rgba(96, 165, 250, 0.35);
     }
 
     .m-cell.active {
-      background-color: rgba(56, 189, 248, 0.28) !important;
+      background-color: rgba(96, 165, 250, 0.28) !important;
       border-color: var(--cyan) !important;
       transform: scale(1.04);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.42);
+      box-shadow: 0 0 18px rgba(96, 165, 250, 0.42);
       z-index: 2;
     }
 
@@ -833,14 +838,14 @@
     }
 
     .m-cell.minmax-row {
-      background-color: rgba(245, 158, 11, 0.13);
-      border-color: rgba(245, 158, 11, 0.55);
+      background-color: rgba(251, 191, 36, 0.13);
+      border-color: rgba(251, 191, 36, 0.55);
     }
 
     .m-cell.minmax-found {
-      background-color: rgba(16, 185, 129, 0.26) !important;
+      background-color: rgba(74, 222, 128, 0.26) !important;
       border-color: var(--emerald) !important;
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.45);
     }
 
     .m-tag {
@@ -851,7 +856,7 @@
       font-weight: 800;
       padding: 1px 6px;
       border-radius: 999px;
-      color: #0B1120;
+      color: #0A0A0B;
     }
 
     .var-pill {
@@ -882,7 +887,7 @@
     }
 
     .stack-frame {
-      background-color: #111827;
+      background-color: #121215;
       border: 2px solid var(--border);
       border-radius: 14px;
       padding: 16px;
@@ -893,12 +898,12 @@
     }
 
     .stack-frame.main-frame {
-      border-color: rgba(56, 189, 248, 0.55);
+      border-color: rgba(96, 165, 250, 0.55);
     }
 
     .stack-frame.sub-active {
-      border-color: rgba(129, 140, 248, 0.65);
-      box-shadow: 0 0 20px rgba(129, 140, 248, 0.18);
+      border-color: rgba(167, 139, 250, 0.65);
+      box-shadow: 0 0 20px rgba(167, 139, 250, 0.18);
     }
 
     .stack-frame.sub-destroyed {
@@ -923,12 +928,12 @@
 
     .mem-slot.changed {
       border-color: var(--emerald);
-      background-color: rgba(16, 185, 129, 0.14);
+      background-color: rgba(74, 222, 128, 0.14);
     }
 
     .mem-slot.alias {
       border-color: var(--amber);
-      background-color: rgba(245, 158, 11, 0.12);
+      background-color: rgba(251, 191, 36, 0.12);
     }
 
     .mem-addr {
@@ -983,7 +988,7 @@
     .ex-solution {
       display: none;
       background-color: var(--bg-deep);
-      border: 1px solid rgba(16, 185, 129, 0.42);
+      border: 1px solid rgba(74, 222, 128, 0.42);
       border-radius: 12px;
       padding: 16px 18px;
       font-size: 13px;
@@ -999,7 +1004,7 @@
       font-size: 12.2px;
       white-space: pre-wrap;
       line-height: 1.62;
-      color: #E2E8F0;
+      color: #E4E4E7;
     }
 
     .footer {
@@ -1078,9 +1083,9 @@
       }
       .ex-solution {
         display: block !important;
-        background-color: #F8FAFC !important;
+        background-color: #F4F4F5 !important;
         color: #0F172A !important;
-        border: 1px solid #94A3B8 !important;
+        border: 1px solid #71717A !important;
       }
       .ex-solution pre {
         color: #0F172A !important;
@@ -1088,7 +1093,7 @@
       .hero, .card, .card-sub, .ex-card, .table-wrap, .callout, .code-box, .console-out, .eval-step-card, .prec-step, .memory-stage, .stack-frame, .mem-slot, .m-cell, .m-hdr {
         background: #FFFFFF !important;
         color: #0F172A !important;
-        border: 1px solid #CBD5E1 !important;
+        border: 1px solid #A1A1AA !important;
         box-shadow: none !important;
         break-inside: avoid;
       }
@@ -1096,10 +1101,10 @@
         color: #0F172A !important;
       }
       p, td, th, .card-subtitle, .c-cyan, .c-indigo, .c-emerald, .c-amber, .c-rose {
-        color: #1E293B !important;
+        color: #18181B !important;
       }
       th {
-        background-color: #F1F5F9 !important;
+        background-color: #F4F4F5 !important;
       }
       body.review-active .cloze:not(.revealed) {
         filter: none !important;
@@ -1121,14 +1126,14 @@
     font-size: 12.5px;
     font-weight: 700;
     text-decoration: none;
-    color: #94A3B8;
+    color: #71717A;
     border: 1px solid #334155;
     border-radius: 999px;
     padding: 6px 13px;
     white-space: nowrap;
     transition: border-color .18s, color .18s;
   }
-  .hub-back:hover { border-color: #38BDF8; color: #38BDF8; }
+  .hub-back:hover { border-color: #60A5FA; color: #60A5FA; }
 </style>
 </head>
 <body>
@@ -1305,7 +1310,7 @@
         </div>
 
         <!-- Armadilha 2: Divisão Inteira -->
-        <div class="card" style="border-color: rgba(245, 158, 11, 0.45);">
+        <div class="card" style="border-color: rgba(251, 191, 36, 0.45);">
           <div class="badge badge-amber" style="margin-bottom: 10px;">Armadilha 2 • Divisão Inteira</div>
           <h3 class="card-title">Trunca, NÃO arredonda (C++)</h3>
           <p style="font-size: 12.5px; color: var(--text-sec); margin-bottom: 10px;">
@@ -1317,7 +1322,7 @@ int rem = 10 % 3;   // módulo % só aceita int!</div>
         </div>
 
         <!-- Armadilha 3: = vs == e cout de bool -->
-        <div class="card" style="border-color: rgba(129, 140, 248, 0.45);">
+        <div class="card" style="border-color: rgba(167, 139, 250, 0.45);">
           <div class="badge badge-indigo" style="margin-bottom: 10px;">Armadilha 3 • Operadores &amp; Bool</div>
           <h3 class="card-title"><code class="mono">=</code> vs. <code class="mono">==</code> e <code class="mono">cout</code> de <code class="mono">bool</code></h3>
           <p style="font-size: 12.5px; color: var(--text-sec); margin-bottom: 10px;">
@@ -1364,7 +1369,7 @@ int rem = 10 % 3;   // módulo % só aceita int!</div>
                 <span style="color: var(--text-sec);">Operadores relacionais (produzem <code class="mono">bool</code>)</span>
               </div>
               <div class="prec-step highlight-and">
-                <span class="prec-rank" style="background: #D97706; color: #0B1120;">6</span>
+                <span class="prec-rank" style="background: #D97706; color: #0A0A0B;">6</span>
                 <strong class="mono c-amber">&amp;&amp;</strong>
                 <span style="color: #FEF3C7;">E lógico (AND) — <span class="cloze">AVALIADO ANTES DO || !</span></span>
               </div>
@@ -1437,7 +1442,7 @@ int rem = 10 % 3;   // módulo % só aceita int!</div>
       </div>
 
       <!-- LABORATÓRIO INTERATIVO 1 — AVALIADOR PASSO A PASSO DE EXPRESSÕES C++ (TESTE 2) -->
-      <div class="card" style="border-color: rgba(56, 189, 248, 0.48);">
+      <div class="card" style="border-color: rgba(96, 165, 250, 0.48);">
         <h3 class="card-title">
           <span class="badge badge-cyan">LABORATÓRIO INTERATIVO 1</span>
           Avaliador Passo a Passo de Expressões C++ (Teste 2 — Itens a–h)
@@ -1505,7 +1510,7 @@ SE (NUM &gt; 5) ENTÃO CONT ← CONT + 1   // final: CONT = 3</div>
       </div>
 
       <!-- SIMULADOR INTERATIVO DE LAÇOS (3 CENÁRIOS) -->
-      <div class="card" style="border-color: rgba(16, 185, 129, 0.45);">
+      <div class="card" style="border-color: rgba(74, 222, 128, 0.45);">
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
           <div>
             <h3 class="card-title" style="margin-bottom: 2px;">
@@ -1540,7 +1545,7 @@ SE (NUM &gt; 5) ENTÃO CONT ← CONT + 1   // final: CONT = 3</div>
       </div>
 
       <!-- LABORATÓRIO INTERATIVO 2 — VISUALIZADOR ANIMADO DE MATRIZ 3×4 -->
-      <div class="card" style="border-color: rgba(56, 189, 248, 0.5);">
+      <div class="card" style="border-color: rgba(96, 165, 250, 0.5);">
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
           <div>
             <h3 class="card-title" style="margin-bottom: 2px;">
@@ -1596,7 +1601,7 @@ SE (NUM &gt; 5) ENTÃO CONT ← CONT + 1   // final: CONT = 3</div>
 
             <div>
               <div style="font-size: 11px; font-weight: 800; color: var(--emerald); text-transform: uppercase; margin-bottom: 6px;">Trilha de Saída / Rastreamento</div>
-              <div id="mat-output-trail" class="console-out" style="font-size: 12.5px; color: #6EE7B7; min-height: 58px; word-break: break-word;"></div>
+              <div id="mat-output-trail" class="console-out" style="font-size: 12.5px; color: #86EFAC; min-height: 58px; word-break: break-word;"></div>
             </div>
           </div>
         </div>
@@ -1616,7 +1621,7 @@ SE (NUM &gt; 5) ENTÃO CONT ← CONT + 1   // final: CONT = 3</div>
       </div>
 
       <!-- LABORATÓRIO INTERATIVO 3 — RAIO-X DA MEMÓRIA (STACK FRAMES) -->
-      <div class="card" style="border-color: rgba(129, 140, 248, 0.5);">
+      <div class="card" style="border-color: rgba(167, 139, 250, 0.5);">
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
           <div>
             <h3 class="card-title" style="margin-bottom: 2px;">
@@ -1654,14 +1659,14 @@ SE (NUM &gt; 5) ENTÃO CONT ← CONT + 1   // final: CONT = 3</div>
           <div id="mem-explanation" class="callout callout-cyan"></div>
           <div class="console-out">
             <div style="font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px;">Saída da Simulação</div>
-            <div id="mem-console" style="font-size: 12.5px; color: #6EE7B7; white-space: pre-wrap;"></div>
+            <div id="mem-console" style="font-size: 12.5px; color: #86EFAC; white-space: pre-wrap;"></div>
           </div>
         </div>
       </div>
 
       <!-- Comparativo Explícito: & em C++ vs. Ponteiro * em C (Livro AP1) + Regra de Ouro -->
       <div class="grid-2">
-        <div class="card" style="border-color: rgba(16, 185, 129, 0.45);">
+        <div class="card" style="border-color: rgba(74, 222, 128, 0.45);">
           <div class="badge badge-emerald" style="margin-bottom: 10px;">C++ (LGP1 — Referência com &amp;)</div>
           <h3 class="card-title">O <code class="mono c-emerald">&amp;</code> vai APENAS no cabeçalho!</h3>
           <div class="code-box" style="margin-bottom: 10px; font-size: 12px;">void dobrar(int &amp;n) {   // &amp; SÓ AQUI (apelido)
@@ -1676,7 +1681,7 @@ int main() {
           </p>
         </div>
 
-        <div class="card" style="border-color: rgba(245, 158, 11, 0.45);">
+        <div class="card" style="border-color: rgba(251, 191, 36, 0.45);">
           <div class="badge badge-amber" style="margin-bottom: 10px;">C Clássico (Livro AP1 Cap. 8 — Ponteiro *)</div>
           <h3 class="card-title">Na chamada exige <code class="mono c-amber">&amp;</code> (endereço)!</h3>
           <div class="code-box" style="margin-bottom: 10px; font-size: 12px;">int soma_dobro(int *a, int *b) { // recebe ponteiros
@@ -2099,7 +2104,7 @@ d) Contador local chamado 3 vezes seguidas:
         });
 
         evalCodeBox.textContent = item.code;
-        evalConsole.innerHTML = `<span style="color:#64748B;">$ ./programa</span>\n<strong style="font-size:18px; color:#34D399;">${escapeHtml(item.output)}</strong>`;
+        evalConsole.innerHTML = `<span style="color:#64748B;">$ ./programa</span>\n<strong style="font-size:18px; color:#4ADE80;">${escapeHtml(item.output)}</strong>`;
         evalNote.innerHTML = `<strong>Nota técnica:</strong> ${escapeHtml(item.note)}`;
         evalStepsEl.innerHTML = item.steps
           .map(
@@ -2110,7 +2115,7 @@ d) Contador local chamado 3 vezes seguidas:
                 <span class="mono c-amber" style="font-size:11px; font-weight:700;">${escapeHtml(st.level)}</span>
               </div>
               <div class="mono" style="font-size:13.5px; font-weight:800; color:#FFFFFF; margin-bottom:3px;">${escapeHtml(st.expr)}</div>
-              <div style="font-size:12px; color:#CBD5E1;">${escapeHtml(st.desc)}</div>
+              <div style="font-size:12px; color:#A1A1AA;">${escapeHtml(st.desc)}</div>
             </div>
           `
           )
@@ -2216,7 +2221,7 @@ for (int j = 15; j >= 1; j -= 2) {
         const bodyHtml = visibleRows
           .map((row, idx) => {
             const isLast = idx === visibleRows.length - 1;
-            const style = isLast ? 'background: rgba(16, 185, 129, 0.14); color: #FFFFFF; font-weight: 700;' : '';
+            const style = isLast ? 'background: rgba(74, 222, 128, 0.14); color: #FFFFFF; font-weight: 700;' : '';
             return `<tr style="${style}">${row.map((cell) => `<td class="mono">${escapeHtml(cell)}</td>`).join('')}</tr>`;
           })
           .join('');
@@ -2663,12 +2668,12 @@ for (int j = 15; j >= 1; j -= 2) {
             <svg viewBox="0 0 120 110" role="img" aria-label="Setas de referência ligando a e b aos endereços 0x100 e 0x104 de main">
               <defs>
                 <marker id="arr-ref-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24" />
                 </marker>
               </defs>
-              <line x1="112" y1="30" x2="10" y2="30" stroke="#F59E0B" stroke-width="2.8" marker-end="url(#arr-ref-amber)" />
+              <line x1="112" y1="30" x2="10" y2="30" stroke="#FBBF24" stroke-width="2.8" marker-end="url(#arr-ref-amber)" />
               <text x="60" y="21" text-anchor="middle" fill="#FCD34D" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace">&amp;a → 0x100</text>
-              <line x1="112" y1="80" x2="10" y2="80" stroke="#F59E0B" stroke-width="2.8" marker-end="url(#arr-ref-amber)" />
+              <line x1="112" y1="80" x2="10" y2="80" stroke="#FBBF24" stroke-width="2.8" marker-end="url(#arr-ref-amber)" />
               <text x="60" y="71" text-anchor="middle" fill="#FCD34D" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace">&amp;b → 0x104</text>
             </svg>
           `;
@@ -2678,19 +2683,19 @@ for (int j = 15; j >= 1; j -= 2) {
             <svg viewBox="0 0 120 110" role="img" aria-label="Seta tracejada de cópia de valor de main para S2">
               <defs>
                 <marker id="arr-copy-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#60A5FA" />
                 </marker>
               </defs>
-              <line x1="10" y1="55" x2="110" y2="55" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#arr-copy-cyan)" />
-              <text x="60" y="42" text-anchor="middle" fill="#7DD3FC" font-size="10" font-weight="800" font-family="Inter, sans-serif">CÓPIA</text>
-              <text x="60" y="74" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="Inter, sans-serif">(isolado)</text>
+              <line x1="10" y1="55" x2="110" y2="55" stroke="#60A5FA" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#arr-copy-cyan)" />
+              <text x="60" y="42" text-anchor="middle" fill="#93C5FD" font-size="10" font-weight="800" font-family="Inter, sans-serif">CÓPIA</text>
+              <text x="60" y="74" text-anchor="middle" fill="#71717A" font-size="9.5" font-family="Inter, sans-serif">(isolado)</text>
             </svg>
           `;
         }
         return `
           <svg viewBox="0 0 120 80" role="img" aria-label="Sem vínculo direto de memória">
             <line x1="18" y1="40" x2="102" y2="40" stroke="#475569" stroke-width="2" stroke-dasharray="4 4" />
-            <text x="60" y="28" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700" font-family="Inter, sans-serif">Sem vínculo</text>
+            <text x="60" y="28" text-anchor="middle" fill="#71717A" font-size="10" font-weight="700" font-family="Inter, sans-serif">Sem vínculo</text>
           </svg>
         `;
       }
@@ -2772,9 +2777,9 @@ for (int j = 15; j >= 1; j -= 2) {
               <strong class="mono c-indigo">void S2(int a, int b)</strong>
               <span class="badge ${destroyed ? 'badge-rose' : 'badge-indigo'}">${destroyed ? 'DESTRUÍDO' : 'CÓPIAS LOCAIS'}</span>
             </div>
-            <div class="mem-slot"><span><strong>a</strong> = <span class="c-amber">3</span> <small style="color:#94A3B8;">(era cópia 1)</small></span><span class="mem-addr">0x210</span></div>
-            <div class="mem-slot"><span><strong>b</strong> = <span class="c-amber">4</span> <small style="color:#94A3B8;">(era cópia 2)</small></span><span class="mem-addr">0x214</span></div>
-            <div class="mem-slot"><span><strong>z</strong> = <span class="c-amber">7</span> <small style="color:#94A3B8;">(a + b)</small></span><span class="mem-addr">0x218</span></div>
+            <div class="mem-slot"><span><strong>a</strong> = <span class="c-amber">3</span> <small style="color:#71717A;">(era cópia 1)</small></span><span class="mem-addr">0x210</span></div>
+            <div class="mem-slot"><span><strong>b</strong> = <span class="c-amber">4</span> <small style="color:#71717A;">(era cópia 2)</small></span><span class="mem-addr">0x214</span></div>
+            <div class="mem-slot"><span><strong>z</strong> = <span class="c-amber">7</span> <small style="color:#71717A;">(a + b)</small></span><span class="mem-addr">0x218</span></div>
           `;
           memExplanation.innerHTML = '<strong>S2 (Passagem por Valor):</strong> cria cópias locais em endereços novos (<code>0x210</code>, <code>0x214</code>). Alterar para <code>a=3, b=4, z=7</code> afeta apenas o frame da sub-rotina — no retorno ele é <strong>DESTRUÍDO</strong> e <code>X=1, Y=2</code> permanecem intactos.';
           memConsole.textContent = destroyed
@@ -2787,8 +2792,8 @@ for (int j = 15; j >= 1; j -= 2) {
               <strong class="mono c-cyan">Frame: main()</strong>
               <span class="badge ${destroyed ? 'badge-emerald' : 'badge-amber'}">${destroyed ? 'RETOMADO' : 'SUSPENSO'}</span>
             </div>
-            <div class="mem-slot changed"><span><strong>X</strong> = <span class="c-emerald">0</span> <small style="color:#6EE7B7;">(era 1!)</small></span><span class="mem-addr">0x100</span></div>
-            <div class="mem-slot changed"><span><strong>Y</strong> = <span class="c-emerald">0</span> <small style="color:#6EE7B7;">(era 2!)</small></span><span class="mem-addr">0x104</span></div>
+            <div class="mem-slot changed"><span><strong>X</strong> = <span class="c-emerald">0</span> <small style="color:#86EFAC;">(era 1!)</small></span><span class="mem-addr">0x100</span></div>
+            <div class="mem-slot changed"><span><strong>Y</strong> = <span class="c-emerald">0</span> <small style="color:#86EFAC;">(era 2!)</small></span><span class="mem-addr">0x104</span></div>
           `;
           memArrowZone.innerHTML = renderArrowSvg(destroyed ? 'none' : 'ref');
           frameSubEl.className = `stack-frame ${destroyed ? 'sub-destroyed' : 'sub-active'}`;

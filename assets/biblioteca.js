@@ -5,7 +5,7 @@ window.BIB = {
       "id": "ap1",
       "sigla": "AP1",
       "nome": "Algoritmos e Programação 1",
-      "cor": "#38BDF8",
+      "cor": "#60A5FA",
       "guias": [
         {
           "titulo": "AP1 + LGP1 — Guia Visual de Revisão",
@@ -71,7 +71,7 @@ window.BIB = {
       "id": "lgp1",
       "sigla": "LGP1",
       "nome": "Linguagem de Programação 1",
-      "cor": "#38BDF8",
+      "cor": "#60A5FA",
       "guias": [
         {
           "titulo": "AP1 + LGP1 — Guia Visual de Revisão",
@@ -123,7 +123,7 @@ window.BIB = {
       "id": "atc",
       "sigla": "ATC",
       "nome": "Arquitetura de Computadores",
-      "cor": "#818CF8",
+      "cor": "#A78BFA",
       "guias": [
         {
           "titulo": "ATC — Parte 1: Sistemas de Numeração, Compl. de 2 e Ponto Flutuante",
@@ -185,7 +185,7 @@ window.BIB = {
       "id": "so",
       "sigla": "SO",
       "nome": "Sistemas Operacionais",
-      "cor": "#34D399",
+      "cor": "#4ADE80",
       "guias": [
         {
           "titulo": "SO — Bloco 1: Escalonamento, Concorrência/IPC e Impasses",
@@ -258,7 +258,7 @@ window.BIB = {
       "id": "prex",
       "sigla": "PREX",
       "nome": "Projeto de Extensão 1",
-      "cor": "#F59E0B",
+      "cor": "#FBBF24",
       "guias": [],
       "principal": {
         "tipo": "Material-base do curso",

@@ -138,7 +138,7 @@ REFERENCIAS = [
         "id": "ap1",
         "sigla": "AP1",
         "nome": "Algoritmos e Programação 1",
-        "cor": "#38BDF8",
+        "cor": "#60A5FA",
         "guias": [
             {"titulo": "AP1 + LGP1 — Guia Visual de Revisão",
              "href": "Algoritimos_e_linguagem_de_programacao_-_Linguagem_de_programacao_1/LGP-AP1-index.html"},
@@ -204,7 +204,7 @@ REFERENCIAS = [
         "id": "lgp1",
         "sigla": "LGP1",
         "nome": "Linguagem de Programação 1",
-        "cor": "#38BDF8",
+        "cor": "#60A5FA",
         "guias": [
             {"titulo": "AP1 + LGP1 — Guia Visual de Revisão",
              "href": "Algoritimos_e_linguagem_de_programacao_-_Linguagem_de_programacao_1/LGP-AP1-index.html"},
@@ -267,7 +267,7 @@ REFERENCIAS = [
         "id": "atc",
         "sigla": "ATC",
         "nome": "Arquitetura de Computadores",
-        "cor": "#818CF8",
+        "cor": "#A78BFA",
         "guias": [
             {"titulo": "ATC — Parte 1: Sistemas de Numeração, Compl. de 2 e Ponto Flutuante",
              "href": "arquitetura_de_computadores/ATC-index-p1.html"},
@@ -340,7 +340,7 @@ REFERENCIAS = [
         "id": "so",
         "sigla": "SO",
         "nome": "Sistemas Operacionais",
-        "cor": "#34D399",
+        "cor": "#4ADE80",
         "guias": [
             {"titulo": "SO — Bloco 1: Escalonamento, Concorrência/IPC e Impasses",
              "href": "Sistemas_operacionais/SO-index-p1.html"},
@@ -426,7 +426,7 @@ REFERENCIAS = [
         "id": "prex",
         "sigla": "PREX",
         "nome": "Projeto de Extensão 1",
-        "cor": "#F59E0B",
+        "cor": "#FBBF24",
         "guias": [],
         "principal": {
             "tipo": "Material-base do curso",
@@ -654,6 +654,7 @@ def render_html(dados):
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Referências Bibliográficas — IFSP ADS 1º Semestre</title>
+<meta name="description" content="Livros e materiais usados no 1º semestre do ADS/IFSP, com a edição exata e os capítulos lidos." />
 <link rel="stylesheet" href="../assets/style.css" />
 </head>
 <body class="bib-body">

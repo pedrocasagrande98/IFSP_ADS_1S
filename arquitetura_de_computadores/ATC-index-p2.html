@@ -15,30 +15,34 @@
      * 1. DESIGN TOKENS & BASE (DARK MODE DE ALTA LEGIBILIDADE)
      * ========================================================================= */
     :root {
-      --bg-main: #0B1120;
-      --bg-card: #111827;
-      --bg-sub: #1E293B;
-      --bg-deep: #070C17;
-      --border: #334155;
-      --border-soft: #1F2937;
+      --bg-main: #0A0A0B;
+      --bg-card: #121215;
+      --bg-sub: #18181B;
+      --bg-hover: #18181C;
+      --bg-deep: #0A0A0B;
 
-      --text-main: #F1F5F9;
-      --text-sec: #CBD5E1;
-      --text-muted: #94A3B8;
+      --border: #242429;
+      --border-strong: #3F3F46;
+      --border-soft: #27272A;
 
-      --accent-blue: #38BDF8;
-      --accent-indigo: #818CF8;
-      --accent-green: #34D399;
+      --text-main: #F4F4F5;
+      --text-bright: #E4E4E7;
+      --text-sec: #A1A1AA;
+      --text-muted: #71717A;
+
+      --accent-blue: #60A5FA;
+      --accent-indigo: #A78BFA;
+      --accent-green: #4ADE80;
       --accent-amber: #FBBF24;
       --accent-red: #F87171;
 
       --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
     }
 
     *, *::before, *::after {
@@ -75,7 +79,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(11, 17, 32, 0.92);
+      background: rgba(18, 18, 21, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -102,15 +106,16 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
-      color: #0B1120;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-soft);
+      color: #0A0A0B;
       font-family: var(--font-mono);
       font-weight: 800;
       font-size: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+      box-shadow: 0 0 18px rgba(96, 165, 250, 0.28);
       flex-shrink: 0;
     }
 
@@ -186,35 +191,35 @@
     }
 
     .btn-blue {
-      background-color: rgba(56, 189, 248, 0.14);
-      border-color: rgba(56, 189, 248, 0.45);
-      color: #7DD3FC;
+      background-color: rgba(96, 165, 250, 0.14);
+      border-color: rgba(96, 165, 250, 0.45);
+      color: #93C5FD;
     }
 
     .btn-blue:hover {
-      background-color: rgba(56, 189, 248, 0.25);
+      background-color: rgba(96, 165, 250, 0.25);
       color: #FFFFFF;
     }
 
     .btn-solid {
       background-color: var(--accent-blue);
       border-color: var(--accent-blue);
-      color: #0B1120;
+      color: #0A0A0B;
     }
 
     .btn-solid:hover {
-      background-color: #7DD3FC;
-      border-color: #7DD3FC;
+      background-color: #93C5FD;
+      border-color: #93C5FD;
     }
 
     .btn-green {
-      background-color: rgba(52, 211, 153, 0.16);
-      border-color: rgba(52, 211, 153, 0.45);
+      background-color: rgba(74, 222, 128, 0.16);
+      border-color: rgba(74, 222, 128, 0.45);
       color: var(--accent-green);
     }
 
     .btn-green:hover {
-      background-color: rgba(52, 211, 153, 0.28);
+      background-color: rgba(74, 222, 128, 0.28);
       color: #FFFFFF;
     }
 
@@ -262,7 +267,7 @@
     .btn-preset:hover, .btn-preset.active {
       border-color: var(--accent-blue);
       color: #FFFFFF;
-      background-color: rgba(56, 189, 248, 0.18);
+      background-color: rgba(96, 165, 250, 0.18);
     }
 
     .status-dot {
@@ -280,8 +285,8 @@
 
     .review-banner {
       display: none;
-      background-color: rgba(56, 189, 248, 0.14);
-      border-top: 1px solid rgba(56, 189, 248, 0.3);
+      background-color: rgba(96, 165, 250, 0.14);
+      border-top: 1px solid rgba(96, 165, 250, 0.3);
       padding: 8px 16px;
       text-align: center;
       font-size: 12px;
@@ -314,8 +319,8 @@
       display: inline;
       padding: 1px 6px;
       border-radius: 6px;
-      background-color: rgba(56, 189, 248, 0.12);
-      border-bottom: 1px dashed rgba(56, 189, 248, 0.5);
+      background-color: rgba(96, 165, 250, 0.12);
+      border-bottom: 1px dashed rgba(96, 165, 250, 0.5);
       color: #E0F2FE;
       font-weight: 600;
       transition: filter 0.22s ease, background-color 0.22s ease, color 0.22s ease;
@@ -323,7 +328,7 @@
 
     body.review-active .cloze:not(.revealed) {
       filter: blur(5.5px);
-      background-color: rgba(56, 189, 248, 0.28);
+      background-color: rgba(96, 165, 250, 0.28);
       cursor: pointer;
       user-select: none;
     }
@@ -334,8 +339,8 @@
 
     body.review-active .cloze.revealed {
       filter: none;
-      background-color: rgba(52, 211, 153, 0.18);
-      border-bottom-color: rgba(52, 211, 153, 0.7);
+      background-color: rgba(74, 222, 128, 0.18);
+      border-bottom-color: rgba(74, 222, 128, 0.7);
       color: #A7F3D0;
       cursor: pointer;
     }
@@ -360,7 +365,7 @@
     }
 
     .hero {
-      background: linear-gradient(135deg, #111827 0%, #172236 55%, #111827 100%);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 28px;
@@ -379,8 +384,8 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--accent-blue);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(96, 165, 250, 0.12);
+      border: 1px solid var(--border-soft);
       padding: 4px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
@@ -445,9 +450,9 @@
       flex-shrink: 0;
     }
 
-    .sec-num-blue { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: var(--accent-blue); }
-    .sec-num-green { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.45); color: var(--accent-green); }
-    .sec-num-indigo { background: rgba(129, 140, 248, 0.14); border-color: rgba(129, 140, 248, 0.45); color: var(--accent-indigo); }
+    .sec-num-blue { background: rgba(96, 165, 250, 0.14); border-color: rgba(96, 165, 250, 0.45); color: var(--accent-blue); }
+    .sec-num-green { background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.45); color: var(--accent-green); }
+    .sec-num-indigo { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.45); color: var(--accent-indigo); }
     .sec-num-amber { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.45); color: var(--accent-amber); }
 
     .section-head h2 {
@@ -526,9 +531,9 @@
       border: 1px solid;
     }
 
-    .badge-blue { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: var(--accent-blue); }
-    .badge-indigo { background: rgba(129, 140, 248, 0.14); border-color: rgba(129, 140, 248, 0.4); color: var(--accent-indigo); }
-    .badge-green { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.4); color: var(--accent-green); }
+    .badge-blue { background: rgba(96, 165, 250, 0.14); border-color: rgba(96, 165, 250, 0.4); color: var(--accent-blue); }
+    .badge-indigo { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.4); color: var(--accent-indigo); }
+    .badge-green { background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.4); color: var(--accent-green); }
     .badge-amber { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: var(--accent-amber); }
     .badge-red { background: rgba(248, 113, 113, 0.15); border-color: rgba(248, 113, 113, 0.45); color: var(--accent-red); }
 
@@ -553,7 +558,7 @@
 
     .input-field:focus, .select-field:focus {
       border-color: var(--accent-blue);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
     }
 
     .controls-row {
@@ -597,8 +602,8 @@
     }
 
     .formula-box {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.12));
-      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: var(--bg-sub);
+      border: 1px solid var(--border-soft);
       border-radius: 12px;
       padding: 14px 18px;
       font-family: var(--font-mono);
@@ -641,7 +646,7 @@
       min-width: 56px;
       overflow: hidden;
       white-space: nowrap;
-      border-right: 2px solid #0B1120;
+      border-right: 2px solid #0A0A0B;
       transition: flex-grow 0.25s ease;
     }
 
@@ -649,10 +654,10 @@
       border-right: none;
     }
 
-    .seg-tag { background: linear-gradient(135deg, #0284C7, #0369A1); color: #FFFFFF; }
-    .seg-line { background: linear-gradient(135deg, #4F46E5, #4338CA); color: #FFFFFF; }
-    .seg-set { background: linear-gradient(135deg, #059669, #047857); color: #FFFFFF; }
-    .seg-word { background: linear-gradient(135deg, #D97706, #B45309); color: #FFFFFF; }
+    .seg-tag { background: #1E3A5F; color: #DBEAFE; border: 1px solid #2C4A6E; }
+    .seg-line { background: #3B2F63; color: #EDE9FE; border: 1px solid #4A3B7A; }
+    .seg-set { background: #1F4537; color: #D1FAE5; border: 1px solid #2A5A47; }
+    .seg-word { background: #4A3418; color: #FEF3C7; border: 1px solid #5C4220; }
 
     .cache-seg small {
       font-size: 9.5px;
@@ -713,7 +718,7 @@
     .h-cell {
       border-radius: 11px;
       border: 2px solid var(--border);
-      background-color: #111827;
+      background-color: #121215;
       padding: 9px 4px;
       text-align: center;
       cursor: pointer;
@@ -732,13 +737,13 @@
     }
 
     .h-cell.is-check {
-      background-color: rgba(129, 140, 248, 0.14);
-      border-color: rgba(129, 140, 248, 0.55);
+      background-color: rgba(167, 139, 250, 0.14);
+      border-color: rgba(167, 139, 250, 0.55);
     }
 
     .h-cell.is-data {
-      background-color: rgba(56, 189, 248, 0.08);
-      border-color: rgba(56, 189, 248, 0.35);
+      background-color: rgba(96, 165, 250, 0.08);
+      border-color: rgba(96, 165, 250, 0.35);
     }
 
     .h-cell.is-error {
@@ -770,7 +775,7 @@
     }
 
     .syndrome-ok {
-      background: rgba(52, 211, 153, 0.1);
+      background: rgba(74, 222, 128, 0.1);
       border-color: var(--accent-green);
       color: #D1FAE5;
     }
@@ -854,15 +859,15 @@
     }
 
     .s-bit.bit-1 {
-      background-color: rgba(56, 189, 248, 0.18);
-      border-color: rgba(56, 189, 248, 0.55);
+      background-color: rgba(96, 165, 250, 0.18);
+      border-color: rgba(96, 165, 250, 0.55);
       color: #E0F2FE;
     }
 
     .s-bit.flash-in {
       animation: bit-pop-in 0.55s ease;
       border-color: var(--accent-green) !important;
-      background-color: rgba(52, 211, 153, 0.32) !important;
+      background-color: rgba(74, 222, 128, 0.32) !important;
       color: #FFFFFF !important;
     }
 
@@ -874,7 +879,7 @@
     }
 
     @keyframes bit-pop-in {
-      0% { transform: scale(1.18); box-shadow: 0 0 18px rgba(52, 211, 153, 0.8); }
+      0% { transform: scale(1.18); box-shadow: 0 0 18px rgba(74, 222, 128, 0.8); }
       100% { transform: scale(1); }
     }
 
@@ -919,7 +924,7 @@
     .ex-solution {
       display: none;
       background-color: var(--bg-deep);
-      border: 1px solid rgba(52, 211, 153, 0.4);
+      border: 1px solid rgba(74, 222, 128, 0.4);
       border-radius: 12px;
       padding: 15px 18px;
       font-size: 13px;
@@ -936,7 +941,7 @@
       font-size: 12.2px;
       white-space: pre-wrap;
       line-height: 1.6;
-      color: #E2E8F0;
+      color: #E4E4E7;
     }
 
     .table-wrap {
@@ -955,7 +960,7 @@
     th, td {
       padding: 9px 12px;
       text-align: left;
-      border-bottom: 1px solid #1E293B;
+      border-bottom: 1px solid #18181B;
     }
 
     th {
@@ -1043,9 +1048,9 @@
       }
       .ex-solution {
         display: block !important;
-        background-color: #F8FAFC !important;
+        background-color: #F4F4F5 !important;
         color: #0F172A !important;
-        border: 1px solid #94A3B8 !important;
+        border: 1px solid #71717A !important;
       }
       .ex-solution pre {
         color: #0F172A !important;
@@ -1053,7 +1058,7 @@
       .hero, .card, .card-sub, .ex-card, .cache-mode-card, .math-step, .formula-box, .table-wrap, .syndrome-panel, .bcd-box {
         background: #FFFFFF !important;
         color: #0F172A !important;
-        border: 1px solid #CBD5E1 !important;
+        border: 1px solid #A1A1AA !important;
         box-shadow: none !important;
         break-inside: avoid;
       }
@@ -1061,10 +1066,10 @@
         color: #0F172A !important;
       }
       p, td, th, .card-subtitle, .c-blue, .c-indigo, .c-green, .c-amber, .c-red {
-        color: #1E293B !important;
+        color: #18181B !important;
       }
       th {
-        background-color: #F1F5F9 !important;
+        background-color: #F4F4F5 !important;
       }
       .svg-stage, .hamming-scroll {
         background-color: #0F172A !important;
@@ -1091,14 +1096,14 @@
     font-size: 12.5px;
     font-weight: 700;
     text-decoration: none;
-    color: #94A3B8;
+    color: #71717A;
     border: 1px solid #334155;
     border-radius: 999px;
     padding: 6px 13px;
     white-space: nowrap;
     transition: border-color .18s, color .18s;
   }
-  .hub-back:hover { border-color: #38BDF8; color: #38BDF8; }
+  .hub-back:hover { border-color: #60A5FA; color: #60A5FA; }
 </style>
 </head>
 <body>
@@ -1188,7 +1193,7 @@
           <svg viewBox="0 0 860 300" role="img" aria-label="Pirâmide da Hierarquia de Memória em 4 níveis com setas laterais indicando custo, capacidade, tempo de acesso e frequência">
             <defs>
               <marker id="arr-down-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80" />
               </marker>
               <marker id="arr-down-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24" />
@@ -1196,27 +1201,27 @@
             </defs>
 
             <!-- Coluna Esquerda: Setas de queda (↓ custo/bit e ↓ frequência) -->
-            <line x1="110" y1="36" x2="110" y2="262" stroke="#34D399" stroke-width="3" marker-end="url(#arr-down-green)" />
-            <rect x="16" y="72" width="174" height="58" rx="10" fill="#064E3B" stroke="#34D399" stroke-width="1.5" />
+            <line x1="110" y1="36" x2="110" y2="262" stroke="#4ADE80" stroke-width="3" marker-end="url(#arr-down-green)" />
+            <rect x="16" y="72" width="174" height="58" rx="10" fill="#064E3B" stroke="#4ADE80" stroke-width="1.5" />
             <text x="103" y="96" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">↓ Custo por bit</text>
             <text x="103" y="114" text-anchor="middle" fill="#A7F3D0" font-size="10.5" font-family="Inter, sans-serif">Mais barata ao descer</text>
 
-            <rect x="16" y="156" width="174" height="58" rx="10" fill="#064E3B" stroke="#34D399" stroke-width="1.5" />
+            <rect x="16" y="156" width="174" height="58" rx="10" fill="#064E3B" stroke="#4ADE80" stroke-width="1.5" />
             <text x="103" y="180" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">↓ Frequência de acesso</text>
             <text x="103" y="198" text-anchor="middle" fill="#A7F3D0" font-size="10.5" font-family="Inter, sans-serif">Menos acessada pela CPU</text>
 
             <!-- Pirâmide Central (4 níveis) -->
             <!-- Nível 1: Registradores -->
-            <polygon points="430,22 505,80 355,80" fill="#0284C7" stroke="#38BDF8" stroke-width="2" />
+            <polygon points="430,22 505,80 355,80" fill="#0284C7" stroke="#60A5FA" stroke-width="2" />
             <text x="430" y="64" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">Registradores</text>
 
             <!-- Nível 2: Cache L1 / L2 -->
-            <polygon points="350,86 510,86 556,144 304,144" fill="#4338CA" stroke="#818CF8" stroke-width="2" />
+            <polygon points="350,86 510,86 556,144 304,144" fill="#4338CA" stroke="#A78BFA" stroke-width="2" />
             <text x="430" y="113" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="Inter, sans-serif">Cache (L1 / L2)</text>
             <text x="430" y="130" text-anchor="middle" fill="#C7D2FE" font-size="10" font-family="Inter, sans-serif">Volátil • Cara • Muito rápida (SRAM)</text>
 
             <!-- Nível 3: Memória Principal (DRAM) -->
-            <polygon points="299,150 561,150 607,208 253,208" fill="#047857" stroke="#34D399" stroke-width="2" />
+            <polygon points="299,150 561,150 607,208 253,208" fill="#047857" stroke="#4ADE80" stroke-width="2" />
             <text x="430" y="177" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="Inter, sans-serif">Memória Principal (DRAM)</text>
             <text x="430" y="194" text-anchor="middle" fill="#A7F3D0" font-size="10" font-family="Inter, sans-serif">Acesso aleatório • Memória Interna</text>
 
@@ -1316,28 +1321,28 @@
             <svg viewBox="0 0 540 115" role="img" aria-label="Fluxo de transferência: CPU troca palavras com a Cache, e Cache troca blocos com a Memória Principal">
               <defs>
                 <marker id="arr-cf-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#60A5FA" />
                 </marker>
                 <marker id="arr-cf-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80" />
                 </marker>
               </defs>
-              <rect x="10" y="28" width="96" height="58" rx="10" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2" />
+              <rect x="10" y="28" width="96" height="58" rx="10" fill="#0C4A6E" stroke="#60A5FA" stroke-width="2" />
               <text x="58" y="61" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800" font-family="JetBrains Mono, monospace">CPU</text>
 
-              <line x1="112" y1="57" x2="194" y2="57" stroke="#38BDF8" stroke-width="2.5" marker-start="url(#arr-cf-b)" marker-end="url(#arr-cf-b)" />
-              <text x="153" y="44" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Palavras</text>
-              <text x="153" y="76" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="Inter, sans-serif">(rápido)</text>
+              <line x1="112" y1="57" x2="194" y2="57" stroke="#60A5FA" stroke-width="2.5" marker-start="url(#arr-cf-b)" marker-end="url(#arr-cf-b)" />
+              <text x="153" y="44" text-anchor="middle" fill="#93C5FD" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Palavras</text>
+              <text x="153" y="76" text-anchor="middle" fill="#71717A" font-size="9.5" font-family="Inter, sans-serif">(rápido)</text>
 
-              <rect x="200" y="28" width="116" height="58" rx="10" fill="#312E81" stroke="#818CF8" stroke-width="2" />
+              <rect x="200" y="28" width="116" height="58" rx="10" fill="#312E81" stroke="#A78BFA" stroke-width="2" />
               <text x="258" y="54" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="Inter, sans-serif">CACHE</text>
               <text x="258" y="72" text-anchor="middle" fill="#C7D2FE" font-size="9.5" font-family="Inter, sans-serif">Cópia parcial</text>
 
-              <line x1="322" y1="57" x2="404" y2="57" stroke="#34D399" stroke-width="2.5" marker-start="url(#arr-cf-g)" marker-end="url(#arr-cf-g)" />
-              <text x="363" y="44" text-anchor="middle" fill="#6EE7B7" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Blocos</text>
-              <text x="363" y="76" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="Inter, sans-serif">(k palavras)</text>
+              <line x1="322" y1="57" x2="404" y2="57" stroke="#4ADE80" stroke-width="2.5" marker-start="url(#arr-cf-g)" marker-end="url(#arr-cf-g)" />
+              <text x="363" y="44" text-anchor="middle" fill="#86EFAC" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Blocos</text>
+              <text x="363" y="76" text-anchor="middle" fill="#71717A" font-size="9.5" font-family="Inter, sans-serif">(k palavras)</text>
 
-              <rect x="410" y="28" width="120" height="58" rx="10" fill="#064E3B" stroke="#34D399" stroke-width="2" />
+              <rect x="410" y="28" width="120" height="58" rx="10" fill="#064E3B" stroke="#4ADE80" stroke-width="2" />
               <text x="470" y="54" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">Memória</text>
               <text x="470" y="71" text-anchor="middle" fill="#A7F3D0" font-size="11" font-weight="700" font-family="Inter, sans-serif">Principal</text>
             </svg>
@@ -1365,7 +1370,7 @@
             </p>
           </div>
 
-          <div class="card-sub" style="border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.05);">
+          <div class="card-sub" style="border-color: rgba(74, 222, 128, 0.45); background: rgba(74, 222, 128, 0.05);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <strong style="color: #FFFFFF; font-size: 14px;">Write-Back (Escrita Adiada)</strong>
               <span class="badge badge-green">Menos Tráfego</span>
@@ -1381,7 +1386,7 @@
           Algoritmos de Substituição de Bloco
         </div>
         <div class="grid-4" style="margin-bottom: 16px;">
-          <div class="card-sub" style="border-color: rgba(56, 189, 248, 0.45);">
+          <div class="card-sub" style="border-color: rgba(96, 165, 250, 0.45);">
             <div class="mono c-blue" style="font-weight: 800; font-size: 13.5px; margin-bottom: 4px;">LRU <span class="badge badge-blue" style="font-size: 9.5px;">Mais popular</span></div>
             <p style="font-size: 12px; color: var(--text-sec); margin: 0;">Troca o bloco que está <span class="cloze">há mais tempo sem referência</span>.</p>
           </div>
@@ -1411,7 +1416,7 @@
       </div>
 
       <!-- 1.3 LABORATÓRIO INTERATIVO DE MAPEAMENTO DE CACHE -->
-      <div class="card" style="border-color: rgba(56, 189, 248, 0.5);">
+      <div class="card" style="border-color: rgba(96, 165, 250, 0.5);">
         <h3 class="card-title">
           <span class="badge badge-blue">LABORATÓRIO INTERATIVO</span>
           1.3 Mapeamento de Cache e Divisão de Bits do Endereço
@@ -1495,7 +1500,7 @@
           </p>
         </div>
 
-        <div class="card" style="border-color: rgba(52, 211, 153, 0.45);">
+        <div class="card" style="border-color: rgba(74, 222, 128, 0.45);">
           <h3 class="card-title">Fórmula Essencial de Hamming</h3>
           <div class="formula-box" style="text-align: center; font-size: 17px; font-weight: 800; margin-bottom: 10px;">
             <span class="cloze">2ᵏ − 1 ≥ M + k</span>
@@ -1520,7 +1525,7 @@
       </div>
 
       <!-- 2.2 LABORATÓRIO INTERATIVO DE HAMMING (12 BITS) -->
-      <div class="card" style="border-color: rgba(52, 211, 153, 0.5);">
+      <div class="card" style="border-color: rgba(74, 222, 128, 0.5);">
         <h3 class="card-title">
           <span class="badge badge-green">LABORATÓRIO INTERATIVO</span>
           2.2 Código de Hamming (12 Bits: M = 8, k = 4) &amp; Palavra Síndrome
@@ -1608,15 +1613,15 @@
 
         <!-- 4 Componentes da instrução -->
         <div class="grid-4" style="margin-bottom: 18px;">
-          <div class="card-sub" style="border-color: rgba(56, 189, 248, 0.45); text-align: center;">
+          <div class="card-sub" style="border-color: rgba(96, 165, 250, 0.45); text-align: center;">
             <div class="mono c-blue" style="font-weight: 800; font-size: 13px;">1. Opcode</div>
             <div style="font-size: 11.5px; color: var(--text-sec); margin-top: 4px;">Código da operação (<span class="cloze mono">ADD, SUB, LOAD, STOR</span>)</div>
           </div>
-          <div class="card-sub" style="border-color: rgba(129, 140, 248, 0.45); text-align: center;">
+          <div class="card-sub" style="border-color: rgba(167, 139, 250, 0.45); text-align: center;">
             <div class="mono c-indigo" style="font-weight: 800; font-size: 13px;">2. Operando Fonte</div>
             <div style="font-size: 11.5px; color: var(--text-sec); margin-top: 4px;">Referência aos dados de entrada</div>
           </div>
-          <div class="card-sub" style="border-color: rgba(52, 211, 153, 0.45); text-align: center;">
+          <div class="card-sub" style="border-color: rgba(74, 222, 128, 0.45); text-align: center;">
             <div class="mono c-green" style="font-weight: 800; font-size: 13px;">3. Operando Destino</div>
             <div style="font-size: 11.5px; color: var(--text-sec); margin-top: 4px;">Onde armazenar o resultado</div>
           </div>
@@ -1632,31 +1637,31 @@
             <svg viewBox="0 0 540 200" role="img" aria-label="Tradução de 1 instrução C X igual X mais Y em 3 instruções de máquina: LOAD 513, ADD 514, STOR 513">
               <defs>
                 <marker id="arr-c2m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#818CF8" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA" />
                 </marker>
               </defs>
               <!-- C -->
-              <rect x="14" y="64" width="150" height="72" rx="12" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2" />
-              <text x="89" y="88" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">1 INSTRUÇÃO C</text>
+              <rect x="14" y="64" width="150" height="72" rx="12" fill="#0C4A6E" stroke="#60A5FA" stroke-width="2" />
+              <text x="89" y="88" text-anchor="middle" fill="#93C5FD" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">1 INSTRUÇÃO C</text>
               <text x="89" y="112" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">X = X + Y;</text>
               <text x="89" y="128" text-anchor="middle" fill="#BAE6FD" font-size="9.5" font-family="JetBrains Mono, monospace">X=513, Y=514</text>
 
               <!-- Seta -->
-              <line x1="168" y1="100" x2="226" y2="100" stroke="#818CF8" stroke-width="3" marker-end="url(#arr-c2m)" />
+              <line x1="168" y1="100" x2="226" y2="100" stroke="#A78BFA" stroke-width="3" marker-end="url(#arr-c2m)" />
               <text x="197" y="88" text-anchor="middle" fill="#C7D2FE" font-size="10" font-weight="700" font-family="Inter, sans-serif">Compila</text>
 
               <!-- 3 Instruções de máquina -->
-              <rect x="234" y="14" width="292" height="48" rx="9" fill="#1E293B" stroke="#38BDF8" stroke-width="1.6" />
-              <text x="250" y="34" fill="#38BDF8" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">1. LOAD R, 513</text>
-              <text x="250" y="51" fill="#CBD5E1" font-size="10.5" font-family="Inter, sans-serif">Carrega conteúdo de X (end. 513) no registrador R</text>
+              <rect x="234" y="14" width="292" height="48" rx="9" fill="#18181B" stroke="#60A5FA" stroke-width="1.6" />
+              <text x="250" y="34" fill="#60A5FA" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">1. LOAD R, 513</text>
+              <text x="250" y="51" fill="#A1A1AA" font-size="10.5" font-family="Inter, sans-serif">Carrega conteúdo de X (end. 513) no registrador R</text>
 
-              <rect x="234" y="76" width="292" height="48" rx="9" fill="#1E293B" stroke="#818CF8" stroke-width="1.6" />
-              <text x="250" y="96" fill="#818CF8" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">2. ADD  R, 514</text>
-              <text x="250" y="113" fill="#CBD5E1" font-size="10.5" font-family="Inter, sans-serif">Soma conteúdo de Y (end. 514) ao registrador R</text>
+              <rect x="234" y="76" width="292" height="48" rx="9" fill="#18181B" stroke="#A78BFA" stroke-width="1.6" />
+              <text x="250" y="96" fill="#A78BFA" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">2. ADD  R, 514</text>
+              <text x="250" y="113" fill="#A1A1AA" font-size="10.5" font-family="Inter, sans-serif">Soma conteúdo de Y (end. 514) ao registrador R</text>
 
-              <rect x="234" y="138" width="292" height="48" rx="9" fill="#1E293B" stroke="#34D399" stroke-width="1.6" />
-              <text x="250" y="158" fill="#34D399" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">3. STOR 513, R</text>
-              <text x="250" y="175" fill="#CBD5E1" font-size="10.5" font-family="Inter, sans-serif">Armazena resultado de R de volta no endereço 513</text>
+              <rect x="234" y="138" width="292" height="48" rx="9" fill="#18181B" stroke="#4ADE80" stroke-width="1.6" />
+              <text x="250" y="158" fill="#4ADE80" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">3. STOR 513, R</text>
+              <text x="250" y="175" fill="#A1A1AA" font-size="10.5" font-family="Inter, sans-serif">Armazena resultado de R de volta no endereço 513</text>
             </svg>
           </div>
 
@@ -1695,7 +1700,7 @@
             <strong class="c-blue" style="display: block; margin-bottom: 5px;">1. Endereços</strong>
             <p style="font-size: 12px; color: var(--text-sec); margin: 0;">Inteiros sem sinal usados para referenciar posições de memória ou saltos.</p>
           </div>
-          <div class="card-sub" style="border-color: rgba(52, 211, 153, 0.4);">
+          <div class="card-sub" style="border-color: rgba(74, 222, 128, 0.4);">
             <strong class="c-green" style="display: block; margin-bottom: 5px;">2. Números</strong>
             <p style="font-size: 12px; color: var(--text-sec); margin: 0;">Inteiros (Comp. 2), Ponto Flutuante e <span class="cloze">Decimal Agrupado (4 bits/dígito, múltiplos de 8)</span>: vantagem = sem conversão; desvantagem = ocupa mais espaço.</p>
           </div>
@@ -1710,7 +1715,7 @@
         </div>
 
         <!-- Mini-ferramenta BCD -->
-        <div class="card-sub" style="border-color: rgba(56, 189, 248, 0.4);">
+        <div class="card-sub" style="border-color: rgba(96, 165, 250, 0.4);">
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
             <strong style="font-size: 13.5px; color: #FFFFFF;">Conversor Rápido: Decimal Agrupado (BCD — Múltiplo de 8 bits)</strong>
             <div class="presets-row" style="margin-bottom: 0;">
@@ -1765,7 +1770,7 @@
             <div class="badge badge-red" style="margin-bottom: 6px;">6. Controle do Sistema</div>
             <div style="font-size: 11.5px; color: var(--text-sec);">Instruções privilegiadas exclusivas do <span class="cloze">modo kernel / SO</span>.</div>
           </div>
-          <div class="card-sub" style="grid-column: span 2; border-color: rgba(129, 140, 248, 0.45);">
+          <div class="card-sub" style="grid-column: span 2; border-color: rgba(167, 139, 250, 0.45);">
             <div class="badge badge-indigo" style="margin-bottom: 6px;">7. Transferência de Controle</div>
             <div style="font-size: 12px; color: var(--text-sec);">
               <strong class="mono" style="color:#FFF;">JUMP</strong> (desvio condicional/incondicional) •
@@ -1776,7 +1781,7 @@
         </div>
 
         <!-- MINI-SIMULADOR DE 8 BITS: DESLOCAMENTO LÓGICO VS. ROTAÇÃO -->
-        <div class="card-sub" style="border-color: rgba(129, 140, 248, 0.5); background-color: #0D1426;">
+        <div class="card-sub" style="border-color: rgba(167, 139, 250, 0.5); background-color: #0D1426;">
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
             <div>
               <strong style="font-size: 14.5px; color: #FFFFFF;">Simulador Interativo (8 Bits): Deslocamento Lógico vs. Rotação</strong>
@@ -1805,7 +1810,7 @@
             </div>
 
             <!-- Painel Direito: Rotação -->
-            <div class="card-sub" style="border-color: rgba(52, 211, 153, 0.45);">
+            <div class="card-sub" style="border-color: rgba(74, 222, 128, 0.45);">
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <strong class="c-green" style="font-size: 13.5px;">Rotação (Deslocamento Circular)</strong>
                 <span class="badge badge-green">Bit que sai REAPARECE na outra ponta</span>
@@ -2163,10 +2168,10 @@ b) Diferença entre SKIP e CALL:
                   <span class="badge ${m.badgeCls}">${m.badge}</span>
                 </div>
                 <div class="cache-bar">${barsHtml}</div>
-                <div class="mono" style="font-size: 11.5px; color: #CBD5E1;">
+                <div class="mono" style="font-size: 11.5px; color: #A1A1AA;">
                   ${breakdown} = <strong class="c-blue">${sumCheck} bits</strong>
                 </div>
-                <p style="font-size: 12px; color: #94A3B8; margin: 0; line-height: 1.5;">${m.note}</p>
+                <p style="font-size: 12px; color: #71717A; margin: 0; line-height: 1.5;">${m.note}</p>
               </div>
             `;
           })
@@ -2409,7 +2414,7 @@ b) Diferença entre SKIP e CALL:
           .map(
             (b) => `
             <div class="bcd-box ${b.isPad ? 'pad' : ''}">
-              <div style="font-size: 10px; color: #94A3B8; text-transform: uppercase;">${b.isPad ? 'Completa byte' : 'Dígito'}</div>
+              <div style="font-size: 10px; color: #71717A; text-transform: uppercase;">${b.isPad ? 'Completa byte' : 'Dígito'}</div>
               <div class="bcd-digit">${b.isPad ? '0' : b.label}</div>
               <div class="bcd-bits">${b.bits}</div>
             </div>
@@ -2424,7 +2429,7 @@ b) Diferença entre SKIP e CALL:
         bcdSummary.innerHTML = `
           <strong>${raw}₁₀ em BCD (${totalBits} bits / ${totalBits / 8} byte${totalBits > 8 ? 's' : ''}):</strong>
           <span class="c-blue" style="font-weight: 800;">${fullStr}</span>
-          <span style="display: block; font-size: 11.5px; color: #94A3B8; margin-top: 4px;">
+          <span style="display: block; font-size: 11.5px; color: #71717A; margin-top: 4px;">
             Comparação: em binário puro ocuparia apenas ${pureBin.length} bits (${pureBin}₂) — BCD evita conversão, mas consome mais espaço.
           </span>
         `;

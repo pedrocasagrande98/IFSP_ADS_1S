@@ -13,7 +13,7 @@
       nome: 'AP1 + LGP1 — Ponte das 3 Notações',
       desc: 'O mesmo algoritmo em pseudocódigo, Pascal e C++ — e onde a tradução cobra preço em prova.',
       href: 'Algoritimos_e_linguagem_de_programacao_-_Linguagem_de_programacao_1/LGP-AP1-index.html',
-      cor: '#38BDF8',
+      cor: '#60A5FA',
       tags: ['Pseudocódigo', 'Pascal', 'C++', 'Testes de mesa']
     },
     {
@@ -21,7 +21,7 @@
       nome: 'Arquitetura de Computadores — Parte 1',
       desc: 'Sistemas de numeração, complemento de dois, overflow e ponto flutuante com bias 127.',
       href: 'arquitetura_de_computadores/ATC-index-p1.html',
-      cor: '#818CF8',
+      cor: '#A78BFA',
       tags: ['Bases', 'Conversão', 'Complemento de 2', 'Float']
     },
     {
@@ -29,7 +29,7 @@
       nome: 'Arquitetura de Computadores — Parte 2',
       desc: 'Hierarquia de memória e cache, código de Hamming e anatomia das instruções de máquina.',
       href: 'arquitetura_de_computadores/ATC-index-p2.html',
-      cor: '#818CF8',
+      cor: '#A78BFA',
       tags: ['Memória', 'Cache', 'Hamming', 'Instruções']
     },
     {
@@ -37,7 +37,7 @@
       nome: 'Sistemas Operacionais — Bloco 1',
       desc: 'Escalonamento de CPU, comunicação interprocessos, mutex e as condições de Coffman.',
       href: 'Sistemas_operacionais/SO-index-p1.html',
-      cor: '#34D399',
+      cor: '#4ADE80',
       tags: ['Escalonamento', 'IPC', 'Deadlocks', 'Gantt']
     },
     {
@@ -45,7 +45,7 @@
       nome: 'Sistemas Operacionais — Bloco 2',
       desc: 'Memória virtual, paginação, sistemas de arquivos, E/S e segurança no Linux.',
       href: 'Sistemas_operacionais/SO-index-p2.html',
-      cor: '#34D399',
+      cor: '#4ADE80',
       tags: ['Memória virtual', 'E/S', 'chmod', 'Segurança']
     },
     {
@@ -53,7 +53,7 @@
       nome: 'Caderno de Exercícios Práticos',
       desc: 'Bateria de exercícios práticos do semestre, para treinar as disciplinas lado a lado.',
       href: 'caderno_de_exercicios_praticos_ifsp_ads.html',
-      cor: '#F87171',
+      cor: '#FBBF24',
       tags: ['Exercícios', 'Prática', 'Revisão']
     }
   ];
@@ -81,7 +81,7 @@
     GUIAS.forEach(function (g) {
       var a = el('a', 'card');
       a.href = g.href;
-      a.style.setProperty('--card-cor', g.cor);
+      a.style.setProperty('--mat-cor', g.cor);
 
       var top = el('div', 'card-top');
       top.appendChild(el('span', 'card-sigla', g.sigla));
@@ -108,7 +108,7 @@
     BIB.forEach(function (m) {
       var a = el('a', 'card');
       a.href = '#ref-' + m.id;
-      a.style.setProperty('--card-cor', m.cor);
+      a.style.setProperty('--mat-cor', m.cor);
 
       var top = el('div', 'card-top');
       top.appendChild(el('span', 'card-sigla', m.sigla));
