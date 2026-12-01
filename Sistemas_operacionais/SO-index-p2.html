@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SO — Bloco 2: Guia Visual de Revisão (Memória Virtual, E/S e Segurança Linux)</title>
+
+  <!-- Fontes Inter e JetBrains Mono com fallback seguro do sistema -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            bgMain: '#0B1120',
+            bgCard: '#111827',
+            borderCard: '#1F2937',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base escura de alto contraste para leitura noturna */
+    body {
+      background-color: #0B1120;
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Deslocamento das âncoras para não ficar atrás da barra fixa */
+    section[id] {
+      scroll-margin-top: 5.75rem;
+    }
+
+    /* Termos-chave para o Modo Revisão Ativa (.recall-term) */
+    .recall-term {
+      display: inline;
+      padding: 0.05rem 0.35rem;
+      border-radius: 0.35rem;
+      background-color: rgba(56, 189, 248, 0.12);
+      border-bottom: 1px dashed rgba(56, 189, 248, 0.45);
+      color: #E0F2FE;
+      font-weight: 600;
+      transition: filter 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+    }
+
+    body.active-review .recall-term:not(.revealed) {
+      filter: blur(5.5px);
+      background-color: rgba(56, 189, 248, 0.28);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    body.active-review .recall-term:not(.revealed):hover {
+      filter: blur(3.5px);
+    }
+
+    body.active-review .recall-term.revealed {
+      filter: none;
+      background-color: rgba(16, 185, 129, 0.18);
+      border-bottom-color: rgba(16, 185, 129, 0.65);
+      color: #A7F3D0;
+      cursor: pointer;
+    }
+
+    /* Estilo limpo para impressão / PDF */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-card {
+        background-color: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        color: #0F172A !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .print-sub {
+        background-color: #F8FAFC !important;
+        border-color: #CBD5E1 !important;
+        color: #1E293B !important;
+      }
+      .print-text-dark {
+        color: #0F172A !important;
+      }
+      .print-text-muted {
+        color: #334155 !important;
+      }
+      body.active-review .recall-term:not(.revealed) {
+        filter: none !important;
+      }
+      .recall-term {
+        background-color: #E0F2FE !important;
+        color: #0369A1 !important;
+        border-bottom: 1px solid #0284C7 !important;
+      }
+      .svg-stage {
+        background-color: #0F172A !important;
+        border-radius: 0.75rem !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-100">
+
+  <!-- ==================== BARRA DE NAVEGAÇÃO FIXA ==================== -->
+  <header class="no-print sticky top-0 z-50 backdrop-blur-md bg-[#0B1120]/90 border-b border-[#1F2937]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identidade -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-sky-500/20 font-mono font-extrabold text-slate-950 text-xs">
+          SO2
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-100 leading-tight">
+            SO — Bloco 2: Guia Visual
+          </h1>
+          <p class="text-[11px] text-slate-400">Sistemas Operacionais — Bloco 2 • Memória Virtual, E/S &amp; Segurança Linux • IFSP ADS</p>
+        </div>
+      </div>
+
+      <!-- Atalhos rápidos -->
+      <nav class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium overflow-x-auto">
+        <a href="#sec-memoria" class="px-3 py-2 rounded-lg text-slate-300 hover:text-sky-300 hover:bg-slate-800/70 transition whitespace-nowrap">
+          1. Memória Virtual
+        </a>
+        <a href="#sec-es" class="px-3 py-2 rounded-lg text-slate-300 hover:text-emerald-300 hover:bg-slate-800/70 transition whitespace-nowrap">
+          2. E/S &amp; Arquivos
+        </a>
+        <a href="#sec-seguranca" class="px-3 py-2 rounded-lg text-slate-300 hover:text-purple-300 hover:bg-slate-800/70 transition whitespace-nowrap">
+          3. Segurança &amp; Linux
+        </a>
+      </nav>
+
+      <!-- Ações globais -->
+      <a href="../index.html" class="inline-flex items-center gap-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-200 hover:text-sky-300 hover:border-sky-500/60 transition whitespace-nowrap px-3 py-2">← Início</a>
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-active-review"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold border border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 transition flex items-center gap-2 cursor-pointer"
+          aria-pressed="false"
+        >
+          <span id="review-dot" class="w-2 h-2 rounded-full bg-slate-500 transition"></span>
+          <span>Modo Revisão Ativa</span>
+        </button>
+
+        <button
+          id="btn-print"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-700 transition cursor-pointer"
+        >
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner exibido quando Modo Revisão Ativa está ligado -->
+    <div id="review-banner" class="hidden bg-sky-500/15 border-t border-sky-500/30 px-4 py-1.5 text-center text-xs text-sky-200">
+      Modo Revisão Ativa ligado: tente lembrar o conceito borrado e <strong>clique sobre o termo</strong> para revelar.
+      <button id="btn-reveal-all" type="button" class="ml-3 underline font-semibold text-sky-300 hover:text-white cursor-pointer">
+        Revelar todos
+      </button>
+      <button id="btn-hide-all" type="button" class="ml-2 underline font-semibold text-amber-300 hover:text-white cursor-pointer">
+        Borrrar novamente
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-14">
+
+    <!-- Hero -->
+    <div class="print-card rounded-2xl bg-gradient-to-br from-slate-900 via-[#111827] to-slate-900 border border-[#1F2937] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold uppercase tracking-wide">
+          Tanenbaum &amp; Bos (4ª ed.) • Módulos 2 e 4
+        </div>
+        <h2 class="print-text-dark text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Memória Virtual, Evolução de E/S e Segurança no Linux
+        </h2>
+        <p class="print-text-muted text-sm text-slate-300 leading-relaxed">
+          Guia visual com simuladores práticos de substituição de páginas (FIFO, LRU e Clock), interpretador de <code class="font-mono text-sky-300">vmstat</code>, matriz ACL × Capacidades, Bell-LaPadula e calculadora <code class="font-mono text-emerald-300">chmod</code> octal.
+        </p>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5 text-center shrink-0">
+        <div class="print-sub rounded-xl bg-slate-800/70 border border-slate-700 px-3.5 py-2.5">
+          <div class="text-lg font-extrabold text-sky-400 font-mono">Cap. 3</div>
+          <div class="text-[11px] text-slate-400">Memória</div>
+        </div>
+        <div class="print-sub rounded-xl bg-slate-800/70 border border-slate-700 px-3.5 py-2.5">
+          <div class="text-lg font-extrabold text-emerald-400 font-mono">Cap. 4–5</div>
+          <div class="text-[11px] text-slate-400">E/S &amp; Arq.</div>
+        </div>
+        <div class="print-sub rounded-xl bg-slate-800/70 border border-slate-700 px-3.5 py-2.5">
+          <div class="text-lg font-extrabold text-purple-400 font-mono">Cap. 9–10</div>
+          <div class="text-[11px] text-slate-400">Segurança</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- SEÇÃO 1: MEMÓRIA VIRTUAL (Cap. 3)                                       -->
+    <!-- ======================================================================= -->
+    <section id="sec-memoria" class="space-y-8">
+      <div class="flex items-center gap-3 border-b border-[#1F2937] pb-3">
+        <span class="px-3 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 text-sky-300 font-mono font-bold text-sm">01</span>
+        <div>
+          <h2 class="print-text-dark text-xl sm:text-2xl font-extrabold text-white">Memória Virtual</h2>
+          <p class="text-xs text-slate-400">Tanenbaum &amp; Bos, Cap. 3 (§3.2 Espaços/Swapping, §3.3.1 Paginação/Page Fault, §3.4 Substituição, §3.7 Segmentação)</p>
+        </div>
+      </div>
+
+      <!-- 1.1 Espaço de Endereçamento, Paginação e Page Table -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="print-text-dark text-base font-bold text-white">
+              Espaço de Endereçamento, Paginação e Page Table ("GPS da Memória")
+            </h3>
+            <p class="text-xs text-slate-400">
+              Cada processo enxerga uma memória contínua e privativa — o SO traduz virtual → físico nos bastidores.
+            </p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-semibold">
+            Isolamento impede um processo de corromper a memória de outro
+          </span>
+        </div>
+
+        <div class="svg-stage rounded-xl bg-[#0B1120] border border-[#1F2937] p-3">
+          <svg viewBox="0 0 820 275" class="w-full h-auto" role="img" aria-label="Diagrama de Memória Virtual mostrando Espaço Virtual, Pages, Page Table, Frames na RAM e Disco">
+            <defs>
+              <marker id="arr-mv-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+              </marker>
+              <marker id="arr-mv-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+              </marker>
+              <marker id="arr-mv-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+              </marker>
+            </defs>
+
+            <!-- Coluna 1: Processo (Espaço Virtual) -->
+            <rect x="16" y="18" width="175" height="238" rx="12" fill="#0F172A" stroke="#38BDF8" stroke-width="2" />
+            <text x="103" y="40" text-anchor="middle" fill="#38BDF8" font-size="11.5" font-weight="800">PROCESSO (Virtual)</text>
+            <text x="103" y="55" text-anchor="middle" fill="#94A3B8" font-size="9.5">Ilusão contínua e isolada</text>
+
+            <rect x="32" y="70" width="143" height="36" rx="6" fill="#0369A1" stroke="#38BDF8" />
+            <text x="103" y="92" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">Page 0 (fixa)</text>
+
+            <rect x="32" y="114" width="143" height="36" rx="6" fill="#0369A1" stroke="#38BDF8" />
+            <text x="103" y="136" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">Page 1 (fixa)</text>
+
+            <rect x="32" y="158" width="143" height="36" rx="6" fill="#451A03" stroke="#F59E0B" stroke-dasharray="4 2" />
+            <text x="103" y="180" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">Page 2 (fora RAM)</text>
+
+            <rect x="32" y="202" width="143" height="36" rx="6" fill="#0369A1" stroke="#38BDF8" />
+            <text x="103" y="224" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">Page 3 (fixa)</text>
+
+            <!-- Coluna 2: Page Table (MMU / GPS) -->
+            <rect x="255" y="34" width="215" height="206" rx="12" fill="#1E293B" stroke="#A855F7" stroke-width="2" />
+            <text x="362" y="56" text-anchor="middle" fill="#C084FC" font-size="11.5" font-weight="800">PAGE TABLE (GPS da Memória)</text>
+            <text x="362" y="70" text-anchor="middle" fill="#94A3B8" font-size="9.5">Tradução Virtual → Físico (MMU)</text>
+
+            <!-- Linhas da tabela -->
+            <rect x="270" y="82" width="185" height="30" rx="6" fill="#0F172A" stroke="#334155" />
+            <text x="282" y="101" fill="#E2E8F0" font-size="11" font-family="JetBrains Mono, monospace">P0 → Frame 2</text>
+            <text x="444" y="101" text-anchor="end" fill="#10B981" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">V=1</text>
+
+            <rect x="270" y="118" width="185" height="30" rx="6" fill="#0F172A" stroke="#334155" />
+            <text x="282" y="137" fill="#E2E8F0" font-size="11" font-family="JetBrains Mono, monospace">P1 → Frame 0</text>
+            <text x="444" y="137" text-anchor="end" fill="#10B981" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">V=1</text>
+
+            <rect x="270" y="154" width="185" height="30" rx="6" fill="#450A0A" stroke="#EF4444" />
+            <text x="282" y="173" fill="#FCA5A5" font-size="11" font-family="JetBrains Mono, monospace">P2 → Disco</text>
+            <text x="444" y="173" text-anchor="end" fill="#EF4444" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">V=0</text>
+
+            <rect x="270" y="190" width="185" height="30" rx="6" fill="#0F172A" stroke="#334155" />
+            <text x="282" y="209" fill="#E2E8F0" font-size="11" font-family="JetBrains Mono, monospace">P3 → Frame 3</text>
+            <text x="444" y="209" text-anchor="end" fill="#10B981" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">V=1</text>
+
+            <!-- Setas Virtual -> Page Table -->
+            <line x1="175" y1="88" x2="264" y2="97" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-mv-sky)" />
+            <line x1="175" y1="132" x2="264" y2="133" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-mv-sky)" />
+            <line x1="175" y1="176" x2="264" y2="169" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-mv-amber)" />
+            <line x1="175" y1="220" x2="264" y2="205" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-mv-sky)" />
+
+            <!-- Coluna 3: RAM Física (Frames espalhados) -->
+            <rect x="540" y="16" width="262" height="165" rx="12" fill="#0F172A" stroke="#10B981" stroke-width="2" />
+            <text x="671" y="36" text-anchor="middle" fill="#10B981" font-size="11.5" font-weight="800">RAM FÍSICA (Frames espalhados)</text>
+
+            <rect x="556" y="46" width="230" height="26" rx="5" fill="#064E3B" stroke="#10B981" />
+            <text x="671" y="63" text-anchor="middle" fill="#A7F3D0" font-size="10.5" font-family="JetBrains Mono, monospace">Frame 0 ← Page 1 (não contígua)</text>
+
+            <rect x="556" y="78" width="230" height="26" rx="5" fill="#1E293B" stroke="#475569" />
+            <text x="671" y="95" text-anchor="middle" fill="#94A3B8" font-size="10.5" font-family="JetBrains Mono, monospace">Frame 1 ← (Outro Processo / Livre)</text>
+
+            <rect x="556" y="110" width="230" height="26" rx="5" fill="#064E3B" stroke="#10B981" />
+            <text x="671" y="127" text-anchor="middle" fill="#A7F3D0" font-size="10.5" font-family="JetBrains Mono, monospace">Frame 2 ← Page 0</text>
+
+            <rect x="556" y="142" width="230" height="26" rx="5" fill="#064E3B" stroke="#10B981" />
+            <text x="671" y="159" text-anchor="middle" fill="#A7F3D0" font-size="10.5" font-family="JetBrains Mono, monospace">Frame 3 ← Page 3</text>
+
+            <!-- Disco (Extensão da RAM) -->
+            <rect x="540" y="196" width="262" height="62" rx="12" fill="#451A03" stroke="#F59E0B" stroke-width="2" />
+            <text x="671" y="216" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="800">DISCO (Extensão da RAM)</text>
+            <rect x="576" y="224" width="190" height="24" rx="5" fill="#0F172A" stroke="#F59E0B" />
+            <text x="671" y="240" text-anchor="middle" fill="#FCD34D" font-size="10.5" font-family="JetBrains Mono, monospace">Page 2 (carregada sob demanda)</text>
+
+            <!-- Setas Page Table -> RAM / Disco -->
+            <path d="M 455 97 C 500 97, 505 123, 550 123" fill="none" stroke="#10B981" stroke-width="2" marker-end="url(#arr-mv-green)" />
+            <path d="M 455 133 C 495 133, 500 59, 550 59" fill="none" stroke="#10B981" stroke-width="2" marker-end="url(#arr-mv-green)" />
+            <path d="M 455 205 C 500 205, 505 155, 550 155" fill="none" stroke="#10B981" stroke-width="2" marker-end="url(#arr-mv-green)" />
+            <path d="M 455 169 C 495 169, 495 234, 570 234" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-mv-amber)" />
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-300">
+          <div class="print-sub rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
+            <strong class="text-sky-300 block mb-1">Espaço de Endereçamento (§3.2)</strong>
+            Em vez de ver a RAM física, cada processo ganha seu próprio espaço isolado (o SO atua como barreira de proteção).
+          </div>
+          <div class="print-sub rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
+            <strong class="text-purple-300 block mb-1">Pages × Frames (§3.3)</strong>
+            Programa dividido em <span class="recall-term">pages</span> (tamanho fixo) e RAM dividida em <span class="recall-term">frames</span> (mesmo tamanho), dispensando alocação contígua.
+          </div>
+          <div class="print-sub rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
+            <strong class="text-emerald-300 block mb-1">Page Table ("GPS")</strong>
+            Mantida pelo SO e consultada pela <span class="recall-term">MMU</span> para mapear endereço virtual no endereço físico real.
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 Fluxo Interativo do Page Fault (Stepper de 6 passos) -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="print-text-dark text-base font-bold text-white">Fluxo Interativo do Page Fault (§3.3.1)</h3>
+            <p class="text-xs text-slate-400">Clique nos passos de 1 a 6 (ou use Anterior/Próximo) para acompanhar a ordem exata da operação.</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs font-bold">
+            ⚠ <span class="recall-term">Page Fault NÃO é erro</span> — é mecanismo normal e transparente ao processo
+          </span>
+        </div>
+
+        <!-- Botões dos 6 passos -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="pf-steps-nav"></div>
+
+        <!-- Painel de detalhe do passo ativo -->
+        <div class="print-sub rounded-xl bg-[#0B1120] border border-sky-500/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span id="pf-step-badge" class="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300">PASSO 1 / 6</span>
+              <span id="pf-step-actor" class="text-[11px] font-mono uppercase tracking-wider text-amber-300">Hardware (MMU)</span>
+            </div>
+            <h4 id="pf-step-title" class="text-base font-extrabold text-white"></h4>
+            <p id="pf-step-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="no-print flex items-center gap-2 shrink-0">
+            <button id="pf-prev" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+              ← Anterior
+            </button>
+            <button id="pf-next" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">
+              Próximo →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 Comparativo Visual: Paging x Segmentação x Swapping -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Paging -->
+        <div class="print-card rounded-2xl bg-[#111827] border border-sky-500/35 p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-sky-300 text-base">Paging (Paginação)</h4>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">Blocos Fixos</span>
+            </div>
+            <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-2.5">
+              <svg viewBox="0 0 280 90" class="w-full h-auto" role="img" aria-label="Blocos fixos de Paging com fragmentação interna no último frame">
+                <rect x="10" y="18" width="76" height="44" rx="5" fill="#0369A1" stroke="#38BDF8" />
+                <text x="48" y="44" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700">Frame 0 (100%)</text>
+                <rect x="96" y="18" width="76" height="44" rx="5" fill="#0369A1" stroke="#38BDF8" />
+                <text x="134" y="44" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700">Frame 1 (100%)</text>
+                <rect x="182" y="18" width="88" height="44" rx="5" fill="#1E293B" stroke="#38BDF8" />
+                <rect x="182" y="18" width="46" height="44" rx="4" fill="#0369A1" />
+                <rect x="228" y="18" width="42" height="44" rx="4" fill="#7F1D1D" stroke="#EF4444" stroke-dasharray="3 2" />
+                <text x="205" y="44" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="700">Usado</text>
+                <text x="249" y="44" text-anchor="middle" fill="#FCA5A5" font-size="9" font-weight="800">Sobra</text>
+                <text x="140" y="80" text-anchor="middle" fill="#FCA5A5" font-size="9.5" font-weight="700">Desperdício dentro do último frame</text>
+              </svg>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Divide em <span class="recall-term">pages/frames de tamanho fixo</span>. Elimina fragmentação externa, mas gera <span class="recall-term">fragmentação interna</span> (espaço não usado no último frame).
+            </p>
+          </div>
+          <div class="text-[11px] font-mono text-sky-200 bg-sky-500/10 border border-sky-500/25 rounded-lg px-2.5 py-1.5">
+            Analogia: levar caixas pequenas uma a uma (granular).
+          </div>
+        </div>
+
+        <!-- Segmentação -->
+        <div class="print-card rounded-2xl bg-[#111827] border border-purple-500/35 p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-purple-300 text-base">Segmentação (§3.7)</h4>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-purple-500/15 text-purple-300">Blocos Variáveis</span>
+            </div>
+            <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-2.5">
+              <svg viewBox="0 0 280 90" class="w-full h-auto" role="img" aria-label="Segmentos de tamanho variável com buracos de fragmentação externa">
+                <rect x="8" y="18" width="66" height="44" rx="5" fill="#581C87" stroke="#A855F7" />
+                <text x="41" y="44" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">Código</text>
+                <rect x="78" y="18" width="22" height="44" rx="4" fill="#7F1D1D" stroke="#EF4444" stroke-dasharray="3 2" />
+                <text x="89" y="44" text-anchor="middle" fill="#FCA5A5" font-size="8.5" font-weight="800">Gap</text>
+                <rect x="104" y="18" width="84" height="44" rx="5" fill="#581C87" stroke="#A855F7" />
+                <text x="146" y="44" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">Dados (maior)</text>
+                <rect x="192" y="18" width="24" height="44" rx="4" fill="#7F1D1D" stroke="#EF4444" stroke-dasharray="3 2" />
+                <text x="204" y="44" text-anchor="middle" fill="#FCA5A5" font-size="8.5" font-weight="800">Gap</text>
+                <rect x="220" y="18" width="52" height="44" rx="5" fill="#581C87" stroke="#A855F7" />
+                <text x="246" y="44" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">Pilha</text>
+                <text x="140" y="80" text-anchor="middle" fill="#FCA5A5" font-size="9.5" font-weight="700">Buracos vazios entre segmentos</text>
+              </svg>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Blocos lógicos de tamanho variável (código, dados, pilha) — intuitivo ao programador, mas cria <span class="recall-term">fragmentação externa</span> (buracos inutilizáveis entre segmentos).
+            </p>
+          </div>
+          <div class="text-[11px] font-mono text-purple-200 bg-purple-500/10 border border-purple-500/25 rounded-lg px-2.5 py-1.5">
+            Lógico para o dev, difícil de reaproveitar buracos.
+          </div>
+        </div>
+
+        <!-- Swapping -->
+        <div class="print-card rounded-2xl bg-[#111827] border border-amber-500/35 p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-amber-300 text-base">Swapping (§3.2)</h4>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Processo Inteiro</span>
+            </div>
+            <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-2.5">
+              <svg viewBox="0 0 280 90" class="w-full h-auto" role="img" aria-label="Swapping movendo um processo inteiro entre RAM e Disco">
+                <defs>
+                  <marker id="arr-sw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+                  </marker>
+                </defs>
+                <rect x="12" y="16" width="84" height="48" rx="6" fill="#064E3B" stroke="#10B981" />
+                <text x="54" y="36" text-anchor="middle" fill="#A7F3D0" font-size="10" font-weight="800">RAM</text>
+                <text x="54" y="51" text-anchor="middle" fill="#FFFFFF" font-size="9.5">Processo P1</text>
+
+                <line x1="104" y1="40" x2="176" y2="40" stroke="#F59E0B" stroke-width="2.5" marker-start="url(#arr-sw)" marker-end="url(#arr-sw)" />
+                <text x="140" y="30" text-anchor="middle" fill="#FDE68A" font-size="9" font-weight="700">Tudo de uma vez</text>
+
+                <rect x="184" y="16" width="84" height="48" rx="6" fill="#451A03" stroke="#F59E0B" />
+                <text x="226" y="36" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="800">DISCO</text>
+                <text x="226" y="51" text-anchor="middle" fill="#FFFFFF" font-size="9.5">Processo P1</text>
+                <text x="140" y="80" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="700">Lento e pesado — só em casos extremos</text>
+              </svg>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Move <span class="recall-term">processos inteiros</span> entre a RAM e o disco. Muito mais lento e pesado que o paging; usado apenas em falta extrema de memória.
+            </p>
+          </div>
+          <div class="text-[11px] font-mono text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1.5">
+            Analogia: tentar mover a estante inteira com tudo dentro.
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.4 SIMULADOR INTERATIVO DE SUBSTITUIÇÃO DE PÁGINAS (FIFO, LRU, Clock) -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-sky-500/35 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="print-text-dark text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              Simulador Interativo de Substituição de Páginas (3 Frames)
+            </h3>
+            <p class="text-xs text-slate-400">
+              Pré-carregado com o exercício do Bloco 2 (<code class="font-mono text-slate-200">7, 0, 1, 2, 0, 3, 0, 4, 2, 3</code>). Compare <span class="recall-term">FIFO</span>, <span class="recall-term">LRU</span> e <span class="recall-term">Clock (2ª Chance)</span> passo a passo.
+            </p>
+          </div>
+
+          <!-- Seletor de Algoritmo -->
+          <div class="no-print flex flex-wrap gap-2">
+            <button type="button" data-pr-algo="fifo" class="pr-algo-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+              FIFO (Idade)
+            </button>
+            <button type="button" data-pr-algo="lru" class="pr-algo-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+              LRU (Menos Recente)
+            </button>
+            <button type="button" data-pr-algo="clock" class="pr-algo-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+              Clock (2ª Chance)
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de entrada da sequência e controles de reprodução -->
+        <div class="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#0B1120] border border-slate-800 p-3.5">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+            <label for="pr-seq-input" class="text-xs font-semibold text-slate-300 whitespace-nowrap">Sequência:</label>
+            <input
+              id="pr-seq-input"
+              type="text"
+              value="7, 0, 1, 2, 0, 3, 0, 4, 2, 3"
+              class="flex-1 min-w-[180px] rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs font-mono text-sky-200 focus:outline-none focus:border-sky-400"
+            />
+            <button id="pr-apply-seq" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+              Aplicar
+            </button>
+            <span id="pr-seq-error" class="hidden text-[11px] text-red-400 font-semibold"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="pr-prev" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">← Passo</button>
+            <button id="pr-next" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">Próximo →</button>
+            <button id="pr-run-all" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 cursor-pointer">Rodar Tudo</button>
+            <button id="pr-reset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-700 cursor-pointer">Resetar</button>
+          </div>
+        </div>
+
+        <!-- Corpo principal do Simulador + Nota lateral -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          <div class="xl:col-span-8 space-y-4">
+            <!-- Status e explicação do passo atual -->
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="pr-step-label" class="font-mono text-xs font-bold text-sky-300">Passo 0 / 10</span>
+                  <span id="pr-step-badge" class="hidden font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded"></span>
+                </div>
+                <p id="pr-step-log" class="text-xs text-slate-300">
+                  Clique em <strong>Próximo →</strong> ou <strong>Rodar Tudo</strong> para visualizar o preenchimento dos 3 frames.
+                </p>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-xs shrink-0">
+                <div class="rounded-lg bg-red-500/15 border border-red-500/35 px-3 py-1.5 text-center">
+                  <span class="block text-[10px] text-red-300 uppercase">Page Faults</span>
+                  <strong id="pr-fault-count" class="text-base text-red-400">0</strong>
+                </div>
+                <div class="rounded-lg bg-emerald-500/15 border border-emerald-500/35 px-3 py-1.5 text-center">
+                  <span class="block text-[10px] text-emerald-300 uppercase">Hits</span>
+                  <strong id="pr-hit-count" class="text-base text-emerald-400">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visualização especial do Relógio (exibida apenas no modo Clock) -->
+            <div id="clock-visual-box" class="hidden rounded-xl bg-[#0B1120] border border-purple-500/35 p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-300">Círculo do Clock (Ponteiro + Bit de Referência R)</span>
+                <span class="text-[11px] text-slate-400">R=1 → dá 2ª chance e zera para R=0 • R=0 → vítima!</span>
+              </div>
+              <div id="clock-frames-visual" class="grid grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- Tabela visual dos passos (scrollable em telas estreitas) -->
+            <div class="overflow-x-auto rounded-xl border border-slate-800 bg-[#0B1120]">
+              <table class="w-full text-xs font-mono text-center border-collapse">
+                <thead id="pr-table-head" class="bg-slate-900 text-slate-300"></thead>
+                <tbody id="pr-table-body" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Nota lateral: Critérios + Algoritmo Ótimo + Bit Dirty -->
+          <div class="xl:col-span-4 space-y-3">
+            <div class="print-sub rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-2 text-xs text-slate-300">
+              <div class="font-bold uppercase tracking-wider text-sky-400 text-[11px]">O que cada algoritmo olha?</div>
+              <p><strong class="text-white">FIFO:</strong> apenas a <span class="recall-term">idade na memória</span> (ignora frequência de uso).</p>
+              <p><strong class="text-white">LRU:</strong> <span class="recall-term">tempo desde o último uso</span> (ótimo desempenho, mas caro de implementar puro).</p>
+              <p><strong class="text-white">Clock (2ª Chance):</strong> aproximação barata do LRU usando <span class="recall-term">ponteiro circular + bit de referência</span>.</p>
+            </div>
+
+            <div class="print-sub rounded-xl bg-purple-500/10 border border-purple-500/30 p-4 space-y-1.5 text-xs text-slate-300">
+              <div class="font-bold uppercase tracking-wider text-purple-300 text-[11px]">Algoritmo Ótimo (Régua Teórica)</div>
+              <p class="leading-relaxed">
+                Remove a página cujo <span class="recall-term">próximo uso está mais distante</span>. Melhor possível, mas <strong class="text-white">impossível de implementar</strong> porque exige prever o futuro.
+              </p>
+            </div>
+
+            <div class="print-sub rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1.5 text-xs text-slate-300">
+              <div class="font-bold uppercase tracking-wider text-amber-300 text-[11px]">Bit Modificado (Dirty Bit)</div>
+              <p class="leading-relaxed">
+                Página <span class="recall-term">modificada (suja)</span> precisa ser reescrita no disco ao sair; página <strong class="text-white">limpa</strong> (ex.: código) já tem cópia igual no disco e é descartada direto.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.5 Thrashing (Gráfico SVG) + Interpretador Interativo de vmstat -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Gráfico SVG de Thrashing -->
+        <div class="lg:col-span-5 print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 flex flex-col justify-between gap-3">
+          <div>
+            <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-red-400">
+              Curva de Thrashing (Colapso por Page Faults)
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Assinatura clássica: excesso de processos faz os page faults explodirem e o <span class="recall-term">uso útil da CPU despencar</span>.
+            </p>
+          </div>
+
+          <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-3">
+            <svg viewBox="0 0 420 245" class="w-full h-auto" role="img" aria-label="Gráfico de Thrashing mostrando o uso útil da CPU subindo até o ponto ideal e despencando">
+              <!-- Zona de Thrashing (fundo vermelho translúcido) -->
+              <rect x="242" y="22" width="155" height="176" rx="6" fill="rgba(239, 68, 68, 0.14)" stroke="#EF4444" stroke-dasharray="4 3" />
+              <text x="320" y="42" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="800">THRASHING</text>
+              <text x="320" y="56" text-anchor="middle" fill="#FECACA" font-size="9">CPU ociosa esperando disco</text>
+
+              <!-- Eixos -->
+              <line x1="48" y1="198" x2="402" y2="198" stroke="#94A3B8" stroke-width="2" />
+              <line x1="48" y1="198" x2="48" y2="20" stroke="#94A3B8" stroke-width="2" />
+              <text x="225" y="232" text-anchor="middle" fill="#CBD5E1" font-size="10.5" font-weight="700">Grau de Multiprogramação (nº de processos) →</text>
+              <text x="16" y="112" text-anchor="middle" fill="#CBD5E1" font-size="10.5" font-weight="700" transform="rotate(-90 16 112)">Uso útil da CPU (%)</text>
+
+              <!-- Curva de Uso útil da CPU -->
+              <path d="M 52 190 C 105 90, 175 48, 240 48 C 258 48, 272 155, 385 186" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+
+              <!-- Curva tracejada de Page Faults subindo -->
+              <path d="M 52 192 C 160 188, 225 180, 255 120 C 280 72, 330 40, 390 28" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 3" />
+
+              <!-- Ponto ideal -->
+              <circle cx="240" cy="48" r="5" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5" />
+              <text x="195" y="34" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="800">Ponto Ideal</text>
+
+              <!-- Legendas das curvas -->
+              <line x1="62" y1="212" x2="82" y2="212" stroke="#38BDF8" stroke-width="3" />
+              <text x="87" y="216" fill="#7DD3FC" font-size="9.5">Uso útil da CPU</text>
+              <line x1="195" y1="212" x2="215" y2="212" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 2" />
+              <text x="220" y="216" fill="#FDE68A" font-size="9.5">Taxa de Page Faults</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Interpretador Interativo de vmstat -->
+        <div class="lg:col-span-7 print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 flex flex-col justify-between gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-emerald-400">
+                Interpretador Interativo de <code class="font-mono">vmstat</code> (Prática Módulo 2)
+              </h3>
+              <p class="text-xs text-slate-400">Clique em qualquer coluna do terminal abaixo para inspecionar o significado.</p>
+            </div>
+            <button
+              id="btn-vmstat-diag"
+              type="button"
+              class="no-print px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer"
+            >
+              Ver Diagnóstico da Linha
+            </button>
+          </div>
+
+          <!-- Terminal simulado com colunas clicáveis -->
+          <div class="rounded-xl bg-[#070B14] border border-slate-800 p-3 overflow-x-auto">
+            <div class="text-[10px] font-mono text-slate-500 mb-2 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500/70"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+              <span class="ml-1 text-slate-400">$ vmstat 2 5</span>
+            </div>
+
+            <div class="grid grid-cols-16 gap-1 min-w-[640px] font-mono text-center text-[11px]" id="vmstat-grid" style="grid-template-columns: repeat(16, minmax(0, 1fr));">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+
+          <!-- Cartão de explicação da coluna clicada -->
+          <div id="vmstat-tooltip-box" class="print-sub rounded-xl bg-slate-900/90 border border-sky-500/30 p-3.5 text-xs text-slate-300 leading-relaxed">
+            <strong class="text-sky-300 font-mono">Clique em uma coluna acima</strong> (ex.: <code class="font-mono text-amber-300">si</code>, <code class="font-mono text-amber-300">so</code>, <code class="font-mono text-red-300">sy</code>, <code class="font-mono text-purple-300">wa</code>) para ver a definição exata de prova.
+          </div>
+
+          <!-- Painel de Diagnóstico da Linha (expansível) -->
+          <div id="vmstat-diag-box" class="hidden rounded-xl bg-emerald-950/30 border border-emerald-500/40 p-4 space-y-2 text-xs text-slate-200 leading-relaxed">
+            <div class="font-bold text-emerald-300 uppercase tracking-wider text-[11px]">Diagnóstico da Linha do Exercício</div>
+            <p>• <strong>Saúde atual:</strong> <code class="font-mono text-red-300 font-bold">sy = 90%</code> indica altíssimo consumo de CPU no <strong>modo kernel</strong> (sistema operacional), com <code class="font-mono">r = 3</code> processos prontos disputando CPU e <code class="font-mono">b = 0</code> bloqueados.</p>
+            <p>• <strong>Há Thrashing?</strong> <strong>NÃO</strong> nesta linha — <code class="font-mono text-emerald-300">si = 0</code>, <code class="font-mono text-emerald-300">so = 0</code> (sem swap ativo) e <code class="font-mono text-emerald-300">wa = 3%</code>. Em thrashing real, veríamos <span class="recall-term">si e so disparando</span> junto com <span class="recall-term">wa (espera de E/S) muito alto</span>.</p>
+            <div class="pt-1 border-t border-emerald-500/20 flex flex-wrap gap-2 font-mono text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-300">free -m (RAM em MB)</span>
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-300">vmstat 2 5 (monitor)</span>
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">df -h (uso partições disco)</span>
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">du -sh &lt;dir&gt; (tamanho pasta)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEÇÃO 2: EVOLUÇÃO DE E/S & SISTEMAS DE ARQUIVOS (Cap. 4 e 5)            -->
+    <!-- ======================================================================= -->
+    <section id="sec-es" class="space-y-8">
+      <div class="flex items-center gap-3 border-b border-[#1F2937] pb-3">
+        <span class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-sm">02</span>
+        <div>
+          <h2 class="print-text-dark text-xl sm:text-2xl font-extrabold text-white">Evolução de E/S &amp; Sistemas de Arquivos</h2>
+          <p class="text-xs text-slate-400">Tanenbaum &amp; Bos, Cap. 4 (§4.1, §4.3) e Cap. 5 (§5.1.1, §5.1.5, §5.2, §5.4)</p>
+        </div>
+      </div>
+
+      <!-- 2.1 Linha do Tempo Visual das 4 Estratégias de E/S -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 sm:p-6 space-y-5">
+        <div>
+          <h3 class="print-text-dark text-base font-bold text-white">
+            Linha do Tempo da Evolução de E/S — Libertando a CPU
+          </h3>
+          <p class="text-xs text-slate-400">
+            Da CPU totalmente refém (espera ativa) até o auge da delegação (DMA) e organização em fila (Spooling).
+          </p>
+        </div>
+
+        <!-- Barra de seta de evolução (Desktop) -->
+        <div class="hidden lg:block svg-stage rounded-xl bg-[#0B1120] border border-slate-800 px-4 py-2">
+          <svg viewBox="0 0 800 42" class="w-full h-auto" role="img" aria-label="Progressão evolutiva de E/S: Programada para Interrupções para DMA para Spooling">
+            <defs>
+              <linearGradient id="io-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#EF4444" />
+                <stop offset="35%" stop-color="#F59E0B" />
+                <stop offset="70%" stop-color="#10B981" />
+                <stop offset="100%" stop-color="#38BDF8" />
+              </linearGradient>
+            </defs>
+            <line x1="50" y1="21" x2="750" y2="21" stroke="url(#io-grad)" stroke-width="4" stroke-linecap="round" />
+            <circle cx="95" cy="21" r="10" fill="#EF4444" stroke="#0B1120" stroke-width="3" />
+            <circle cx="298" cy="21" r="10" fill="#F59E0B" stroke="#0B1120" stroke-width="3" />
+            <circle cx="502" cy="21" r="10" fill="#10B981" stroke="#0B1120" stroke-width="3" />
+            <circle cx="705" cy="21" r="10" fill="#38BDF8" stroke="#0B1120" stroke-width="3" />
+            <text x="95" y="25" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800">1</text>
+            <text x="298" y="25" text-anchor="middle" fill="#0B1120" font-size="10" font-weight="800">2</text>
+            <text x="502" y="25" text-anchor="middle" fill="#0B1120" font-size="10" font-weight="800">3</text>
+            <text x="705" y="25" text-anchor="middle" fill="#0B1120" font-size="10" font-weight="800">4</text>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- 1. Polling -->
+          <div class="print-sub rounded-xl bg-red-500/5 border border-red-500/35 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-extrabold text-red-400">1. POLLING</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-red-500/20 text-red-200">CPU 100% PRESA</span>
+              </div>
+              <h4 class="font-bold text-white text-sm">E/S Programada</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                CPU fica em <span class="recall-term">espera ativa</span> perguntando sem parar "já terminou?". Uso altíssimo de CPU com eficiência baixíssima.
+              </p>
+            </div>
+          </div>
+
+          <!-- 2. Interrupções -->
+          <div class="print-sub rounded-xl bg-amber-500/5 border border-amber-500/35 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-extrabold text-amber-400">2. INTERRUPÇÕES</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">CPU LIVRE</span>
+              </div>
+              <h4 class="font-bold text-white text-sm">Orientada a Interrupção</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                O próprio <span class="recall-term">dispositivo avisa quando termina</span>. Uso de CPU durante a espera cai quase a zero e a eficiência dispara.
+              </p>
+            </div>
+          </div>
+
+          <!-- 3. DMA -->
+          <div class="print-sub rounded-xl bg-emerald-500/5 border border-emerald-500/35 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-extrabold text-emerald-400">3. DMA</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">DELEGAÇÃO</span>
+              </div>
+              <h4 class="font-bold text-white text-sm">Direct Memory Access</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                "Auge da delegação": CPU ordena à <span class="recall-term">controladora DMA</span>; transferência ocorre direto <strong>dispositivo ↔ RAM</strong> com <span class="recall-term">1 única interrupção</span> no final.
+              </p>
+            </div>
+          </div>
+
+          <!-- 4. Spooling -->
+          <div class="print-sub rounded-xl bg-sky-500/5 border border-sky-500/35 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-extrabold text-sky-400">4. SPOOLING</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">FILA / BUFFER</span>
+              </div>
+              <h4 class="font-bold text-white text-sm">Área de Espera (Fila)</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Resolve disputa de vários processos pelo mesmo dispositivo criando um <span class="recall-term">buffer em fila organizada</span> (ex.: fila de impressão).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.2 Bloco x Caractere + Driver/Independência + Sistemas de Arquivos -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Bloco x Caractere + Mini-cards -->
+        <div class="lg:col-span-7 print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 space-y-4">
+          <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-emerald-400">
+            Dispositivos de Bloco × Caractere e Conceitos de E/S
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="print-sub rounded-xl bg-slate-900/90 border border-sky-500/30 p-4 space-y-1.5">
+              <div class="font-extrabold text-sky-300 text-sm">Dispositivos de Bloco (§5.1.1)</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Leem e escrevem em <span class="recall-term">pedaços de tamanho fixo</span> (ex.: <strong>HD, SSD</strong>). Ex. do livro: disco a 10.000 RPM leva <span class="font-mono text-sky-300">6 ms</span> por rotação; em PATA/SATA a própria unidade tem microcontrolador (cache e remapeamento de blocos ruins).
+              </p>
+            </div>
+            <div class="print-sub rounded-xl bg-slate-900/90 border border-purple-500/30 p-4 space-y-1.5">
+              <div class="font-extrabold text-purple-300 text-sm">Dispositivos de Caractere</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Enviam ou recebem <span class="recall-term">fluxo contínuo e imprevisível</span> de bytes (ex.: <strong>mouse, teclado</strong>). Exigem estratégias de gerenciamento totalmente diferentes dos blocos.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3 space-y-1">
+              <strong class="text-amber-300 block">Driver de Dispositivo</strong>
+              <span class="text-slate-300"><span class="recall-term">Intérprete especializado</span> que faz SO e hardware falarem a mesma língua.</span>
+            </div>
+            <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3 space-y-1">
+              <strong class="text-emerald-300 block">Independência (§5.2.1)</strong>
+              <span class="text-slate-300">Programas acessam qualquer dispositivo sem conhecer detalhes físicos.</span>
+            </div>
+            <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3 space-y-1">
+              <strong class="text-sky-300 block">Síncrono × Assíncrono</strong>
+              <span class="text-slate-300">E/S física é <span class="recall-term">assíncrona</span> (interrupção); programas de usuário preferem <span class="recall-term">bloqueante</span> (mais fácil).</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sistemas de Arquivos (Cap. 4) -->
+        <div class="lg:col-span-5 print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-sky-400">
+              Sistemas de Arquivos (Cap. 4)
+            </h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Área lógica do SO que controla o acesso a HDs e SSDs. Exemplos: <span class="font-mono text-sky-300">EXT3/EXT4</span> (Linux), <span class="font-mono text-sky-300">NTFS</span> (Windows), <span class="font-mono text-sky-300">APFS</span> (Apple).
+            </p>
+            <div class="space-y-2 text-xs">
+              <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3">
+                <strong class="text-white">1. Tabela FAT (§4.3.1):</strong> tabela encadeada de alocação de blocos em memória.
+              </div>
+              <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3">
+                <strong class="text-white">2. Inodes:</strong> estrutura com o <span class="recall-term">identificador único do arquivo</span>, atributos e ponteiros para blocos (mesmo número exibido por <code class="font-mono text-sky-300">ls -li</code>).
+              </div>
+              <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3">
+                <strong class="text-white">3. Journaling (§4.3.4):</strong> registra operações antes de aplicar, garantindo <span class="recall-term">recuperação consistente</span> após desligamento inesperado.
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-red-500/10 border border-red-500/35 px-3.5 py-2.5 text-xs text-red-200 font-semibold">
+            Regra de Ouro (Cap. 4): qualquer <span class="recall-term">código de estado diferente de 0</span> significa que ocorreu um erro.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEÇÃO 3: SEGURANÇA & PRÁTICA LINUX (Cap. 9, §10.7 e Módulo 4)           -->
+    <!-- ======================================================================= -->
+    <section id="sec-seguranca" class="space-y-8">
+      <div class="flex items-center gap-3 border-b border-[#1F2937] pb-3">
+        <span class="px-3 py-1 rounded-lg bg-purple-500/15 border border-purple-500/40 text-purple-300 font-mono font-bold text-sm">03</span>
+        <div>
+          <h2 class="print-text-dark text-xl sm:text-2xl font-extrabold text-white">Segurança &amp; Prática Linux</h2>
+          <p class="text-xs text-slate-400">Tanenbaum &amp; Bos, Cap. 9 (§9.1–9.10), §10.7 e Módulo 4 (chmod, usuários, descritores e pipes)</p>
+        </div>
+      </div>
+
+      <!-- 3.1 Segurança vs Proteção, CIA Interativo & POLA -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-7 space-y-1">
+            <h3 class="print-text-dark text-base font-bold text-white">
+              Segurança × Mecanismos de Proteção e a Tríade CIA (§9.1)
+            </h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              <strong class="text-purple-300">Segurança</strong> é o problema geral (técnico, administrativo, legal e político); <strong class="text-sky-300">mecanismos de proteção</strong> são as ferramentas específicas do SO. Clique nos 3 cards abaixo para destacar a ameaça correspondente:
+            </p>
+          </div>
+          <div class="lg:col-span-5 rounded-xl bg-amber-500/10 border border-amber-500/35 p-3 text-xs text-amber-100 leading-relaxed">
+            <strong class="text-amber-300">2 Obstáculos a SO 100% seguro (§9.2.1):</strong> (1) usuários não abandonam SOs legados; (2) <span class="recall-term">"Funcionalidades são o inimigo da segurança"</span>.
+          </div>
+        </div>
+
+        <!-- 3 Cards Interativos da Tríade CIA -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="cia-cards">
+          <button type="button" data-cia="c" class="cia-card text-left rounded-2xl bg-slate-900 border-2 border-sky-500/40 p-4 space-y-2 transition hover:bg-slate-800/80 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-sky-300 text-sm">C — Confidencialidade</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">CLIQUE</span>
+            </div>
+            <p class="text-xs text-slate-300">Garantir que dados secretos permaneçam secretos (idealmente especificado por arquivo).</p>
+            <div class="cia-threat rounded-lg bg-red-500/10 border border-red-500/30 px-3 py-1.5 text-xs text-red-200 font-semibold">
+              Ameaça: <span class="recall-term">Exposição de dados</span>
+            </div>
+          </button>
+
+          <button type="button" data-cia="i" class="cia-card text-left rounded-2xl bg-slate-900 border-2 border-emerald-500/40 p-4 space-y-2 transition hover:bg-slate-800/80 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-emerald-300 text-sm">I — Integridade</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">CLIQUE</span>
+            </div>
+            <p class="text-xs text-slate-300">Impedir que usuários não autorizados modifiquem, removam ou acrescentem dados falsos.</p>
+            <div class="cia-threat rounded-lg bg-red-500/10 border border-red-500/30 px-3 py-1.5 text-xs text-red-200 font-semibold">
+              Ameaça: <span class="recall-term">Manipulação de dados</span>
+            </div>
+          </button>
+
+          <button type="button" data-cia="a" class="cia-card text-left rounded-2xl bg-slate-900 border-2 border-amber-500/40 p-4 space-y-2 transition hover:bg-slate-800/80 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-amber-300 text-sm">A — Disponibilidade</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">CLIQUE</span>
+            </div>
+            <p class="text-xs text-slate-300">Garantir que ninguém torne o sistema inutilizável. É o alvo <strong>mais difícil de conter</strong>.</p>
+            <div class="cia-threat rounded-lg bg-red-500/10 border border-red-500/30 px-3 py-1.5 text-xs text-red-200 font-semibold">
+              Ameaça: <span class="recall-term">Recusa de Serviço (DoS)</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- POLA + Defesas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="print-sub rounded-xl bg-purple-500/10 border border-purple-500/30 p-3.5 text-slate-200 leading-relaxed">
+            <strong class="text-purple-300">POLA (Princípio da Menor Autoridade — §9.3.1):</strong> cada domínio (conjunto de pares <code class="font-mono">(objeto, direitos)</code>) recebe apenas os <span class="recall-term">privilégios mínimos</span> para cumprir sua tarefa — e nada mais.
+          </div>
+          <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3.5 text-slate-300 leading-relaxed">
+            <strong class="text-sky-300">Defesas (§9.10):</strong> <strong>Firewall</strong> (adaptação moderna do fosso medieval), <strong>Antivírus</strong>, <strong>Assinatura de Código</strong> e <strong>Sandbox / Encarceramento</strong> ("Confie, mas verifique").
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2 MATRIZ DE PROTEÇÃO INTERATIVA: ACL vs. Capacidades (Lista C) -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-purple-500/35 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="print-text-dark text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+              Matriz de Proteção Interativa: ACL × Capacidades (Lista C)
+            </h3>
+            <p class="text-xs text-slate-400">
+              Alterne o modo abaixo e clique em uma coluna (ACL) ou linha (Capacidade) para ver como o SO compacta a matriz esparsa.
+            </p>
+          </div>
+          <div class="no-print flex flex-wrap gap-2">
+            <button type="button" data-mat-mode="full" class="mat-mode-btn px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+              Matriz Completa
+            </button>
+            <button type="button" data-mat-mode="acl" class="mat-mode-btn px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+              Modo ACL (Coluna / Objeto)
+            </button>
+            <button type="button" data-mat-mode="cap" class="mat-mode-btn px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+              Modo Capacidade (Linha / Processo)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Tabela Interativa -->
+          <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-slate-800 bg-[#0B1120]">
+            <table class="w-full text-xs text-center font-mono border-collapse" id="prot-matrix-table">
+              <thead>
+                <tr class="bg-slate-900 text-slate-300">
+                  <th class="p-3 text-left border-b border-r border-slate-800">Domínio \ Objeto</th>
+                  <th data-col="0" class="mat-col-hdr p-3 border-b border-r border-slate-800 cursor-pointer hover:bg-slate-800 transition">Arq1</th>
+                  <th data-col="1" class="mat-col-hdr p-3 border-b border-r border-slate-800 cursor-pointer hover:bg-slate-800 transition">Arq2</th>
+                  <th data-col="2" class="mat-col-hdr p-3 border-b border-slate-800 cursor-pointer hover:bg-slate-800 transition">Impressora</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800">
+                <tr data-row="0" class="mat-row cursor-pointer hover:bg-slate-900/70 transition">
+                  <td class="p-3 text-left font-bold text-sky-300 border-r border-slate-800">D1 (Ana)</td>
+                  <td data-r="0" data-c="0" class="mat-cell p-3 border-r border-slate-800 text-emerald-300 font-bold">RW</td>
+                  <td data-r="0" data-c="1" class="mat-cell p-3 border-r border-slate-800 text-slate-600">—</td>
+                  <td data-r="0" data-c="2" class="mat-cell p-3 text-amber-300 font-bold">W</td>
+                </tr>
+                <tr data-row="1" class="mat-row cursor-pointer hover:bg-slate-900/70 transition">
+                  <td class="p-3 text-left font-bold text-purple-300 border-r border-slate-800">D2 (Bruno)</td>
+                  <td data-r="1" data-c="0" class="mat-cell p-3 border-r border-slate-800 text-emerald-300 font-bold">R</td>
+                  <td data-r="1" data-c="1" class="mat-cell p-3 border-r border-slate-800 text-emerald-300 font-bold">RWX</td>
+                  <td data-r="1" data-c="2" class="mat-cell p-3 text-slate-600">—</td>
+                </tr>
+                <tr data-row="2" class="mat-row cursor-pointer hover:bg-slate-900/70 transition">
+                  <td class="p-3 text-left font-bold text-amber-300 border-r border-slate-800">D3 (Admin)</td>
+                  <td data-r="2" data-c="0" class="mat-cell p-3 border-r border-slate-800 text-slate-600">—</td>
+                  <td data-r="2" data-c="1" class="mat-cell p-3 border-r border-slate-800 text-emerald-300 font-bold">RW</td>
+                  <td data-r="2" data-c="2" class="mat-cell p-3 text-amber-300 font-bold">RW</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Painel explicativo dinâmico -->
+          <div id="mat-explanation" class="lg:col-span-5 print-sub rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-2.5 text-xs text-slate-300 leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- 3.3 SIMULADOR INTERATIVO BELL-LAPADULA (Controle Obrigatório) -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-amber-500/35 p-5 sm:p-6 space-y-5">
+        <div>
+          <h3 class="print-text-dark text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            Simulador Interativo Bell-LaPadula (§9.4.1 — Controle Obrigatório)
+          </h3>
+          <p class="text-xs text-slate-400">
+            Usado em exército, patentes e hospitais (regras da organização, não do usuário) para impedir vazamento de informação para níveis inferiores.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <!-- Escada SVG dos 4 níveis -->
+          <div class="lg:col-span-7 svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-3">
+            <svg viewBox="0 0 560 250" class="w-full h-auto" role="img" aria-label="Escada de 4 níveis de segurança Bell-LaPadula com setas de leitura para baixo e escrita para cima">
+              <defs>
+                <marker id="arr-blp-read" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+                </marker>
+                <marker id="arr-blp-write" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+                </marker>
+              </defs>
+
+              <!-- Seta esquerda: Regra de Segurança Simples (LER <= nível / No Read Up) -->
+              <line x1="66" y1="36" x2="66" y2="210" stroke="#38BDF8" stroke-width="3" marker-end="url(#arr-blp-read)" />
+              <rect x="8" y="88" width="116" height="58" rx="8" fill="#0C4A6E" stroke="#38BDF8" />
+              <text x="66" y="108" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800">LER (≤ nível)</text>
+              <text x="66" y="123" text-anchor="middle" fill="#BAE6FD" font-size="9.5">Regra Simples</text>
+              <text x="66" y="137" text-anchor="middle" fill="#7DD3FC" font-size="9">(No Read Up)</text>
+
+              <!-- 4 Degraus centrais -->
+              <rect id="blp-lvl-4" x="150" y="20" width="256" height="44" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="2" />
+              <text x="278" y="40" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">4. Altamente Secreto</text>
+              <text x="278" y="55" text-anchor="middle" fill="#FCA5A5" font-size="9.5">Ex.: General</text>
+
+              <rect id="blp-lvl-3" x="150" y="76" width="256" height="44" rx="8" fill="#451A03" stroke="#F59E0B" stroke-width="2" />
+              <text x="278" y="96" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">3. Secreto</text>
+              <text x="278" y="111" text-anchor="middle" fill="#FDE68A" font-size="9.5">Ex.: Coronel</text>
+
+              <rect id="blp-lvl-2" x="150" y="132" width="256" height="44" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2" />
+              <text x="278" y="152" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">2. Confidencial</text>
+              <text x="278" y="167" text-anchor="middle" fill="#BAE6FD" font-size="9.5">Ex.: Tenente</text>
+
+              <rect id="blp-lvl-1" x="150" y="188" width="256" height="44" rx="8" fill="#1E293B" stroke="#64748B" stroke-width="2" />
+              <text x="278" y="208" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">1. Não Classificado</text>
+              <text x="278" y="223" text-anchor="middle" fill="#CBD5E1" font-size="9.5">Ex.: Público / Recruta</text>
+
+              <!-- Seta direita: Regra Asterisco * (ESCREVER >= nível / No Write Down) -->
+              <line x1="494" y1="214" x2="494" y2="40" stroke="#10B981" stroke-width="3" marker-end="url(#arr-blp-write)" />
+              <rect x="432" y="88" width="122" height="58" rx="8" fill="#064E3B" stroke="#10B981" />
+              <text x="493" y="108" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800">ESCREVER (≥ nível)</text>
+              <text x="493" y="123" text-anchor="middle" fill="#A7F3D0" font-size="9.5">Regra Asterisco (*)</text>
+              <text x="493" y="137" text-anchor="middle" fill="#6EE7B7" font-size="9">(No Write Down)</text>
+            </svg>
+          </div>
+
+          <!-- 4 Botões de teste rápido + Feedback -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Testes Rápidos de Fluxo:</div>
+            <div class="grid grid-cols-1 gap-2">
+              <button type="button" data-blp="0" class="blp-test-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition cursor-pointer">
+                1. General (4) lê relatório do Tenente (2)
+              </button>
+              <button type="button" data-blp="1" class="blp-test-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition cursor-pointer">
+                2. Tenente (2) tenta ler arquivo do General (4)
+              </button>
+              <button type="button" data-blp="2" class="blp-test-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition cursor-pointer">
+                3. Tenente (2) anexa aviso na caixa do General (4)
+              </button>
+              <button type="button" data-blp="3" class="blp-test-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition cursor-pointer">
+                4. General (4) tenta escrever na caixa do Tenente (2)
+              </button>
+            </div>
+
+            <div id="blp-result-box" class="print-sub rounded-xl bg-slate-900 border border-slate-700 p-3.5 text-xs text-slate-300 leading-relaxed">
+              Clique em um dos 4 cenários acima para testar as duas regras do Bell-LaPadula.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.4 Os 3 Fatores de Autenticação (§9.6) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 space-y-2">
+          <div class="font-mono text-xs font-bold text-sky-400">FATOR 1 • CONHECIMENTO</div>
+          <h4 class="font-extrabold text-white text-sm">Algo que se sabe</h4>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Senhas, perguntas/respostas e <span class="recall-term">desafio-resposta</span> (servidor envia número <code class="font-mono">r</code>, cliente responde <code class="font-mono">f(r, k)</code> com <strong>XOR</strong> como resumo — gravar o tráfego não ajuda na próxima vez).
+          </p>
+        </div>
+        <div class="print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 space-y-2">
+          <div class="font-mono text-xs font-bold text-amber-400">FATOR 2 • POSSE (§9.6.1)</div>
+          <h4 class="font-extrabold text-white text-sm">Algo que se possui</h4>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Cartão com <span class="recall-term">faixa magnética (~140 bytes)</span> ou cartão com chip (processador interno) — combinado com digitação de senha (2 fatores).
+          </p>
+        </div>
+        <div class="print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 space-y-2">
+          <div class="font-mono text-xs font-bold text-emerald-400">FATOR 3 • INERÊNCIA (§9.6.2)</div>
+          <h4 class="font-extrabold text-white text-sm">Algo que se é (Biometria)</h4>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Etapas: cadastramento e identificação. Exige alta variabilidade, <span class="recall-term">não variar com o tempo</span> (voz/barba mudam) e escolha de <strong>limiar de aceitação</strong> (medidas jamais são exatas).
+          </p>
+        </div>
+      </div>
+
+      <!-- 3.5 CALCULADORA INTERATIVA DE chmod OCTAL (9 BITS) + SEGURANÇA LINUX (§10.7) -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-emerald-500/35 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="print-text-dark text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              Calculadora Interativa de <code class="font-mono text-emerald-300">chmod</code> Octal (9 Bits) &amp; §10.7
+            </h3>
+            <p class="text-xs text-slate-400">
+              Ordem fixa dos 3 conjuntos: <span class="recall-term">Proprietário, Grupo, Outros</span> • Pesos: <code class="font-mono text-sky-300">r=4</code>, <code class="font-mono text-amber-300">w=2</code>, <code class="font-mono text-purple-300">x=1</code>.
+            </p>
+          </div>
+          <!-- Presets da aula -->
+          <div class="no-print flex flex-wrap gap-1.5">
+            <button type="button" data-chmod="766" class="chmod-preset px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">766</button>
+            <button type="button" data-chmod="640" class="chmod-preset px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">640</button>
+            <button type="button" data-chmod="755" class="chmod-preset px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">755</button>
+            <button type="button" data-chmod="664" class="chmod-preset px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">664</button>
+            <button type="button" data-chmod="777" class="chmod-preset px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">777</button>
+            <button type="button" data-chmod="000" class="chmod-preset px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">000</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Grade interativa de 3 colunas + saídas ao vivo -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- Proprietário -->
+              <div class="print-sub rounded-xl bg-[#0B1120] border border-sky-500/35 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-xs uppercase tracking-wider text-sky-300">Proprietário (u)</span>
+                  <span id="oct-u" class="font-mono text-lg font-extrabold text-white">7</span>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer hover:border-sky-500/50">
+                    <span>Leitura (<code class="font-mono text-sky-300">r = 4</code>)</span>
+                    <input type="checkbox" data-who="0" data-bit="4" class="chmod-cb w-4 h-4 accent-sky-400 cursor-pointer" checked />
+                  </label>
+                  <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer hover:border-amber-500/50">
+                    <span>Escrita (<code class="font-mono text-amber-300">w = 2</code>)</span>
+                    <input type="checkbox" data-who="0" data-bit="2" class="chmod-cb w-4 h-4 accent-amber-400 cursor-pointer" checked />
+                  </label>
+                  <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer hover:border-purple-500/50">
+                    <span>Execução (<code class="font-mono text-purple-300">x = 1</code>)</span>
+                    <input type="checkbox" data-who="0" data-bit="1" class="chmod-cb w-4 h-4 accent-purple-400 cursor-pointer" checked />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Grupo -->
+              <div class="print-sub rounded-xl bg-[#0B1120] border border-emerald-500/35 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-xs uppercase tracking-wider text-emerald-300">Grupo (g)</span>
+                  <span id="oct-g" class="font-mono text-lg font-extrabold text-white">5</span>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer hover:border-sky-500/50">
+                    <span>Leitura (<code class="font-mono text-sky-300">r = 4</code>)</span>
+                    <input type="checkbox" data-who="1" data-bit="4" class="chmod-cb w-4 h-4 accent-sky-400 cursor-pointer" checked />
+                  </label>
+                  <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer hover:border-amber-500/50">
+                    <span>Escrita (<code class="font-mono text-amber-300">w = 2</code>)</span>
+                    <input type="checkbox" data-who="1" data-bit="2" class="chmod-cb w-4 h-4 accent-amber-400 cursor-pointer" />
+                  </label>
+                  <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer hover:border-purple-500/50">
+                    <span>Execução (<code class="font-mono text-purple-300">x = 1</code>)</span>
+                    <input type="checkbox" data-who="1" data-bit="1" class="chmod-cb w-4 h-4 accent-purple-400 cursor-pointer" checked />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Outros -->
+              <div class="print-sub rounded-xl bg-[#0B1120] border border-amber-500/35 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-xs uppercase tracking-wider text-amber-300">Outros (o)</span>
+                  <span id="oct-o" class="font-mono text-lg font-extrabold text-white">5</span>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer hover:border-sky-500/50">
+                    <span>Leitura (<code class="font-mono text-sky-300">r = 4</code>)</span>
+                    <input type="checkbox" data-who="2" data-bit="4" class="chmod-cb w-4 h-4 accent-sky-400 cursor-pointer" checked />
+                  </label>
+                  <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer hover:border-amber-500/50">
+                    <span>Escrita (<code class="font-mono text-amber-300">w = 2</code>)</span>
+                    <input type="checkbox" data-who="2" data-bit="2" class="chmod-cb w-4 h-4 accent-amber-400 cursor-pointer" />
+                  </label>
+                  <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer hover:border-purple-500/50">
+                    <span>Execução (<code class="font-mono text-purple-300">x = 1</code>)</span>
+                    <input type="checkbox" data-who="2" data-bit="1" class="chmod-cb w-4 h-4 accent-purple-400 cursor-pointer" checked />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Saídas ao vivo -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-center">
+              <div class="rounded-xl bg-[#070B14] border border-emerald-500/40 p-3">
+                <div class="text-[10px] uppercase text-slate-400 mb-1">Comando Terminal</div>
+                <div id="chmod-cmd-out" class="text-sm font-extrabold text-emerald-400">chmod 755 arquivo</div>
+              </div>
+              <div class="rounded-xl bg-[#070B14] border border-sky-500/40 p-3">
+                <div class="text-[10px] uppercase text-slate-400 mb-1">Simbólico (ls -l)</div>
+                <div id="chmod-sym-out" class="text-sm font-extrabold text-sky-300">-rwxr-xr-x</div>
+              </div>
+              <div class="rounded-xl bg-[#070B14] border border-purple-500/40 p-3">
+                <div class="text-[10px] uppercase text-slate-400 mb-1">Binário (9 bits)</div>
+                <div id="chmod-bin-out" class="text-sm font-extrabold text-purple-300">111 101 101</div>
+              </div>
+            </div>
+
+            <div id="chmod-human-out" class="print-sub rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 text-xs text-slate-300 leading-relaxed"></div>
+          </div>
+
+          <!-- Box lateral §10.7 Segurança no Linux -->
+          <div class="lg:col-span-4 print-sub rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-2.5 text-xs text-slate-300 leading-relaxed">
+            <div class="font-bold uppercase tracking-wider text-emerald-400 text-[11px]">Segurança no Linux (§10.7)</div>
+            <p>• <strong class="text-white">UID / GID:</strong> UID varia de <span class="font-mono text-sky-300">0 a 65.535</span> (root = 0) e GID tem 16 bits.</p>
+            <p>• <strong class="text-white">Quem muda permissões:</strong> apenas o <span class="recall-term">proprietário do arquivo e o superusuário (root)</span> podem executar <code class="font-mono">chmod</code>.</p>
+            <p>• <strong class="text-white">Chamada <code class="font-mono text-amber-300">access()</code>:</strong> testa permissão usando o <span class="recall-term">UID real e GID</span> — evita brechas em programas <code class="font-mono">SETUID root</code>.</p>
+            <p>• <strong class="text-white">Login e <code class="font-mono text-sky-300">/etc/passwd</code>:</strong> o programa <code class="font-mono">login</code> (SETUID root) gera um <span class="recall-term">resumo criptográfico</span> da senha para nunca guardá-la em texto puro.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.6 Painel de Console Linux: Usuários, Descritores (0/1/2), Pipes e Redirecionamento -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Usuários e Grupos -->
+        <div class="lg:col-span-5 print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 space-y-4">
+          <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-sky-400">
+            Administração de Usuários &amp; Grupos (root / sudo)
+          </h3>
+
+          <div class="space-y-3 text-xs text-slate-300">
+            <div class="print-sub rounded-xl bg-slate-900 border border-sky-500/30 p-3.5 space-y-1.5">
+              <div class="font-mono font-extrabold text-sky-300">useradd [opções] nome (Binário nativo)</div>
+              <ul class="space-y-1 font-mono text-[11px] text-slate-300">
+                <li><span class="text-emerald-400">-m</span> → cria e preenche o diretório home padrão</li>
+                <li><span class="text-emerald-400">-c</span> → comentário (nome completo, tel. no /etc/passwd)</li>
+                <li><span class="text-emerald-400">-d</span> → define diretório home específico</li>
+                <li><span class="text-emerald-400">-s</span> → define shell padrão (ex.: /bin/bash)</li>
+                <li><span class="text-emerald-400">-e</span> → data de expiração (<span class="text-amber-300">AAAA-MM-DD</span>)</li>
+                <li><span class="text-emerald-400">-u</span> → define UID específico (deve ser único!)</li>
+              </ul>
+            </div>
+
+            <div class="print-sub rounded-xl bg-slate-900 border border-purple-500/30 p-3.5 space-y-1.5">
+              <div class="font-mono font-extrabold text-purple-300">adduser (Interativo)</div>
+              <p class="leading-relaxed">
+                No <strong class="text-white">Debian/Ubuntu</strong> é um <span class="recall-term">script em Perl</span> que chama o <code class="font-mono">useradd</code>. No <strong class="text-white">Red Hat/Fedora</strong> é apenas um <span class="recall-term">link simbólico</span> para o <code class="font-mono">useradd</code>.
+              </p>
+              <p class="font-mono text-[11px] text-amber-200 bg-slate-950/80 px-2.5 py-1.5 rounded border border-slate-800">
+                adduser usuario grupo  <span class="text-slate-400"># ambos já precisam existir</span>
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+              <div class="print-sub rounded-lg bg-slate-900 border border-slate-800 p-2.5"><strong class="text-white">usermod</strong>: altera conta</div>
+              <div class="print-sub rounded-lg bg-slate-900 border border-slate-800 p-2.5"><strong class="text-white">passwd</strong>: altera senha</div>
+              <div class="print-sub rounded-lg bg-slate-900 border border-slate-800 p-2.5"><strong class="text-white">chown / chgrp</strong>: dono / grupo</div>
+              <div class="print-sub rounded-lg bg-slate-900 border border-slate-800 p-2.5"><strong class="text-amber-300">sudo</strong>: admin momentâneo</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Descritores 0/1/2 + Tudo é Arquivo + Pipes e Redirecionamento (SVG) -->
+        <div class="lg:col-span-7 print-card rounded-2xl bg-[#111827] border border-[#1F2937] p-5 flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-purple-400">
+              "No Linux Tudo São Arquivos", Descritores (0/1/2), Pipes e Redirecionamento
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Dispositivos (ex.: <code class="font-mono text-amber-300">/dev/sda</code>) são mapeados como arquivos via drivers do kernel.
+            </p>
+          </div>
+
+          <!-- SVG dos Descritores + Pipeline -->
+          <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-3">
+            <svg viewBox="0 0 640 215" class="w-full h-auto" role="img" aria-label="Diagrama dos 3 descritores padrão stdin 0, stdout 1 e stderr 2 e exemplo de pipeline">
+              <defs>
+                <marker id="arr-fd-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+                </marker>
+                <marker id="arr-fd-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+                </marker>
+                <marker id="arr-fd-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444" />
+                </marker>
+              </defs>
+
+              <!-- Entrada Padrão fd 0 -->
+              <rect x="16" y="42" width="142" height="50" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.8" />
+              <text x="87" y="63" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">fd 0: stdin</text>
+              <text x="87" y="80" text-anchor="middle" fill="#BAE6FD" font-size="10">Entrada (Teclado)</text>
+
+              <line x1="158" y1="67" x2="228" y2="67" stroke="#38BDF8" stroke-width="2.5" marker-end="url(#arr-fd-sky)" />
+
+              <!-- Processo / Comando -->
+              <rect x="234" y="24" width="166" height="86" rx="12" fill="#1E293B" stroke="#A855F7" stroke-width="2" />
+              <text x="317" y="54" text-anchor="middle" fill="#E9D5FF" font-size="12" font-weight="800">PROCESSO /</text>
+              <text x="317" y="71" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">COMANDO LINUX</text>
+              <text x="317" y="92" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="JetBrains Mono, monospace">/dev/sda via driver</text>
+
+              <!-- Saída Padrão fd 1 -->
+              <line x1="400" y1="48" x2="470" y2="38" stroke="#10B981" stroke-width="2.5" marker-end="url(#arr-fd-green)" />
+              <rect x="476" y="14" width="148" height="46" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="1.8" />
+              <text x="550" y="34" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">fd 1: stdout</text>
+              <text x="550" y="49" text-anchor="middle" fill="#A7F3D0" font-size="10">Saída Normal (Terminal)</text>
+
+              <!-- Erro Padrão fd 2 -->
+              <line x1="400" y1="86" x2="470" y2="96" stroke="#EF4444" stroke-width="2.5" marker-end="url(#arr-fd-red)" />
+              <rect x="476" y="74" width="148" height="46" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="1.8" />
+              <text x="550" y="94" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">fd 2: stderr</text>
+              <text x="550" y="109" text-anchor="middle" fill="#FCA5A5" font-size="10">Erro Padrão (Terminal)</text>
+
+              <!-- Linha inferior: Pipeline visual -->
+              <rect x="16" y="140" width="608" height="62" rx="10" fill="#0F172A" stroke="#334155" />
+              <text x="32" y="158" fill="#FDE68A" font-size="10" font-weight="800">PIPELINE (2+ pipes conectando stdout → stdin como um duto):</text>
+
+              <rect x="32" y="166" width="90" height="26" rx="6" fill="#1E293B" stroke="#38BDF8" />
+              <text x="77" y="183" text-anchor="middle" fill="#FFFFFF" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">ls</text>
+
+              <text x="142" y="184" text-anchor="middle" fill="#F59E0B" font-size="14" font-weight="800" font-family="JetBrains Mono, monospace">|</text>
+
+              <rect x="162" y="166" width="110" height="26" rx="6" fill="#1E293B" stroke="#38BDF8" />
+              <text x="217" y="183" text-anchor="middle" fill="#FFFFFF" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">sort -r</text>
+
+              <text x="292" y="184" text-anchor="middle" fill="#F59E0B" font-size="14" font-weight="800" font-family="JetBrains Mono, monospace">|</text>
+
+              <rect x="312" y="166" width="90" height="26" rx="6" fill="#1E293B" stroke="#10B981" />
+              <text x="357" y="183" text-anchor="middle" fill="#A7F3D0" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">less</text>
+
+              <text x="515" y="183" text-anchor="middle" fill="#94A3B8" font-size="10">Ordena inverso + pagina (q sai)</text>
+            </svg>
+          </div>
+
+          <!-- Redirecionamento > e >> -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+            <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3 space-y-1">
+              <div class="text-amber-300 font-bold">&gt; (Sobrescreve arquivo)</div>
+              <div class="text-slate-200">ls -li &gt; inodes.txt</div>
+              <div class="font-sans text-[11px] text-slate-400"><code class="font-mono">-i</code> lista os <span class="recall-term">inodes</span> e grava do zero no arquivo.</div>
+            </div>
+            <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3 space-y-1">
+              <div class="text-emerald-300 font-bold">&gt;&gt; (Anexa ao final)</div>
+              <div class="text-slate-200">echo "log" &gt;&gt; reg.txt</div>
+              <div class="font-sans text-[11px] text-slate-400">Preserva o conteúdo existente e adiciona novas linhas.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-[#1F2937] pt-6 pb-8 text-center text-xs text-slate-500">
+      Guia Visual de Revisão • Sistemas Operacionais — Bloco 2 (IFSP ADS) • Tanenbaum &amp; Bos (4ª ed.)
+    </footer>
+  </main>
+
+  <!-- ==================== JAVASCRIPT INTERATIVO (VANILLA JS) ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * 1. MODO REVISÃO ATIVA (.recall-term) & IMPRESSÃO
+       * ===================================================================== */
+      const btnActiveReview = document.getElementById('btn-active-review');
+      const reviewDot = document.getElementById('review-dot');
+      const reviewBanner = document.getElementById('review-banner');
+      const btnRevealAll = document.getElementById('btn-reveal-all');
+      const btnHideAll = document.getElementById('btn-hide-all');
+      const btnPrint = document.getElementById('btn-print');
+
+      let isActiveReview = false;
+
+      function getAllRecallTerms() {
+        return document.querySelectorAll('.recall-term');
+      }
+
+      btnActiveReview.addEventListener('click', () => {
+        isActiveReview = !isActiveReview;
+        document.body.classList.toggle('active-review', isActiveReview);
+        btnActiveReview.setAttribute('aria-pressed', String(isActiveReview));
+        reviewBanner.classList.toggle('hidden', !isActiveReview);
+
+        if (isActiveReview) {
+          reviewDot.classList.remove('bg-slate-500');
+          reviewDot.classList.add('bg-emerald-400', 'shadow-[0_0_8px_#34D399]');
+          getAllRecallTerms().forEach((el) => el.classList.remove('revealed'));
+        } else {
+          reviewDot.classList.remove('bg-emerald-400', 'shadow-[0_0_8px_#34D399]');
+          reviewDot.classList.add('bg-slate-500');
+          getAllRecallTerms().forEach((el) => el.classList.remove('revealed'));
+        }
+      });
+
+      // Delegação global para revelar/ocultar individualmente cada termo borrado
+      document.addEventListener('click', (event) => {
+        if (!isActiveReview) return;
+        const term = event.target.closest('.recall-term');
+        if (term) {
+          term.classList.toggle('revealed');
+        }
+      });
+
+      btnRevealAll.addEventListener('click', () => {
+        getAllRecallTerms().forEach((el) => el.classList.add('revealed'));
+      });
+
+      btnHideAll.addEventListener('click', () => {
+        getAllRecallTerms().forEach((el) => el.classList.remove('revealed'));
+      });
+
+      btnPrint.addEventListener('click', () => window.print());
+
+      /* =====================================================================
+       * 2. STEPPER INTERATIVO DO PAGE FAULT (6 PASSOS)
+       * ===================================================================== */
+      const PAGE_FAULT_STEPS = [
+        {
+          num: 1,
+          short: 'MMU interrompe',
+          actor: 'Hardware (MMU)',
+          title: '1. A MMU dispara uma interrupção (Page Fault)',
+          desc: 'O processo tenta acessar um endereço virtual cuja página está marcada como ausente (V=0) na Page Table. A MMU avisa o SO por meio de uma interrupção.',
+        },
+        {
+          num: 2,
+          short: 'SO valida acesso',
+          actor: 'Sistema Operacional',
+          title: '2. O SO valida se o acesso é permitido',
+          desc: 'O SO verifica se aquele endereço realmente pertence ao espaço de endereçamento do processo e se a permissão (leitura/escrita) é válida.',
+        },
+        {
+          num: 3,
+          short: 'Busca no disco',
+          actor: 'SO + Armazenamento',
+          title: '3. Localiza a página no disco',
+          desc: 'Confirmada a validade, o SO consulta onde a página ausente está armazenada no disco (área de paginação/arquivo executável).',
+        },
+        {
+          num: 4,
+          short: 'Carrega na RAM',
+          actor: 'SO + Memória RAM',
+          title: '4. Carrega a página em um frame livre na RAM',
+          desc: 'O SO copia a página do disco para um frame livre (ou escolhe uma página vítima via FIFO/LRU/Clock se a RAM estiver cheia).',
+        },
+        {
+          num: 5,
+          short: 'Atualiza tabela',
+          actor: 'Sistema Operacional',
+          title: '5. Atualiza a Page Table ("GPS")',
+          desc: 'O SO registra o novo endereço físico (número do frame) na Page Table e marca a página como presente/válida (V=1).',
+        },
+        {
+          num: 6,
+          short: 'Retoma processo',
+          actor: 'Transparente ao Usuário',
+          title: '6. Retoma o processo exatamente de onde parou',
+          desc: 'A instrução que gerou o page fault é reexecutada com sucesso. Tudo ocorre nos bastidores — o processo do usuário nem fica sabendo.',
+        },
+      ];
+
+      let pfIndex = 0;
+      const pfNav = document.getElementById('pf-steps-nav');
+      const pfBadge = document.getElementById('pf-step-badge');
+      const pfActor = document.getElementById('pf-step-actor');
+      const pfTitle = document.getElementById('pf-step-title');
+      const pfDesc = document.getElementById('pf-step-desc');
+      const pfPrev = document.getElementById('pf-prev');
+      const pfNext = document.getElementById('pf-next');
+
+      function renderPageFaultStepper() {
+        pfNav.innerHTML = PAGE_FAULT_STEPS.map((st, idx) => {
+          const active = idx === pfIndex;
+          const passed = idx < pfIndex;
+          const cls = active
+            ? 'border-sky-400 bg-sky-500/20 text-white shadow-md shadow-sky-500/15'
+            : passed
+            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/15'
+            : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800';
+          return `
+            <button type="button" data-pf-idx="${idx}" class="pf-step-btn rounded-xl border p-2.5 text-left transition cursor-pointer ${cls}">
+              <div class="font-mono text-[10px] font-bold opacity-80">PASSO ${st.num}</div>
+              <div class="text-xs font-bold mt-0.5 leading-tight">${st.short}</div>
+            </button>
+          `;
+        }).join('');
+
+        const cur = PAGE_FAULT_STEPS[pfIndex];
+        pfBadge.textContent = `PASSO ${cur.num} / ${PAGE_FAULT_STEPS.length}`;
+        pfActor.textContent = cur.actor;
+        pfTitle.textContent = cur.title;
+        pfDesc.textContent = cur.desc;
+
+        pfPrev.disabled = pfIndex === 0;
+        pfNext.disabled = pfIndex === PAGE_FAULT_STEPS.length - 1;
+        pfPrev.classList.toggle('opacity-40', pfIndex === 0);
+        pfNext.classList.toggle('opacity-40', pfIndex === PAGE_FAULT_STEPS.length - 1);
+      }
+
+      pfNav.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pf-step-btn');
+        if (!btn) return;
+        pfIndex = Number(btn.dataset.pfIdx);
+        renderPageFaultStepper();
+      });
+      pfPrev.addEventListener('click', () => {
+        if (pfIndex > 0) {
+          pfIndex--;
+          renderPageFaultStepper();
+        }
+      });
+      pfNext.addEventListener('click', () => {
+        if (pfIndex < PAGE_FAULT_STEPS.length - 1) {
+          pfIndex++;
+          renderPageFaultStepper();
+        }
+      });
+      renderPageFaultStepper();
+
+      /* =====================================================================
+       * 3. SIMULADOR INTERATIVO DE SUBSTITUIÇÃO DE PÁGINAS (FIFO, LRU, CLOCK)
+       * ===================================================================== */
+      const FRAME_COUNT = 3;
+      let prSeq = [7, 0, 1, 2, 0, 3, 0, 4, 2, 3];
+      let prAlgo = 'fifo';
+      let prSteps = [];
+      let prStepPos = 0; // Quantos passos já foram revelados (0..prSeq.length)
+
+      const prAlgoBtns = document.querySelectorAll('.pr-algo-btn');
+      const prSeqInput = document.getElementById('pr-seq-input');
+      const prApplySeq = document.getElementById('pr-apply-seq');
+      const prSeqError = document.getElementById('pr-seq-error');
+      const prPrevBtn = document.getElementById('pr-prev');
+      const prNextBtn = document.getElementById('pr-next');
+      const prRunAllBtn = document.getElementById('pr-run-all');
+      const prResetBtn = document.getElementById('pr-reset');
+
+      const prStepLabel = document.getElementById('pr-step-label');
+      const prStepBadge = document.getElementById('pr-step-badge');
+      const prStepLog = document.getElementById('pr-step-log');
+      const prFaultCountEl = document.getElementById('pr-fault-count');
+      const prHitCountEl = document.getElementById('pr-hit-count');
+      const prTableHead = document.getElementById('pr-table-head');
+      const prTableBody = document.getElementById('pr-table-body');
+      const clockVisualBox = document.getElementById('clock-visual-box');
+      const clockFramesVisual = document.getElementById('clock-frames-visual');
+
+      function simulatePageReplacement(sequence, algo) {
+        const steps = [];
+        const frames = Array.from({ length: FRAME_COUNT }, () => ({
+          page: null,
+          refBit: 0,
+          lastUsed: -1,
+        }));
+
+        let pointer = 0; // Usado no FIFO (próxima vítima) e no Clock (ponteiro circular)
+        let faults = 0;
+        let hits = 0;
+
+        sequence.forEach((page, t) => {
+          const hitIdx = frames.findIndex((f) => f.page === page);
+          let isHit = false;
+          let replacedSlot = -1;
+          let log = '';
+
+          if (hitIdx !== -1) {
+            isHit = true;
+            hits++;
+            frames[hitIdx].lastUsed = t;
+            if (algo === 'clock') {
+              frames[hitIdx].refBit = 1;
+              log = `Página ${page} já está no Frame ${hitIdx} (HIT). Bit de referência mantido em R=1; ponteiro segue no Frame ${pointer}.`;
+            } else {
+              log = `Página ${page} já está carregada no Frame ${hitIdx} (HIT — sem acesso ao disco).`;
+            }
+          } else {
+            faults++;
+            const emptyIdx = frames.findIndex((f) => f.page === null);
+
+            if (emptyIdx !== -1) {
+              replacedSlot = emptyIdx;
+              frames[emptyIdx] = { page, refBit: 1, lastUsed: t };
+              if (algo === 'fifo' || algo === 'clock') {
+                pointer = (emptyIdx + 1) % FRAME_COUNT;
+              }
+              log = `PAGE FAULT: Frame ${emptyIdx} livre recebe página ${page}${algo === 'clock' ? ` (R=1; ponteiro → F${pointer})` : ''}.`;
+            } else if (algo === 'fifo') {
+              const victim = frames[pointer].page;
+              replacedSlot = pointer;
+              frames[pointer] = { page, refBit: 1, lastUsed: t };
+              pointer = (pointer + 1) % FRAME_COUNT;
+              log = `PAGE FAULT (FIFO): página mais antiga (${victim} no Frame ${replacedSlot}) sai e entra ${page}.`;
+            } else if (algo === 'lru') {
+              let lruIdx = 0;
+              for (let i = 1; i < FRAME_COUNT; i++) {
+                if (frames[i].lastUsed < frames[lruIdx].lastUsed) lruIdx = i;
+              }
+              const victim = frames[lruIdx].page;
+              replacedSlot = lruIdx;
+              frames[lruIdx] = { page, refBit: 1, lastUsed: t };
+              log = `PAGE FAULT (LRU): página ${victim} (Frame ${lruIdx}) estava sem uso há mais tempo → substituída por ${page}.`;
+            } else if (algo === 'clock') {
+              const secondChances = [];
+              while (true) {
+                if (frames[pointer].refBit === 1) {
+                  secondChances.push(`F${pointer}(pág ${frames[pointer].page}: R 1→0)`);
+                  frames[pointer].refBit = 0;
+                  pointer = (pointer + 1) % FRAME_COUNT;
+                } else {
+                  const victim = frames[pointer].page;
+                  replacedSlot = pointer;
+                  frames[pointer] = { page, refBit: 1, lastUsed: t };
+                  pointer = (pointer + 1) % FRAME_COUNT;
+                  const scText = secondChances.length > 0 ? `2ª chance para ${secondChances.join(', ')}; ` : '';
+                  log = `PAGE FAULT (Clock): ${scText}F${replacedSlot}(pág ${victim}, R=0) foi vítima → entra ${page} (R=1); ponteiro → F${pointer}.`;
+                  break;
+                }
+              }
+            }
+          }
+
+          steps.push({
+            stepNum: t + 1,
+            page,
+            isHit,
+            replacedSlot,
+            pointerAfter: pointer,
+            faultsSoFar: faults,
+            hitsSoFar: hits,
+            log,
+            snapshot: frames.map((f) => ({ page: f.page, refBit: f.refBit })),
+          });
+        });
+
+        return steps;
+      }
+
+      function updatePrAlgoButtons() {
+        prAlgoBtns.forEach((btn) => {
+          const active = btn.dataset.prAlgo === prAlgo;
+          btn.className = active
+            ? 'pr-algo-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-sky-400 bg-sky-500/20 text-sky-200 transition cursor-pointer'
+            : 'pr-algo-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition cursor-pointer';
+        });
+      }
+
+      function renderPrSimulator() {
+        updatePrAlgoButtons();
+        const total = prSteps.length;
+        const curStep = prStepPos > 0 ? prSteps[prStepPos - 1] : null;
+
+        prStepLabel.textContent = `Passo ${prStepPos} / ${total}`;
+        prFaultCountEl.textContent = curStep ? curStep.faultsSoFar : 0;
+        prHitCountEl.textContent = curStep ? curStep.hitsSoFar : 0;
+
+        if (curStep) {
+          prStepBadge.classList.remove('hidden');
+          if (curStep.isHit) {
+            prStepBadge.textContent = `Pág ${curStep.page} → HIT`;
+            prStepBadge.className = 'font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          } else {
+            prStepBadge.textContent = `Pág ${curStep.page} → PAGE FAULT`;
+            prStepBadge.className = 'font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40';
+          }
+          prStepLog.textContent = curStep.log;
+        } else {
+          prStepBadge.classList.add('hidden');
+          prStepLog.innerHTML = 'Clique em <strong>Próximo →</strong> ou <strong>Rodar Tudo</strong> para visualizar o preenchimento dos 3 frames.';
+        }
+
+        // Visualização dedicada do Clock
+        if (prAlgo === 'clock') {
+          clockVisualBox.classList.remove('hidden');
+          const snap = curStep
+            ? curStep.snapshot
+            : Array.from({ length: FRAME_COUNT }, () => ({ page: null, refBit: 0 }));
+          const ptr = curStep ? curStep.pointerAfter : 0;
+
+          clockFramesVisual.innerHTML = snap
+            .map((cell, idx) => {
+              const isPtr = idx === ptr;
+              const ringCls = isPtr
+                ? 'border-purple-400 bg-purple-500/15 shadow-md shadow-purple-500/20'
+                : 'border-slate-800 bg-slate-900';
+              const bitCls =
+                cell.page === null
+                  ? 'bg-slate-800 text-slate-500'
+                  : cell.refBit === 1
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                  : 'bg-red-500/20 text-red-300 border border-red-500/40';
+              return `
+                <div class="rounded-xl border-2 p-3 text-center space-y-1.5 transition ${ringCls}">
+                  <div class="flex items-center justify-between text-[10px] font-mono">
+                    <span class="text-slate-400">Frame ${idx}</span>
+                    ${isPtr ? '<span class="px-1.5 py-0.5 rounded bg-purple-500 text-white font-bold">◀ PONTEIRO</span>' : ''}
+                  </div>
+                  <div class="font-mono text-xl font-extrabold text-white">${cell.page !== null ? cell.page : '—'}</div>
+                  <div class="inline-block font-mono text-[11px] font-bold px-2 py-0.5 rounded ${bitCls}">
+                    ${cell.page !== null ? `Bit R = ${cell.refBit}` : 'Vazio'}
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        } else {
+          clockVisualBox.classList.add('hidden');
+        }
+
+        // Cabeçalho da tabela (sequência de referências)
+        prTableHead.innerHTML = `
+          <tr>
+            <th class="p-2.5 text-left border-r border-slate-800 bg-slate-900/90 sticky left-0">Ref.</th>
+            ${prSteps
+              .map((st, idx) => {
+                const isCur = idx === prStepPos - 1;
+                const cls = isCur
+                  ? 'bg-sky-500/25 text-sky-200 ring-1 ring-inset ring-sky-400'
+                  : idx < prStepPos
+                  ? 'text-slate-200'
+                  : 'text-slate-600';
+                return `<th class="p-2.5 border-r border-slate-800 ${cls}">${st.page}</th>`;
+              })
+              .join('')}
+          </tr>
+        `;
+
+        // Linhas dos 3 frames + linha de status HIT/PF
+        let rowsHtml = '';
+        for (let f = 0; f < FRAME_COUNT; f++) {
+          rowsHtml += `<tr><td class="p-2 text-left font-bold text-slate-400 border-r border-slate-800 bg-slate-900/60">F${f}</td>`;
+          for (let i = 0; i < prSteps.length; i++) {
+            if (i >= prStepPos) {
+              rowsHtml += '<td class="p-2 border-r border-slate-800 text-slate-700">·</td>';
+            } else {
+              const st = prSteps[i];
+              const cell = st.snapshot[f];
+              const isNew = !st.isHit && st.replacedSlot === f;
+              const isPtr = prAlgo === 'clock' && st.pointerAfter === f;
+              const cellBg = isNew ? 'bg-sky-500/15 text-sky-200 font-extrabold' : 'text-slate-200';
+              const bitHtml =
+                prAlgo === 'clock' && cell.page !== null
+                  ? `<span class="block text-[9px] ${cell.refBit === 1 ? 'text-emerald-400' : 'text-amber-400'}">R=${cell.refBit}${isPtr ? ' ◀' : ''}</span>`
+                  : '';
+              rowsHtml += `<td class="p-2 border-r border-slate-800 ${cellBg}">${cell.page !== null ? cell.page : '—'}${bitHtml}</td>`;
+            }
+          }
+          rowsHtml += '</tr>';
+        }
+
+        // Linha final: HIT vs PF
+        rowsHtml += '<tr class="bg-slate-900/70"><td class="p-2 text-left font-bold text-slate-400 border-r border-slate-800">Status</td>';
+        for (let i = 0; i < prSteps.length; i++) {
+          if (i >= prStepPos) {
+            rowsHtml += '<td class="p-2 border-r border-slate-800 text-slate-700">—</td>';
+          } else {
+            const st = prSteps[i];
+            rowsHtml += st.isHit
+              ? '<td class="p-2 border-r border-slate-800"><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">HIT</span></td>'
+              : '<td class="p-2 border-r border-slate-800"><span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px] font-extrabold">PF</span></td>';
+          }
+        }
+        rowsHtml += '</tr>';
+        prTableBody.innerHTML = rowsHtml;
+
+        prPrevBtn.disabled = prStepPos === 0;
+        prNextBtn.disabled = prStepPos === total;
+        prPrevBtn.classList.toggle('opacity-40', prStepPos === 0);
+        prNextBtn.classList.toggle('opacity-40', prStepPos === total);
+      }
+
+      function rebuildSimulation(runAll = false) {
+        prSteps = simulatePageReplacement(prSeq, prAlgo);
+        prStepPos = runAll ? prSteps.length : Math.min(prStepPos, prSteps.length);
+        renderPrSimulator();
+      }
+
+      prAlgoBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          prAlgo = btn.dataset.prAlgo;
+          prSteps = simulatePageReplacement(prSeq, prAlgo);
+          if (prStepPos === 0) prStepPos = prSteps.length;
+          renderPrSimulator();
+        });
+      });
+
+      prApplySeq.addEventListener('click', () => {
+        const parsed = prSeqInput.value
+          .split(/[\s,;]+/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map(Number);
+
+        if (parsed.length === 0 || parsed.some((n) => !Number.isInteger(n) || n < 0)) {
+          prSeqError.textContent = 'Use inteiros não negativos separados por vírgula (ex.: 7, 0, 1, 2).';
+          prSeqError.classList.remove('hidden');
+          return;
+        }
+        prSeqError.classList.add('hidden');
+        prSeq = parsed.slice(0, 20); // Limite confortável para tabela
+        prStepPos = prSeq.length;
+        rebuildSimulation(true);
+      });
+
+      prPrevBtn.addEventListener('click', () => {
+        if (prStepPos > 0) {
+          prStepPos--;
+          renderPrSimulator();
+        }
+      });
+      prNextBtn.addEventListener('click', () => {
+        if (prStepPos < prSteps.length) {
+          prStepPos++;
+          renderPrSimulator();
+        }
+      });
+      prRunAllBtn.addEventListener('click', () => {
+        prStepPos = prSteps.length;
+        renderPrSimulator();
+      });
+      prResetBtn.addEventListener('click', () => {
+        prStepPos = 0;
+        renderPrSimulator();
+      });
+
+      // Inicializa já exibindo o resultado completo do exercício para estudo imediato
+      prSteps = simulatePageReplacement(prSeq, prAlgo);
+      prStepPos = prSteps.length;
+      renderPrSimulator();
+
+      /* =====================================================================
+       * 4. INTERPRETADOR INTERATIVO DE vmstat
+       * ===================================================================== */
+      const VMSTAT_COLS = [
+        { k: 'r', v: '3', grp: 'procs', desc: 'Processos prontos aguardando CPU (runnable). Valor 3 mostra fila ativa de execução.' },
+        { k: 'b', v: '0', grp: 'procs', desc: 'Processos bloqueados em sono ininterrupto (aguardando E/S). Valor 0 indica ausência de fila travada em disco.' },
+        { k: 'swpd', v: '0', grp: 'memory', desc: 'Quantidade de memória virtual (swap) usada em disco. Valor 0 confirma que não houve necessidade de swap.' },
+        { k: 'free', v: '1465', grp: 'memory', desc: 'Memória RAM ociosa/livre disponível no momento.' },
+        { k: 'buff', v: '44', grp: 'memory', desc: 'Memória usada como buffers de metadados/blocos de E/S.' },
+        { k: 'cache', v: '247', grp: 'memory', desc: 'Memória usada como cache de páginas de arquivos para acelerar leituras.' },
+        { k: 'si', v: '0', grp: 'swap', desc: 'Swap In — memória trazida do DISCO → RAM (KB/s). Cuidado na prova: direção é disco para RAM! Dispara em thrashing.' },
+        { k: 'so', v: '0', grp: 'swap', desc: 'Swap Out — memória enviada da RAM → DISCO (KB/s). Dispara quando falta RAM e ocorre thrashing.' },
+        { k: 'bi', v: '335', grp: 'io', desc: 'Blocos recebidos de um dispositivo de bloco (leitura de disco em blocos/s).' },
+        { k: 'bo', v: '11', grp: 'io', desc: 'Blocos enviados para um dispositivo de bloco (escrita em disco em blocos/s).' },
+        { k: 'in', v: '51', grp: 'system', desc: 'Número de interrupções por segundo (incluindo o relógio do sistema).' },
+        { k: 'cs', v: '313', grp: 'system', desc: 'Trocas de contexto (context switches) por segundo realizadas pelo escalonador.' },
+        { k: 'us', v: '3', grp: 'cpu', desc: 'Porcentagem de tempo de CPU executando código em espaço de usuário (aplicações).' },
+        { k: 'sy', v: '90', grp: 'cpu', desc: 'Porcentagem de tempo de CPU executando código do KERNEL (sistema). Aqui está em 90% — carga pesada de sistema!' },
+        { k: 'id', v: '3', grp: 'cpu', desc: 'Porcentagem de tempo em que a CPU ficou ociosa (idle).' },
+        { k: 'wa', v: '3', grp: 'cpu', desc: 'Porcentagem de tempo esperando conclusão de E/S (iowait). Fica muito alto em situações de thrashing/gargalo de disco.' },
+      ];
+
+      const vmstatGrid = document.getElementById('vmstat-grid');
+      const vmstatTooltipBox = document.getElementById('vmstat-tooltip-box');
+      const btnVmstatDiag = document.getElementById('btn-vmstat-diag');
+      const vmstatDiagBox = document.getElementById('vmstat-diag-box');
+      let selectedVmIdx = 13; // Destaca 'sy' inicialmente
+
+      function renderVmstat() {
+        vmstatGrid.innerHTML = VMSTAT_COLS.map((c, idx) => {
+          const active = idx === selectedVmIdx;
+          const valHighlight = c.k === 'sy' ? 'text-red-400 font-extrabold' : 'text-emerald-300';
+          const cls = active
+            ? 'bg-sky-500/20 border-sky-400 text-white'
+            : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200';
+          return `
+            <button type="button" data-vm-idx="${idx}" class="vm-col-btn rounded-lg border py-1.5 px-0.5 transition cursor-pointer flex flex-col items-center gap-1 ${cls}">
+              <span class="text-[9px] uppercase opacity-70">${c.grp.slice(0, 3)}</span>
+              <span class="font-bold text-sky-300">${c.k}</span>
+              <span class="${valHighlight}">${c.v}</span>
+            </button>
+          `;
+        }).join('');
+
+        const cur = VMSTAT_COLS[selectedVmIdx];
+        vmstatTooltipBox.innerHTML = `
+          <div class="flex items-center gap-2 mb-1">
+            <span class="font-mono font-extrabold text-sky-300 bg-sky-500/15 px-2 py-0.5 rounded">${cur.k} = ${cur.v}</span>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Grupo: ${cur.grp}</span>
+          </div>
+          <p>${cur.desc}</p>
+        `;
+      }
+
+      vmstatGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.vm-col-btn');
+        if (!btn) return;
+        selectedVmIdx = Number(btn.dataset.vmIdx);
+        renderVmstat();
+      });
+
+      btnVmstatDiag.addEventListener('click', () => {
+        const hidden = vmstatDiagBox.classList.toggle('hidden');
+        btnVmstatDiag.textContent = hidden ? 'Ver Diagnóstico da Linha' : 'Ocultar Diagnóstico';
+      });
+      renderVmstat();
+
+      /* =====================================================================
+       * 5. CARDS INTERATIVOS CIA
+       * ===================================================================== */
+      const ciaCards = document.querySelectorAll('.cia-card');
+      ciaCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          ciaCards.forEach((c) => c.classList.remove('ring-2', 'ring-white/70', 'bg-slate-800/90'));
+          card.classList.add('ring-2', 'ring-white/70', 'bg-slate-800/90');
+        });
+      });
+
+      /* =====================================================================
+       * 6. MATRIZ DE PROTEÇÃO INTERATIVA (MATRIZ / ACL / CAPACIDADE)
+       * ===================================================================== */
+      const MATRIX_ROWS = ['D1 (Ana)', 'D2 (Bruno)', 'D3 (Admin)'];
+      const MATRIX_COLS = ['Arq1', 'Arq2', 'Impressora'];
+      const MATRIX_DATA = [
+        ['RW', '', 'W'],
+        ['R', 'RWX', ''],
+        ['', 'RW', 'RW'],
+      ];
+
+      let matMode = 'full'; // 'full' | 'acl' | 'cap'
+      let selectedCol = 0;
+      let selectedRow = 0;
+
+      const matModeBtns = document.querySelectorAll('.mat-mode-btn');
+      const matColHdrs = document.querySelectorAll('.mat-col-hdr');
+      const matRows = document.querySelectorAll('.mat-row');
+      const matCells = document.querySelectorAll('.mat-cell');
+      const matExplanation = document.getElementById('mat-explanation');
+
+      function renderProtectionMatrix() {
+        matModeBtns.forEach((btn) => {
+          const active = btn.dataset.matMode === matMode;
+          btn.className = active
+            ? 'mat-mode-btn px-3 py-2 rounded-xl text-xs font-bold border border-purple-400 bg-purple-500/20 text-purple-200 transition cursor-pointer'
+            : 'mat-mode-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition cursor-pointer';
+        });
+
+        // Limpa destaques
+        matColHdrs.forEach((h) => h.classList.remove('bg-sky-500/25', 'text-sky-200'));
+        matRows.forEach((r) => r.classList.remove('bg-emerald-500/15'));
+        matCells.forEach((c) => c.classList.remove('bg-sky-500/20', 'bg-emerald-500/20', 'ring-1', 'ring-inset', 'ring-sky-400', 'ring-emerald-400', 'opacity-35'));
+
+        if (matMode === 'full') {
+          matExplanation.innerHTML = `
+            <div class="font-bold uppercase tracking-wider text-amber-300 text-[11px]">Matriz Completa (Domínio × Objeto)</div>
+            <p>Conceitualmente simples, mas em sistemas reais com milhares de usuários e arquivos, a matriz fica <strong>majoritariamente vazia (esparsa)</strong> — armazená-la inteira é um enorme desperdício de disco.</p>
+            <p class="text-slate-400">Alterne para <strong>Modo ACL</strong> (guarda por coluna) ou <strong>Modo Capacidade</strong> (guarda por linha) para ver as duas soluções práticas do §9.3.</p>
+          `;
+        } else if (matMode === 'acl') {
+          matColHdrs[selectedCol].classList.add('bg-sky-500/25', 'text-sky-200');
+          matCells.forEach((c) => {
+            if (Number(c.dataset.c) === selectedCol) {
+              c.classList.add('bg-sky-500/20', 'ring-1', 'ring-inset', 'ring-sky-400');
+            } else {
+              c.classList.add('opacity-35');
+            }
+          });
+
+          const entries = MATRIX_ROWS.map((dom, r) => (MATRIX_DATA[r][selectedCol] ? `${dom}: ${MATRIX_DATA[r][selectedCol]}` : null)).filter(Boolean);
+          matExplanation.innerHTML = `
+            <div class="font-bold uppercase tracking-wider text-sky-300 text-[11px]">ACL — Lista de Controle de Acesso (por Coluna / Objeto)</div>
+            <p>Cada <strong>objeto</strong> guarda apenas quem pode acessá-lo. Clique em qualquer cabeçalho de coluna na tabela para inspecionar:</p>
+            <div class="font-mono text-[11px] bg-slate-950 border border-sky-500/40 rounded-lg p-2.5 text-sky-200">
+              ACL(${MATRIX_COLS[selectedCol]}) = [ ${entries.join(' ; ')} ]
+            </div>
+            <p class="text-amber-200 font-semibold">⚠ Regra de prova (§9.3.2): os direitos são concedidos por USUÁRIO, não por processo.</p>
+          `;
+        } else if (matMode === 'cap') {
+          matRows[selectedRow].classList.add('bg-emerald-500/15');
+          matCells.forEach((c) => {
+            if (Number(c.dataset.r) === selectedRow) {
+              c.classList.add('bg-emerald-500/20', 'ring-1', 'ring-inset', 'ring-emerald-400');
+            } else {
+              c.classList.add('opacity-35');
+            }
+          });
+
+          const entries = MATRIX_COLS.map((obj, c) => (MATRIX_DATA[selectedRow][c] ? `(${obj} / i-node, ${MATRIX_DATA[selectedRow][c]})` : null)).filter(Boolean);
+          matExplanation.innerHTML = `
+            <div class="font-bold uppercase tracking-wider text-emerald-300 text-[11px]">Capacidade / Lista C (por Linha / Processo)</div>
+            <p>Cada <strong>processo</strong> carrega a lista dos objetos que pode acessar (identificador, ex. <em>i-node</em> no UNIX + mapa de bits de direitos). Clique em qualquer linha:</p>
+            <div class="font-mono text-[11px] bg-slate-950 border border-emerald-500/40 rounded-lg p-2.5 text-emerald-200">
+              C-List(${MATRIX_ROWS[selectedRow]}) = [ ${entries.join(' ; ')} ]
+            </div>
+            <p><strong>3 formas de proteger a Lista C contra adulteração:</strong> (1) arquitetura marcada (AS/400); (2) dentro do SO (Hydra); (3) criptografada no espaço do usuário (campo de conferência).</p>
+          `;
+        }
+      }
+
+      matModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          matMode = btn.dataset.matMode;
+          renderProtectionMatrix();
+        });
+      });
+
+      matColHdrs.forEach((hdr) => {
+        hdr.addEventListener('click', () => {
+          matMode = 'acl';
+          selectedCol = Number(hdr.dataset.col);
+          renderProtectionMatrix();
+        });
+      });
+
+      matRows.forEach((row) => {
+        row.addEventListener('click', () => {
+          if (matMode === 'acl') return;
+          matMode = 'cap';
+          selectedRow = Number(row.dataset.row);
+          renderProtectionMatrix();
+        });
+      });
+
+      renderProtectionMatrix();
+
+      /* =====================================================================
+       * 7. SIMULADOR BELL-LAPADULA
+       * ===================================================================== */
+      const BLP_CASES = [
+        {
+          allowed: true,
+          title: 'PERMITIDO — General (4) lê relatório do Tenente (2)',
+          rule: 'Propriedade de Segurança Simples (Ler ≤ nível / No Read Up): o nível do General (4) é maior que o do objeto (2). Leitura para baixo é permitida.',
+        },
+        {
+          allowed: false,
+          title: 'BLOQUEADO — Tenente (2) tenta ler arquivo do General (4)',
+          rule: 'Viola a Propriedade de Segurança Simples (No Read Up): um processo no nível 2 só pode ler objetos de nível 2 ou inferior.',
+        },
+        {
+          allowed: true,
+          title: 'PERMITIDO — Tenente (2) anexa aviso na caixa do General (4)',
+          rule: 'Propriedade Asterisco * (Escrever ≥ nível / No Write Down): escrever para cima não vaza informação sigilosa — o Tenente só envia dados para um nível mais restrito.',
+        },
+        {
+          allowed: false,
+          title: 'BLOQUEADO — General (4) tenta escrever na caixa do Tenente (2)',
+          rule: 'Viola a Propriedade Asterisco * (No Write Down): impedir escrita para baixo garante que um processo (ou malware) de nível 4 não vaze segredos para um nível inferior!',
+        },
+      ];
+
+      const blpBtns = document.querySelectorAll('.blp-test-btn');
+      const blpResultBox = document.getElementById('blp-result-box');
+
+      blpBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.blp);
+          const c = BLP_CASES[idx];
+
+          blpBtns.forEach((b) => b.classList.remove('border-sky-400', 'bg-slate-800'));
+          btn.classList.add('border-sky-400', 'bg-slate-800');
+
+          blpResultBox.className = c.allowed
+            ? 'print-sub rounded-xl bg-emerald-950/40 border-2 border-emerald-500/60 p-3.5 text-xs text-emerald-100 leading-relaxed space-y-1'
+            : 'print-sub rounded-xl bg-red-950/40 border-2 border-red-500/60 p-3.5 text-xs text-red-100 leading-relaxed space-y-1';
+
+          blpResultBox.innerHTML = `
+            <div class="font-extrabold text-sm ${c.allowed ? 'text-emerald-300' : 'text-red-300'}">${c.allowed ? '✅' : '🚫'} ${c.title}</div>
+            <p>${c.rule}</p>
+          `;
+        });
+      });
+
+      /* =====================================================================
+       * 8. CALCULADORA INTERATIVA DE chmod OCTAL (9 BITS)
+       * ===================================================================== */
+      const chmodCheckboxes = document.querySelectorAll('.chmod-cb');
+      const chmodPresets = document.querySelectorAll('.chmod-preset');
+      const octEls = [
+        document.getElementById('oct-u'),
+        document.getElementById('oct-g'),
+        document.getElementById('oct-o'),
+      ];
+      const chmodCmdOut = document.getElementById('chmod-cmd-out');
+      const chmodSymOut = document.getElementById('chmod-sym-out');
+      const chmodBinOut = document.getElementById('chmod-bin-out');
+      const chmodHumanOut = document.getElementById('chmod-human-out');
+
+      function describeOctalDigit(val) {
+        if (val === 0) return 'nenhum acesso';
+        if (val === 7) return 'acesso total (ler, escrever e executar)';
+        const parts = [];
+        if (val & 4) parts.push('ler');
+        if (val & 2) parts.push('escrever');
+        if (val & 1) parts.push('executar');
+        return parts.join(' e ');
+      }
+
+      function updateChmodOutputs() {
+        const vals = [0, 0, 0];
+        chmodCheckboxes.forEach((cb) => {
+          if (cb.checked) {
+            vals[Number(cb.dataset.who)] += Number(cb.dataset.bit);
+          }
+        });
+
+        vals.forEach((v, idx) => {
+          octEls[idx].textContent = v;
+        });
+
+        const octalStr = vals.join('');
+        const symStr =
+          '-' +
+          vals
+            .map((v) => `${v & 4 ? 'r' : '-'}${v & 2 ? 'w' : '-'}${v & 1 ? 'x' : '-'}`)
+            .join('');
+        const binStr = vals.map((v) => v.toString(2).padStart(3, '0')).join(' ');
+
+        chmodCmdOut.textContent = `chmod ${octalStr} arquivo`;
+        chmodSymOut.textContent = symStr;
+        chmodBinOut.textContent = binStr;
+        chmodHumanOut.innerHTML = `
+          <strong class="text-emerald-300">Tradução:</strong>
+          <strong>Proprietário</strong> (${vals[0]}) tem ${describeOctalDigit(vals[0])} •
+          <strong>Grupo</strong> (${vals[1]}) tem ${describeOctalDigit(vals[1])} •
+          <strong>Outros</strong> (${vals[2]}) tem ${describeOctalDigit(vals[2])}.
+        `;
+      }
+
+      function applyChmodPreset(code) {
+        const digits = String(code).split('').map(Number);
+        chmodCheckboxes.forEach((cb) => {
+          const who = Number(cb.dataset.who);
+          const bit = Number(cb.dataset.bit);
+          cb.checked = Boolean(digits[who] & bit);
+        });
+        updateChmodOutputs();
+      }
+
+      chmodCheckboxes.forEach((cb) => cb.addEventListener('change', updateChmodOutputs));
+      chmodPresets.forEach((btn) => {
+        btn.addEventListener('click', () => applyChmodPreset(btn.dataset.chmod));
+      });
+      applyChmodPreset('755');
+    })();
+  </script>
+</body>
+</html>

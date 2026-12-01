@@ -1,0 +1,21 @@
+# GitHub Pages — site estático.
+# Não é necessário instalar nada: o site é HTML + CSS + JS puros.
+
+# Este site NÃO publica PDFs nem arquivos de mídia — apenas texto.
+# As obras do semestre são comercializadas; ver README.md.
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Saída
+_pages/

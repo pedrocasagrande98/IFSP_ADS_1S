@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATC — Parte 2: Guia Visual de Revisão (Memória/Cache, Hamming e Instruções)</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+     * 1. DESIGN TOKENS & BASE (DARK MODE DE ALTA LEGIBILIDADE)
+     * ========================================================================= */
+    :root {
+      --bg-main: #0B1120;
+      --bg-card: #111827;
+      --bg-sub: #1E293B;
+      --bg-deep: #070C17;
+      --border: #334155;
+      --border-soft: #1F2937;
+
+      --text-main: #F1F5F9;
+      --text-sec: #CBD5E1;
+      --text-muted: #94A3B8;
+
+      --accent-blue: #38BDF8;
+      --accent-indigo: #818CF8;
+      --accent-green: #34D399;
+      --accent-amber: #FBBF24;
+      --accent-red: #F87171;
+
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    code, .mono {
+      font-family: var(--font-mono);
+    }
+
+    h1, h2, h3, h4, p, ul, ol {
+      margin-top: 0;
+    }
+
+    /* =========================================================================
+     * 2. CABEÇALHO FIXO (STICKY) & CONTROLES
+     * ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      color: #0B1120;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      max-width: 100%;
+      min-width: 0;
+      flex: 1 1 auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-sec);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 10px;
+      white-space: nowrap;
+      transition: background-color 0.18s, color 0.18s;
+    }
+
+    .nav-links a:hover {
+      background-color: var(--bg-sub);
+      color: var(--accent-blue);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-sub);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background-color: #29384F;
+      border-color: #475569;
+    }
+
+    .btn-blue {
+      background-color: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7DD3FC;
+    }
+
+    .btn-blue:hover {
+      background-color: rgba(56, 189, 248, 0.25);
+      color: #FFFFFF;
+    }
+
+    .btn-solid {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #0B1120;
+    }
+
+    .btn-solid:hover {
+      background-color: #7DD3FC;
+      border-color: #7DD3FC;
+    }
+
+    .btn-green {
+      background-color: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--accent-green);
+    }
+
+    .btn-green:hover {
+      background-color: rgba(52, 211, 153, 0.28);
+      color: #FFFFFF;
+    }
+
+    .btn-amber {
+      background-color: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: var(--accent-amber);
+    }
+
+    .btn-amber:hover {
+      background-color: rgba(251, 191, 36, 0.24);
+      color: #FFFFFF;
+    }
+
+    .btn-red {
+      background-color: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--accent-red);
+    }
+
+    .btn-red:hover {
+      background-color: rgba(248, 113, 113, 0.26);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      font-size: 11.5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+
+    .btn-preset {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: #0F172A;
+      color: var(--text-sec);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-preset:hover, .btn-preset.active {
+      border-color: var(--accent-blue);
+      color: #FFFFFF;
+      background-color: rgba(56, 189, 248, 0.18);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #64748B;
+      transition: all 0.2s;
+    }
+
+    body.review-active .status-dot {
+      background-color: var(--accent-green);
+      box-shadow: 0 0 10px var(--accent-green);
+    }
+
+    .review-banner {
+      display: none;
+      background-color: rgba(56, 189, 248, 0.14);
+      border-top: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 8px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: #E0F2FE;
+    }
+
+    body.review-active .review-banner {
+      display: block;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent-blue);
+      text-decoration: underline;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      margin-left: 12px;
+    }
+
+    .link-btn:hover {
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+     * 3. MODO REVISÃO ATIVA (.cloze)
+     * ========================================================================= */
+    .cloze {
+      display: inline;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background-color: rgba(56, 189, 248, 0.12);
+      border-bottom: 1px dashed rgba(56, 189, 248, 0.5);
+      color: #E0F2FE;
+      font-weight: 600;
+      transition: filter 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+    }
+
+    body.review-active .cloze:not(.revealed) {
+      filter: blur(5.5px);
+      background-color: rgba(56, 189, 248, 0.28);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    body.review-active .cloze:not(.revealed):hover {
+      filter: blur(3.2px);
+    }
+
+    body.review-active .cloze.revealed {
+      filter: none;
+      background-color: rgba(52, 211, 153, 0.18);
+      border-bottom-color: rgba(52, 211, 153, 0.7);
+      color: #A7F3D0;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+     * 4. ESTRUTURA, CARDS E UTILITÁRIOS
+     * ========================================================================= */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 50px;
+    }
+
+    section[id] {
+      scroll-margin-top: 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #111827 0%, #172236 55%, #111827 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+      color: #FFFFFF;
+    }
+
+    .hero p {
+      color: var(--text-sec);
+      font-size: 14px;
+      max-width: 700px;
+      margin-bottom: 0;
+    }
+
+    .hero-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(88px, 1fr));
+      gap: 10px;
+    }
+
+    .hero-pill {
+      background-color: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .hero-pill strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .hero-pill span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .sec-num {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid;
+      flex-shrink: 0;
+    }
+
+    .sec-num-blue { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: var(--accent-blue); }
+    .sec-num-green { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.45); color: var(--accent-green); }
+    .sec-num-indigo { background: rgba(129, 140, 248, 0.14); border-color: rgba(129, 140, 248, 0.45); color: var(--accent-indigo); }
+    .sec-num-amber { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.45); color: var(--accent-amber); }
+
+    .section-head h2 {
+      font-size: clamp(19px, 2.2vw, 24px);
+      font-weight: 800;
+      margin: 0;
+      color: #FFFFFF;
+    }
+
+    .section-head p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-sub {
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    .svg-stage {
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+
+    .badge-blue { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: var(--accent-blue); }
+    .badge-indigo { background: rgba(129, 140, 248, 0.14); border-color: rgba(129, 140, 248, 0.4); color: var(--accent-indigo); }
+    .badge-green { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.4); color: var(--accent-green); }
+    .badge-amber { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: var(--accent-amber); }
+    .badge-red { background: rgba(248, 113, 113, 0.15); border-color: rgba(248, 113, 113, 0.45); color: var(--accent-red); }
+
+    .c-blue { color: var(--accent-blue); }
+    .c-indigo { color: var(--accent-indigo); }
+    .c-green { color: var(--accent-green); }
+    .c-amber { color: var(--accent-amber); }
+    .c-red { color: var(--accent-red); }
+
+    .input-field, .select-field {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-deep);
+      color: #FFFFFF;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-field:focus, .select-field:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .presets-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .error-msg {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-red);
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.38);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    .formula-box {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+     * 5. LABORATÓRIO 1 — MAPEAMENTO DE CACHE
+     * ========================================================================= */
+    .cache-mode-card {
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cache-bar {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid #475569;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .cache-seg {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      padding: 2px 6px;
+      min-width: 56px;
+      overflow: hidden;
+      white-space: nowrap;
+      border-right: 2px solid #0B1120;
+      transition: flex-grow 0.25s ease;
+    }
+
+    .cache-seg:last-child {
+      border-right: none;
+    }
+
+    .seg-tag { background: linear-gradient(135deg, #0284C7, #0369A1); color: #FFFFFF; }
+    .seg-line { background: linear-gradient(135deg, #4F46E5, #4338CA); color: #FFFFFF; }
+    .seg-set { background: linear-gradient(135deg, #059669, #047857); color: #FFFFFF; }
+    .seg-word { background: linear-gradient(135deg, #D97706, #B45309); color: #FFFFFF; }
+
+    .cache-seg small {
+      font-size: 9.5px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .math-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .math-step {
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+    }
+
+    .math-step span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .math-step strong {
+      font-size: 13px;
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+     * 6. LABORATÓRIO 2 — HAMMING (12 BITS)
+     * ========================================================================= */
+    .hamming-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(56px, 1fr));
+      gap: 8px;
+      min-width: 740px;
+      padding: 6px 2px;
+    }
+
+    .hamming-scroll {
+      overflow-x: auto;
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      margin-bottom: 16px;
+    }
+
+    .h-cell {
+      border-radius: 11px;
+      border: 2px solid var(--border);
+      background-color: #111827;
+      padding: 9px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+      font-family: var(--font-mono);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .h-cell:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-blue);
+    }
+
+    .h-cell.is-check {
+      background-color: rgba(129, 140, 248, 0.14);
+      border-color: rgba(129, 140, 248, 0.55);
+    }
+
+    .h-cell.is-data {
+      background-color: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .h-cell.is-error {
+      background-color: rgba(248, 113, 113, 0.26) !important;
+      border-color: var(--accent-red) !important;
+      box-shadow: 0 0 18px rgba(248, 113, 113, 0.45);
+      animation: pulse-err 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse-err {
+      0%, 100% { box-shadow: 0 0 12px rgba(248, 113, 113, 0.35); }
+      50% { box-shadow: 0 0 22px rgba(248, 113, 113, 0.72); }
+    }
+
+    .h-pos { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+    .h-label { font-size: 11px; font-weight: 800; }
+    .h-val { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .h-orig { font-size: 9.5px; color: var(--accent-amber); min-height: 13px; }
+
+    .syndrome-panel {
+      border-radius: 12px;
+      padding: 16px;
+      border: 2px solid;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .syndrome-ok {
+      background: rgba(52, 211, 153, 0.1);
+      border-color: var(--accent-green);
+      color: #D1FAE5;
+    }
+
+    .syndrome-err {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: var(--accent-red);
+      color: #FEE2E2;
+    }
+
+    /* =========================================================================
+     * 7. CONVERSOR BCD & SIMULADOR SHIFT VS. ROTAÇÃO
+     * ========================================================================= */
+    .bcd-nibbles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .bcd-box {
+      flex: 1 1 115px;
+      max-width: 175px;
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    .bcd-box.pad {
+      border-style: dashed;
+      border-color: var(--accent-amber);
+      background-color: rgba(251, 191, 36, 0.08);
+    }
+
+    .bcd-digit {
+      font-size: 18px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .bcd-bits {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent-blue);
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+
+    .bcd-box.pad .bcd-bits {
+      color: var(--accent-amber);
+    }
+
+    .shift-bits-row {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .s-bit {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      height: 44px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-deep);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .s-bit:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .s-bit.bit-1 {
+      background-color: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #E0F2FE;
+    }
+
+    .s-bit.flash-in {
+      animation: bit-pop-in 0.55s ease;
+      border-color: var(--accent-green) !important;
+      background-color: rgba(52, 211, 153, 0.32) !important;
+      color: #FFFFFF !important;
+    }
+
+    .s-bit.flash-zero {
+      animation: bit-pop-zero 0.55s ease;
+      border-color: var(--accent-amber) !important;
+      background-color: rgba(251, 191, 36, 0.28) !important;
+      color: #FEF3C7 !important;
+    }
+
+    @keyframes bit-pop-in {
+      0% { transform: scale(1.18); box-shadow: 0 0 18px rgba(52, 211, 153, 0.8); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes bit-pop-zero {
+      0% { transform: scale(1.18); box-shadow: 0 0 18px rgba(251, 191, 36, 0.8); }
+      100% { transform: scale(1); }
+    }
+
+    /* =========================================================================
+     * 8. TREINO GUIADO (5 QUESTÕES)
+     * ========================================================================= */
+    .ex-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ex-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ex-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ex-enunciado {
+      font-size: 14px;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .ex-solution {
+      display: none;
+      background-color: var(--bg-deep);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-size: 13px;
+      color: var(--text-sec);
+    }
+
+    .ex-solution.open {
+      display: block;
+    }
+
+    .ex-solution pre {
+      margin: 8px 0 0;
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      color: #E2E8F0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-deep);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid #1E293B;
+    }
+
+    th {
+      background-color: #0F172A;
+      color: var(--text-sec);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+     * 9. RESPONSIVIDADE
+     * ========================================================================= */
+    @media (max-width: 700px) {
+      .topbar-inner {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .nav-links {
+        flex: 1 0 100%;
+        order: 3;
+        max-width: 100%;
+        padding: 0 0 4px;
+      }
+      .nav-links a {
+        white-space: nowrap;
+        flex: none;
+      }
+      .topbar-actions {
+        flex: 1 0 100%;
+        justify-content: flex-start;
+      }
+      .hub-back {
+        order: 4;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .grid-4, .math-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: minmax(0, 1fr); }
+      .grid-3 > *,
+      .grid-2 > *,
+      .alert-grid > *,
+      .ex-grid > * { min-width: 0; }
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .hero-pills { width: 100%; grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .container { padding: 18px 12px 48px; gap: 36px; }
+      .card { padding: 16px; }
+      .grid-4, .math-steps { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* =========================================================================
+     * 10. IMPRESSÃO / PDF LIMPO (@media print)
+     * ========================================================================= */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+      }
+      .topbar, .no-print, .presets-row, button {
+        display: none !important;
+      }
+      .ex-solution {
+        display: block !important;
+        background-color: #F8FAFC !important;
+        color: #0F172A !important;
+        border: 1px solid #94A3B8 !important;
+      }
+      .ex-solution pre {
+        color: #0F172A !important;
+      }
+      .hero, .card, .card-sub, .ex-card, .cache-mode-card, .math-step, .formula-box, .table-wrap, .syndrome-panel, .bcd-box {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      h1, h2, h3, h4, .card-title, .ex-enunciado, strong {
+        color: #0F172A !important;
+      }
+      p, td, th, .card-subtitle, .c-blue, .c-indigo, .c-green, .c-amber, .c-red {
+        color: #1E293B !important;
+      }
+      th {
+        background-color: #F1F5F9 !important;
+      }
+      .svg-stage, .hamming-scroll {
+        background-color: #0F172A !important;
+        border: 1px solid #334155 !important;
+        break-inside: avoid;
+      }
+      body.review-active .cloze:not(.revealed) {
+        filter: none !important;
+      }
+      .cloze {
+        background-color: #E0F2FE !important;
+        color: #0369A1 !important;
+        border-bottom: 1px solid #0284C7 !important;
+      }
+    }
+  </style>
+
+<style>
+  /* Link de volta ao hub — adicionado junto das referências bibliográficas */
+  .hub-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #94A3B8;
+    border: 1px solid #334155;
+    border-radius: 999px;
+    padding: 6px 13px;
+    white-space: nowrap;
+    transition: border-color .18s, color .18s;
+  }
+  .hub-back:hover { border-color: #38BDF8; color: #38BDF8; }
+</style>
+</head>
+<body>
+
+  <!-- ==================== CABEÇALHO FIXO ==================== -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">ATC2</div>
+        <div>
+          <p class="brand-title">ATC — Parte 2 | Memória, Cache, Hamming &amp; Instruções</p>
+          <p class="brand-sub">Arquitetura de Computadores — Parte 2 • IFSP Campinas • Stallings Cap. 4, 5, 10 e 12 • Aulas 15–18 e 22–24</p>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Navegação rápida">
+        <a href="#sec-memoria-cache">1. Memória &amp; Cache</a>
+        <a href="#sec-hamming">2. Hamming</a>
+        <a href="#sec-instrucoes">3. Instruções</a>
+        <a href="#sec-treino">4. Treino Guiado</a>
+      </nav>
+
+      <a class="hub-back" href="../index.html" title="Voltar ao Studies ADS — IFSP 1º Semestre">← Início</a>
+      <div class="topbar-actions">
+        <button id="btn-review-toggle" type="button" class="btn btn-blue" aria-pressed="false">
+          <span class="status-dot"></span>
+          <span>Modo Revisão Ativa</span>
+        </button>
+        <button id="btn-print" type="button" class="btn">
+          Imprimir / Salvar PDF
+        </button>
+      </div>
+    </div>
+
+    <div class="review-banner">
+      Modo Revisão Ativa ligado: tente recordar o conceito oculto e <strong>clique sobre o termo borrado</strong> para conferir.
+      <button id="btn-reveal-all" type="button" class="link-btn">Revelar tudo</button>
+      <button id="btn-blur-all" type="button" class="link-btn" style="color: #FBBF24;">Borrar tudo</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div>
+        <span class="hero-tag">Guia Visual de Revisão • Arquitetura de Computadores (Parte 2)</span>
+        <h1>Memória/Cache, Hamming e Instruções de Máquina</h1>
+        <p>Domine os cálculos de divisão de bits da cache, a detecção e correção via palavra síndrome no Código de Hamming (12 bits) e a anatomia de instruções, operandos e operações lógicas.</p>
+      </div>
+      <div class="hero-pills">
+        <div class="hero-pill">
+          <strong class="c-blue">Cap. 4</strong>
+          <span>Memória &amp; Cache</span>
+        </div>
+        <div class="hero-pill">
+          <strong class="c-green">Cap. 5</strong>
+          <span>Hamming</span>
+        </div>
+        <div class="hero-pill">
+          <strong class="c-indigo">Cap. 10</strong>
+          <span>Instruções</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- SEÇÃO 1 — HIERARQUIA DE MEMÓRIA E CACHE (Aulas 15, 17 e 18)             -->
+    <!-- ======================================================================= -->
+    <section id="sec-memoria-cache">
+      <div class="section-head">
+        <span class="sec-num sec-num-blue">01</span>
+        <div>
+          <h2>Hierarquia de Memória e Cache</h2>
+          <p>Aulas 15, 17 e 18 | Stallings Cap. 4 — Organização hierárquica, métodos de acesso, mapeamento, substituição e escrita</p>
+        </div>
+      </div>
+
+      <!-- 1.1 Pirâmide em SVG + 3 Mini-cards -->
+      <div class="card">
+        <h3 class="card-title">1.1 Pirâmide da Hierarquia de Memória</h3>
+        <p class="card-subtitle">
+          Nenhuma tecnologia satisfaz todos os requisitos de forma ótima — a hierarquia equilibra <span class="cloze">custo, desempenho e capacidade</span>.
+        </p>
+
+        <div class="svg-stage" style="margin-bottom: 18px;">
+          <svg viewBox="0 0 860 300" role="img" aria-label="Pirâmide da Hierarquia de Memória em 4 níveis com setas laterais indicando custo, capacidade, tempo de acesso e frequência">
+            <defs>
+              <marker id="arr-down-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399" />
+              </marker>
+              <marker id="arr-down-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24" />
+              </marker>
+            </defs>
+
+            <!-- Coluna Esquerda: Setas de queda (↓ custo/bit e ↓ frequência) -->
+            <line x1="110" y1="36" x2="110" y2="262" stroke="#34D399" stroke-width="3" marker-end="url(#arr-down-green)" />
+            <rect x="16" y="72" width="174" height="58" rx="10" fill="#064E3B" stroke="#34D399" stroke-width="1.5" />
+            <text x="103" y="96" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">↓ Custo por bit</text>
+            <text x="103" y="114" text-anchor="middle" fill="#A7F3D0" font-size="10.5" font-family="Inter, sans-serif">Mais barata ao descer</text>
+
+            <rect x="16" y="156" width="174" height="58" rx="10" fill="#064E3B" stroke="#34D399" stroke-width="1.5" />
+            <text x="103" y="180" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">↓ Frequência de acesso</text>
+            <text x="103" y="198" text-anchor="middle" fill="#A7F3D0" font-size="10.5" font-family="Inter, sans-serif">Menos acessada pela CPU</text>
+
+            <!-- Pirâmide Central (4 níveis) -->
+            <!-- Nível 1: Registradores -->
+            <polygon points="430,22 505,80 355,80" fill="#0284C7" stroke="#38BDF8" stroke-width="2" />
+            <text x="430" y="64" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">Registradores</text>
+
+            <!-- Nível 2: Cache L1 / L2 -->
+            <polygon points="350,86 510,86 556,144 304,144" fill="#4338CA" stroke="#818CF8" stroke-width="2" />
+            <text x="430" y="113" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="Inter, sans-serif">Cache (L1 / L2)</text>
+            <text x="430" y="130" text-anchor="middle" fill="#C7D2FE" font-size="10" font-family="Inter, sans-serif">Volátil • Cara • Muito rápida (SRAM)</text>
+
+            <!-- Nível 3: Memória Principal (DRAM) -->
+            <polygon points="299,150 561,150 607,208 253,208" fill="#047857" stroke="#34D399" stroke-width="2" />
+            <text x="430" y="177" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="Inter, sans-serif">Memória Principal (DRAM)</text>
+            <text x="430" y="194" text-anchor="middle" fill="#A7F3D0" font-size="10" font-family="Inter, sans-serif">Acesso aleatório • Memória Interna</text>
+
+            <!-- Nível 4: Armazenamento Externo -->
+            <polygon points="248,214 612,214 658,274 202,274" fill="#92400E" stroke="#FBBF24" stroke-width="2" />
+            <text x="430" y="242" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="Inter, sans-serif">Armazenamento Externo (Disco / Fita)</text>
+            <text x="430" y="259" text-anchor="middle" fill="#FDE68A" font-size="10" font-family="Inter, sans-serif">Não volátil • Via controlador de E/S • Alta capacidade</text>
+
+            <!-- Coluna Direita: Setas de aumento (↑ capacidade e ↑ tempo de acesso) -->
+            <line x1="750" y1="36" x2="750" y2="262" stroke="#FBBF24" stroke-width="3" marker-end="url(#arr-down-amber)" />
+            <rect x="670" y="72" width="174" height="58" rx="10" fill="#451A03" stroke="#FBBF24" stroke-width="1.5" />
+            <text x="757" y="96" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">↑ Capacidade</text>
+            <text x="757" y="114" text-anchor="middle" fill="#FDE68A" font-size="10.5" font-family="Inter, sans-serif">Armazena muito mais dados</text>
+
+            <rect x="670" y="156" width="174" height="58" rx="10" fill="#451A03" stroke="#FBBF24" stroke-width="1.5" />
+            <text x="757" y="180" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">↑ Tempo de acesso</text>
+            <text x="757" y="198" text-anchor="middle" fill="#FDE68A" font-size="10.5" font-family="Inter, sans-serif">Fica mais lenta ao descer</text>
+          </svg>
+        </div>
+
+        <!-- 3 Mini-cards: Palavra, Unidade Endereçável, Unidade de Transferência -->
+        <div class="grid-3">
+          <div class="card-sub">
+            <div class="badge badge-blue" style="margin-bottom: 8px;">1. Palavra</div>
+            <p style="font-size: 12.5px; color: var(--text-sec); margin: 0;">
+              Unidade natural de organização da memória. Tipicamente igual ao <span class="cloze">nº de bits de um inteiro ou de uma instrução</span>.
+            </p>
+          </div>
+          <div class="card-sub">
+            <div class="badge badge-indigo" style="margin-bottom: 8px;">2. Unidade Endereçável</div>
+            <p style="font-size: 12.5px; color: var(--text-sec); margin: 0;">
+              Granulação do endereçamento — <span class="cloze">normalmente é a palavra</span> (ou o byte em arquiteturas orientadas a byte).
+            </p>
+          </div>
+          <div class="card-sub" style="border-color: rgba(251, 191, 36, 0.45);">
+            <div class="badge badge-amber" style="margin-bottom: 8px;">3. Unidade de Transferência</div>
+            <p style="font-size: 12.5px; color: var(--text-sec); margin: 0;">
+              Nº de bits lidos/escritos de cada vez — detalhe de prova: <span class="cloze">não precisa ser igual à palavra ou à unidade endereçável</span>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classificação das Memórias -->
+      <div class="card">
+        <h3 class="card-title">Classificação das Memórias (Aula 15 | Stallings §4.1)</h3>
+        <p class="card-subtitle">Localização física, os 4 métodos de acesso e as 3 métricas de desempenho.</p>
+
+        <div class="grid-3">
+          <!-- Localização -->
+          <div class="card-sub">
+            <h4 class="c-blue" style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px;">Localização</h4>
+            <p style="font-size: 12.5px; color: var(--text-sec); margin-bottom: 10px;">
+              <strong style="color: #FFF;">Interna:</strong> acessível <span class="cloze">diretamente pelo processador</span> (registradores, caches, RAM, ROM).
+            </p>
+            <p style="font-size: 12.5px; color: var(--text-sec); margin: 0;">
+              <strong style="color: #FFF;">Externa:</strong> acessada via <span class="cloze">controlador de E/S</span> (discos magnéticos, SSDs, fitas, CDs).
+            </p>
+          </div>
+
+          <!-- 4 Métodos de Acesso -->
+          <div class="card-sub">
+            <h4 class="c-indigo" style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px;">4 Métodos de Acesso</h4>
+            <ul style="font-size: 12.2px; color: var(--text-sec); padding-left: 16px; margin: 0; display: flex; flex-direction: column; gap: 6px;">
+              <li><strong style="color: #FFF;">Sequencial:</strong> ordem linear, tempo variável (ex.: <span class="cloze">fitas</span>).</li>
+              <li><strong style="color: #FFF;">Direto:</strong> vai à vizinhança do bloco + busca sequencial (ex.: <span class="cloze">disco</span>).</li>
+              <li><strong style="color: #FFF;">Aleatório:</strong> endereço único, <span class="cloze">tempo constante</span> (ex.: RAM / ROM).</li>
+              <li><strong style="color: #FFF;">Associativo:</strong> busca pelo <span class="cloze">conteúdo e não pelo endereço</span>, tempo constante (ex.: cache).</li>
+            </ul>
+          </div>
+
+          <!-- Desempenho -->
+          <div class="card-sub">
+            <h4 class="c-green" style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px;">Desempenho &amp; Fórmula</h4>
+            <ul style="font-size: 12.2px; color: var(--text-sec); padding-left: 16px; margin: 0 0 10px; display: flex; flex-direction: column; gap: 5px;">
+              <li><strong style="color: #FFF;">Tempo de acesso (Tₐ):</strong> tempo para ler/escrever (RAM) ou posicionar cabeçote.</li>
+              <li><strong style="color: #FFF;">Tempo de ciclo:</strong> <span class="cloze">tempo de acesso + recuperação</span> p/ novo acesso.</li>
+              <li><strong style="color: #FFF;">Taxa de transferência (R):</strong> bits/s (em RAM ∝ 1 / ciclo).</li>
+            </ul>
+            <div class="formula-box" style="padding: 9px 12px; font-size: 13px; text-align: center;">
+              Acesso não aleatório: <strong><span class="cloze">T(n) = Tₐ + n / R</span></strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 Princípios da Cache, L1/L2, Escrita & Substituição -->
+      <div class="card">
+        <h3 class="card-title">1.2 Princípios da Cache, Escrita, Substituição e L1/L2</h3>
+        <p class="card-subtitle">
+          A cache funciona graças ao princípio da <span class="cloze">Localidade de Referência</span> (dados acessados recentemente tendem a ser acessados novamente em breve).
+        </p>
+
+        <!-- Fluxo visual CPU <-> Cache <-> MP + Lógica vs Física -->
+        <div class="grid-2" style="margin-bottom: 18px;">
+          <div class="svg-stage">
+            <svg viewBox="0 0 540 115" role="img" aria-label="Fluxo de transferência: CPU troca palavras com a Cache, e Cache troca blocos com a Memória Principal">
+              <defs>
+                <marker id="arr-cf-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+                </marker>
+                <marker id="arr-cf-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399" />
+                </marker>
+              </defs>
+              <rect x="10" y="28" width="96" height="58" rx="10" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2" />
+              <text x="58" y="61" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800" font-family="JetBrains Mono, monospace">CPU</text>
+
+              <line x1="112" y1="57" x2="194" y2="57" stroke="#38BDF8" stroke-width="2.5" marker-start="url(#arr-cf-b)" marker-end="url(#arr-cf-b)" />
+              <text x="153" y="44" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Palavras</text>
+              <text x="153" y="76" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="Inter, sans-serif">(rápido)</text>
+
+              <rect x="200" y="28" width="116" height="58" rx="10" fill="#312E81" stroke="#818CF8" stroke-width="2" />
+              <text x="258" y="54" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="Inter, sans-serif">CACHE</text>
+              <text x="258" y="72" text-anchor="middle" fill="#C7D2FE" font-size="9.5" font-family="Inter, sans-serif">Cópia parcial</text>
+
+              <line x1="322" y1="57" x2="404" y2="57" stroke="#34D399" stroke-width="2.5" marker-start="url(#arr-cf-g)" marker-end="url(#arr-cf-g)" />
+              <text x="363" y="44" text-anchor="middle" fill="#6EE7B7" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Blocos</text>
+              <text x="363" y="76" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="Inter, sans-serif">(k palavras)</text>
+
+              <rect x="410" y="28" width="120" height="58" rx="10" fill="#064E3B" stroke="#34D399" stroke-width="2" />
+              <text x="470" y="54" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">Memória</text>
+              <text x="470" y="71" text-anchor="middle" fill="#A7F3D0" font-size="11" font-weight="700" font-family="Inter, sans-serif">Principal</text>
+            </svg>
+          </div>
+
+          <div class="card-sub" style="display: flex; flex-direction: column; justify-content: center; gap: 10px;">
+            <div style="font-size: 12.5px; color: var(--text-sec);">
+              <strong class="c-blue">Cache Lógica (Virtual):</strong> posicionada <span class="cloze">antes da MMU</span> — acesso mais rápido por não esperar tradução de endereço.
+            </div>
+            <div style="font-size: 12.5px; color: var(--text-sec);">
+              <strong class="c-indigo">Cache Física:</strong> posicionada <span class="cloze">depois da MMU</span> — armazena endereços físicos reais já traduzidos.
+            </div>
+          </div>
+        </div>
+
+        <!-- Políticas de Escrita: Write-through vs Write-back -->
+        <div class="grid-2" style="margin-bottom: 18px;">
+          <div class="card-sub" style="border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <strong style="color: #FFFFFF; font-size: 14px;">Write-Through (Escrita Direta)</strong>
+              <span class="badge badge-red">Muito Tráfego</span>
+            </div>
+            <p style="font-size: 12.5px; color: var(--text-sec); margin: 0;">
+              Toda escrita atualiza <span class="cloze">a cache E a memória principal simultaneamente</span>. Consequência: <span class="cloze">gera muito tráfego no barramento</span>. Em multiprocessadores, mantém coerência via <span class="cloze">monitoramento do barramento (snooping)</span>.
+            </p>
+          </div>
+
+          <div class="card-sub" style="border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <strong style="color: #FFFFFF; font-size: 14px;">Write-Back (Escrita Adiada)</strong>
+              <span class="badge badge-green">Menos Tráfego</span>
+            </div>
+            <p style="font-size: 12.5px; color: var(--text-sec); margin: 0;">
+              Atualizações ocorrem <span class="cloze">apenas na cache</span>; a memória principal só é atualizada quando o bloco é <span class="cloze">substituído</span> (verificação por bit modificado). Exigência importante: <span class="cloze">acessos de E/S devem passar via cache</span>.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4 Algoritmos de Substituição -->
+        <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 10px;">
+          Algoritmos de Substituição de Bloco
+        </div>
+        <div class="grid-4" style="margin-bottom: 16px;">
+          <div class="card-sub" style="border-color: rgba(56, 189, 248, 0.45);">
+            <div class="mono c-blue" style="font-weight: 800; font-size: 13.5px; margin-bottom: 4px;">LRU <span class="badge badge-blue" style="font-size: 9.5px;">Mais popular</span></div>
+            <p style="font-size: 12px; color: var(--text-sec); margin: 0;">Troca o bloco que está <span class="cloze">há mais tempo sem referência</span>.</p>
+          </div>
+          <div class="card-sub">
+            <div class="mono c-indigo" style="font-weight: 800; font-size: 13.5px; margin-bottom: 4px;">FIFO</div>
+            <p style="font-size: 12px; color: var(--text-sec); margin: 0;">Troca o bloco que está <span class="cloze">há mais tempo na cache</span> (idade).</p>
+          </div>
+          <div class="card-sub">
+            <div class="mono c-amber" style="font-weight: 800; font-size: 13.5px; margin-bottom: 4px;">LFU</div>
+            <p style="font-size: 12px; color: var(--text-sec); margin: 0;">Troca o bloco com <span class="cloze">menor número de referências</span>.</p>
+          </div>
+          <div class="card-sub">
+            <div class="mono" style="font-weight: 800; font-size: 13.5px; color: var(--text-sec); margin-bottom: 4px;">Aleatório</div>
+            <p style="font-size: 12px; color: var(--text-sec); margin: 0;">Troca qualquer bloco ao acaso (hardware simples).</p>
+          </div>
+        </div>
+
+        <!-- Nota curta: Tamanho da Linha & L1 vs L2 -->
+        <div class="grid-2">
+          <div class="card-sub" style="font-size: 12.5px; color: var(--text-sec);">
+            <strong class="c-amber">Trade-off do Tamanho da Linha:</strong> bloco pequeno demais perde aproveitamento de localidade; bloco grande demais reduz o número total de blocos que cabem na cache, fazendo a <span class="cloze">taxa de acertos cair</span>.
+          </div>
+          <div class="card-sub" style="font-size: 12.5px; color: var(--text-sec);">
+            <strong class="c-blue">Níveis L1 vs. L2:</strong> <strong>L1</strong> fica <span class="cloze">dentro do chip da CPU</span> (mais rápida, evita tráfego no barramento externo); <strong>L2</strong> fica <span class="cloze">externa ao núcleo (SRAM)</span>, maior e um pouco mais lenta.
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 LABORATÓRIO INTERATIVO DE MAPEAMENTO DE CACHE -->
+      <div class="card" style="border-color: rgba(56, 189, 248, 0.5);">
+        <h3 class="card-title">
+          <span class="badge badge-blue">LABORATÓRIO INTERATIVO</span>
+          1.3 Mapeamento de Cache e Divisão de Bits do Endereço
+        </h3>
+        <p class="card-subtitle">Selecione um preset de aula/prova ou ajuste os parâmetros para ver as potências de 2 e as barras proporcionais dos 4 modos.</p>
+
+        <div class="presets-row">
+          <span class="presets-label">Presets:</span>
+          <button type="button" class="btn-preset active" data-cache-preset="aula">Exemplo Oficial da Aula (16 MB / 64 KB / 4 B)</button>
+          <button type="button" class="btn-preset" data-cache-preset="t1">Treino 1 (4 MB / 32 KB / 8 B)</button>
+          <button type="button" class="btn-preset" data-cache-preset="t2">Treino 2 (256 MB / 128 KB / 16 B)</button>
+        </div>
+
+        <div class="controls-row">
+          <div>
+            <label for="sel-mp" style="display: block; font-size: 11px; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;">Memória Principal (MP)</label>
+            <select id="sel-mp" class="select-field">
+              <option value="20">1 MB (2²⁰ B)</option>
+              <option value="22">4 MB (2²² B)</option>
+              <option value="24" selected>16 MB (2²⁴ B)</option>
+              <option value="26">64 MB (2²⁶ B)</option>
+              <option value="28">256 MB (2²⁸ B)</option>
+              <option value="30">1 GB (2³⁰ B)</option>
+            </select>
+          </div>
+          <div>
+            <label for="sel-cache" style="display: block; font-size: 11px; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;">Tamanho da Cache</label>
+            <select id="sel-cache" class="select-field">
+              <option value="12">4 KB (2¹² B)</option>
+              <option value="14">16 KB (2¹⁴ B)</option>
+              <option value="15">32 KB (2¹⁵ B)</option>
+              <option value="16" selected>64 KB (2¹⁶ B)</option>
+              <option value="17">128 KB (2¹⁷ B)</option>
+              <option value="18">256 KB (2¹⁸ B)</option>
+            </select>
+          </div>
+          <div>
+            <label for="sel-block" style="display: block; font-size: 11px; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;">Tamanho do Bloco / Linha</label>
+            <select id="sel-block" class="select-field">
+              <option value="1">2 bytes (2¹ B)</option>
+              <option value="2" selected>4 bytes (2² B)</option>
+              <option value="3">8 bytes (2³ B)</option>
+              <option value="4">16 bytes (2⁴ B)</option>
+              <option value="5">32 bytes (2⁵ B)</option>
+              <option value="6">64 bytes (2⁶ B)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="cache-err" class="error-msg"></div>
+
+        <!-- Passo a passo das potências de 2 -->
+        <div id="cache-math-steps" class="math-steps"></div>
+
+        <!-- 4 Modos renderizados simultaneamente -->
+        <div id="cache-modes-container" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEÇÃO 2 — CORREÇÃO DE ERROS: CÓDIGO DE HAMMING (Aula 16 | Cap. 5)       -->
+    <!-- ======================================================================= -->
+    <section id="sec-hamming">
+      <div class="section-head">
+        <span class="sec-num sec-num-green">02</span>
+        <div>
+          <h2>Correção de Erros: Código de Hamming</h2>
+          <p>Aula 16 | Stallings Cap. 5 — Erros hard/soft, cálculo de bits de verificação, SEC-DED e palavra síndrome via XOR</p>
+        </div>
+      </div>
+
+      <!-- 2.1 Fundamentos -->
+      <div class="grid-3">
+        <div class="card">
+          <h3 class="card-title">Erro Hard vs. Erro Soft</h3>
+          <p style="font-size: 12.5px; color: var(--text-sec); margin-bottom: 10px;">
+            <strong class="c-red">Erro Hard:</strong> <span class="cloze">defeito físico permanente</span> (célula de memória danificada).
+          </p>
+          <p style="font-size: 12.5px; color: var(--text-sec); margin: 0;">
+            <strong class="c-amber">Erro Soft:</strong> evento <span class="cloze">aleatório, temporário e não destrutivo</span> (ex.: interferência elétrica ou radiação).
+          </p>
+        </div>
+
+        <div class="card" style="border-color: rgba(52, 211, 153, 0.45);">
+          <h3 class="card-title">Fórmula Essencial de Hamming</h3>
+          <div class="formula-box" style="text-align: center; font-size: 17px; font-weight: 800; margin-bottom: 10px;">
+            <span class="cloze">2ᵏ − 1 ≥ M + k</span>
+          </div>
+          <div class="mono" style="font-size: 11.8px; color: var(--text-sec); line-height: 1.6;">
+            Exemplo clássico (<strong>M = 8</strong> bits de dados):<br />
+            • k = 3 → 2³−1 = <strong>7</strong> &lt; 8+3 = 11 <span class="c-red">[FALHA]</span><br />
+            • k = 4 → 2⁴−1 = <strong>15</strong> ≥ 8+4 = 12 <span class="c-green">[VÁLIDO]</span><br />
+            ⇒ Palavra total = <strong>8 + 4 = 12 bits</strong> (C nas potências de 2).
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">SEC vs. SEC-DED</h3>
+          <p style="font-size: 12.5px; color: var(--text-sec); margin-bottom: 10px;">
+            <strong class="c-blue">SEC:</strong> <em>Single-Error-Correcting</em> — <span class="cloze">corrige 1 erro</span> de bit.
+          </p>
+          <p style="font-size: 12.5px; color: var(--text-sec); margin: 0;">
+            <strong class="c-green">SEC-DED:</strong> <em>Double-Error-Detecting</em> — corrige 1 erro e <span class="cloze">detecta um 2º erro</span> (bit extra de paridade). Overhead em DRAM: <span class="cloze mono">7% a 20%</span>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 2.2 LABORATÓRIO INTERATIVO DE HAMMING (12 BITS) -->
+      <div class="card" style="border-color: rgba(52, 211, 153, 0.5);">
+        <h3 class="card-title">
+          <span class="badge badge-green">LABORATÓRIO INTERATIVO</span>
+          2.2 Código de Hamming (12 Bits: M = 8, k = 4) &amp; Palavra Síndrome
+        </h3>
+        <p class="card-subtitle">
+          Edite os 8 bits de dados (D8..D1) e <strong>clique em qualquer uma das 12 posições</strong> para injetar um erro e ver a <span class="cloze">Palavra Síndrome (C_recebido XOR C_recalculado)</span> localizar o bit defeituoso.
+        </p>
+
+        <div class="controls-row">
+          <label for="hamming-data-input" style="font-size: 12.5px; font-weight: 700;">8 Bits de Dados (D8..D1):</label>
+          <input id="hamming-data-input" type="text" maxlength="8" class="input-field" style="width: 150px; letter-spacing: 0.12em;" value="00111001" />
+          <button id="btn-hamming-apply" type="button" class="btn btn-solid btn-sm">Aplicar Dados</button>
+          <button id="btn-hamming-slide-err" type="button" class="btn btn-red btn-sm">Simular exemplo do slide: erro em D3 / Posição 6</button>
+          <button id="btn-hamming-fix" type="button" class="btn btn-green btn-sm">Corrigir Bit Automaticamente</button>
+        </div>
+
+        <div id="hamming-err-msg" class="error-msg"></div>
+
+        <!-- Cobertura dos 4 bits C -->
+        <div class="grid-4" style="margin-bottom: 14px; font-family: var(--font-mono); font-size: 11.5px;">
+          <div class="card-sub" style="padding: 9px 12px;">
+            <strong class="c-indigo">C1 (Pos. 1):</strong> cobre 3, 5, 7, 9, 11
+          </div>
+          <div class="card-sub" style="padding: 9px 12px;">
+            <strong class="c-indigo">C2 (Pos. 2):</strong> cobre 3, 6, 7, 10, 11
+          </div>
+          <div class="card-sub" style="padding: 9px 12px;">
+            <strong class="c-indigo">C4 (Pos. 4):</strong> cobre 5, 6, 7, 12
+          </div>
+          <div class="card-sub" style="padding: 9px 12px;">
+            <strong class="c-indigo">C8 (Pos. 8):</strong> cobre 9, 10, 11, 12
+          </div>
+        </div>
+
+        <!-- Grade de 12 posições clicáveis (12 a 1) -->
+        <div class="hamming-scroll">
+          <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; min-width: 740px;">
+            <span>← MSB (Posição 12) • Clique em qualquer quadrado para injetar/remover 1 erro de bit</span>
+            <span>Roxo = Verificação (C nas potências de 2) • Azul = Dados (D)</span>
+          </div>
+          <div id="hamming-grid" class="hamming-grid"></div>
+        </div>
+
+        <!-- Painel de cálculo da Síndrome em tempo real -->
+        <div class="grid-3" style="margin-bottom: 14px; font-family: var(--font-mono); font-size: 12.5px;">
+          <div class="card-sub">
+            <div style="font-family: var(--font-sans); font-size: 11px; font-weight: 800; color: var(--accent-indigo); text-transform: uppercase; margin-bottom: 6px;">C Recebido (C8 C4 C2 C1)</div>
+            <div id="hamming-c-stored" style="font-size: 18px; font-weight: 800; letter-spacing: 0.14em; color: #FFFFFF;"></div>
+            <div id="hamming-c-stored-detail" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;"></div>
+          </div>
+
+          <div class="card-sub">
+            <div style="font-family: var(--font-sans); font-size: 11px; font-weight: 800; color: var(--accent-blue); text-transform: uppercase; margin-bottom: 6px;">C Recalculado dos Dados</div>
+            <div id="hamming-c-recalc" style="font-size: 18px; font-weight: 800; letter-spacing: 0.14em; color: #FFFFFF;"></div>
+            <div id="hamming-c-recalc-detail" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;"></div>
+          </div>
+
+          <div class="card-sub" style="border-color: rgba(251, 191, 36, 0.45);">
+            <div style="font-family: var(--font-sans); font-size: 11px; font-weight: 800; color: var(--accent-amber); text-transform: uppercase; margin-bottom: 6px;">Síndrome (XOR bit a bit)</div>
+            <div id="hamming-syndrome" style="font-size: 18px; font-weight: 800; letter-spacing: 0.14em; color: var(--accent-amber);"></div>
+            <div id="hamming-syndrome-dec" style="font-size: 11px; color: var(--text-sec); margin-top: 4px;"></div>
+          </div>
+        </div>
+
+        <div id="hamming-verdict" class="syndrome-panel syndrome-ok"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEÇÃO 3 — CONJUNTO DE INSTRUÇÕES DE MÁQUINA (Aulas 22, 23 e 24)         -->
+    <!-- ======================================================================= -->
+    <section id="sec-instrucoes">
+      <div class="section-head">
+        <span class="sec-num sec-num-indigo">03</span>
+        <div>
+          <h2>Conjunto de Instruções de Máquina</h2>
+          <p>Aulas 22, 23 e 24 | Stallings Cap. 10 — Anatomia da instrução, operandos, BCD/ASCII, 7 categorias e deslocamento vs. rotação</p>
+        </div>
+      </div>
+
+      <!-- 3.1 Anatomia, 4 Locais, 1 C -> 3 Máquina e 4 Passos -->
+      <div class="card">
+        <h3 class="card-title">3.1 Anatomia da Instrução e Tradução para Código de Máquina</h3>
+        <p class="card-subtitle">Uma instrução de máquina especifica o que fazer, onde buscar os dados, onde gravar e qual a próxima instrução.</p>
+
+        <!-- 4 Componentes da instrução -->
+        <div class="grid-4" style="margin-bottom: 18px;">
+          <div class="card-sub" style="border-color: rgba(56, 189, 248, 0.45); text-align: center;">
+            <div class="mono c-blue" style="font-weight: 800; font-size: 13px;">1. Opcode</div>
+            <div style="font-size: 11.5px; color: var(--text-sec); margin-top: 4px;">Código da operação (<span class="cloze mono">ADD, SUB, LOAD, STOR</span>)</div>
+          </div>
+          <div class="card-sub" style="border-color: rgba(129, 140, 248, 0.45); text-align: center;">
+            <div class="mono c-indigo" style="font-weight: 800; font-size: 13px;">2. Operando Fonte</div>
+            <div style="font-size: 11.5px; color: var(--text-sec); margin-top: 4px;">Referência aos dados de entrada</div>
+          </div>
+          <div class="card-sub" style="border-color: rgba(52, 211, 153, 0.45); text-align: center;">
+            <div class="mono c-green" style="font-weight: 800; font-size: 13px;">3. Operando Destino</div>
+            <div style="font-size: 11.5px; color: var(--text-sec); margin-top: 4px;">Onde armazenar o resultado</div>
+          </div>
+          <div class="card-sub" style="border-color: rgba(251, 191, 36, 0.45); text-align: center;">
+            <div class="mono c-amber" style="font-weight: 800; font-size: 13px;">4. Próx. Instrução</div>
+            <div style="font-size: 11.5px; color: var(--text-sec); margin-top: 4px;">Normalmente implícita (PC++)</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 18px;">
+          <!-- SVG: 1 instrução C -> 3 instruções de máquina -->
+          <div class="svg-stage">
+            <svg viewBox="0 0 540 200" role="img" aria-label="Tradução de 1 instrução C X igual X mais Y em 3 instruções de máquina: LOAD 513, ADD 514, STOR 513">
+              <defs>
+                <marker id="arr-c2m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#818CF8" />
+                </marker>
+              </defs>
+              <!-- C -->
+              <rect x="14" y="64" width="150" height="72" rx="12" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2" />
+              <text x="89" y="88" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">1 INSTRUÇÃO C</text>
+              <text x="89" y="112" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">X = X + Y;</text>
+              <text x="89" y="128" text-anchor="middle" fill="#BAE6FD" font-size="9.5" font-family="JetBrains Mono, monospace">X=513, Y=514</text>
+
+              <!-- Seta -->
+              <line x1="168" y1="100" x2="226" y2="100" stroke="#818CF8" stroke-width="3" marker-end="url(#arr-c2m)" />
+              <text x="197" y="88" text-anchor="middle" fill="#C7D2FE" font-size="10" font-weight="700" font-family="Inter, sans-serif">Compila</text>
+
+              <!-- 3 Instruções de máquina -->
+              <rect x="234" y="14" width="292" height="48" rx="9" fill="#1E293B" stroke="#38BDF8" stroke-width="1.6" />
+              <text x="250" y="34" fill="#38BDF8" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">1. LOAD R, 513</text>
+              <text x="250" y="51" fill="#CBD5E1" font-size="10.5" font-family="Inter, sans-serif">Carrega conteúdo de X (end. 513) no registrador R</text>
+
+              <rect x="234" y="76" width="292" height="48" rx="9" fill="#1E293B" stroke="#818CF8" stroke-width="1.6" />
+              <text x="250" y="96" fill="#818CF8" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">2. ADD  R, 514</text>
+              <text x="250" y="113" fill="#CBD5E1" font-size="10.5" font-family="Inter, sans-serif">Soma conteúdo de Y (end. 514) ao registrador R</text>
+
+              <rect x="234" y="138" width="292" height="48" rx="9" fill="#1E293B" stroke="#34D399" stroke-width="1.6" />
+              <text x="250" y="158" fill="#34D399" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">3. STOR 513, R</text>
+              <text x="250" y="175" fill="#CBD5E1" font-size="10.5" font-family="Inter, sans-serif">Armazena resultado de R de volta no endereço 513</text>
+            </svg>
+          </div>
+
+          <!-- 4 Locais do Operando + 4 Passos em Memória -->
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="card-sub">
+              <div style="font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: var(--accent-amber); margin-bottom: 6px;">Onde pode estar o Operando? (4 locais)</div>
+              <ul style="font-size: 12.2px; color: var(--text-sec); padding-left: 16px; margin: 0; display: flex; flex-direction: column; gap: 4px;">
+                <li>Memória Principal ou Virtual</li>
+                <li>Registrador do Processador</li>
+                <li><strong style="color: #FFF;">Imediato:</strong> <span class="cloze">o próprio valor literal dentro da instrução</span> (não é endereço!)</li>
+                <li>Dispositivo de Entrada/Saída (E/S)</li>
+              </ul>
+            </div>
+
+            <div class="card-sub">
+              <div style="font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: var(--accent-green); margin-bottom: 6px;">4 Passos quando o Operando está na Memória</div>
+              <ol style="font-size: 12.2px; color: var(--text-sec); padding-left: 18px; margin: 0; display: flex; flex-direction: column; gap: 3px;">
+                <li><span class="cloze">Calcular o endereço</span> do operando</li>
+                <li><span class="cloze">Traduzir</span> endereço virtual → físico (MMU)</li>
+                <li><span class="cloze">Verificar a cache</span> (hit ou miss)</li>
+                <li><span class="cloze">Emitir comando</span> à memória principal (se miss)</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2 Tipos de Operandos + Conversor BCD -->
+      <div class="card">
+        <h3 class="card-title">3.2 Tipos de Operandos &amp; Conversor de Decimal Agrupado (BCD)</h3>
+        <p class="card-subtitle">Os 4 tipos básicos de dados manipulados por instruções de máquina.</p>
+
+        <div class="grid-4" style="margin-bottom: 18px;">
+          <div class="card-sub">
+            <strong class="c-blue" style="display: block; margin-bottom: 5px;">1. Endereços</strong>
+            <p style="font-size: 12px; color: var(--text-sec); margin: 0;">Inteiros sem sinal usados para referenciar posições de memória ou saltos.</p>
+          </div>
+          <div class="card-sub" style="border-color: rgba(52, 211, 153, 0.4);">
+            <strong class="c-green" style="display: block; margin-bottom: 5px;">2. Números</strong>
+            <p style="font-size: 12px; color: var(--text-sec); margin: 0;">Inteiros (Comp. 2), Ponto Flutuante e <span class="cloze">Decimal Agrupado (4 bits/dígito, múltiplos de 8)</span>: vantagem = sem conversão; desvantagem = ocupa mais espaço.</p>
+          </div>
+          <div class="card-sub" style="border-color: rgba(251, 191, 36, 0.4);">
+            <strong class="c-amber" style="display: block; margin-bottom: 5px;">3. Caracteres (ASCII)</strong>
+            <p style="font-size: 12px; color: var(--text-sec); margin: 0;"><span class="cloze">7 bits (128 códigos)</span> armazenados em <strong>1 byte</strong> — o <span class="cloze">8º bit serve para paridade</span> (detecção de erros).</p>
+          </div>
+          <div class="card-sub">
+            <strong class="c-indigo" style="display: block; margin-bottom: 5px;">4. Dados Lógicos</strong>
+            <p style="font-size: 12px; color: var(--text-sec); margin: 0;">Vetores booleanos de <em>n</em> bits para máscaras, isolamento de campos e <span class="cloze">bit twiddling</span>.</p>
+          </div>
+        </div>
+
+        <!-- Mini-ferramenta BCD -->
+        <div class="card-sub" style="border-color: rgba(56, 189, 248, 0.4);">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+            <strong style="font-size: 13.5px; color: #FFFFFF;">Conversor Rápido: Decimal Agrupado (BCD — Múltiplo de 8 bits)</strong>
+            <div class="presets-row" style="margin-bottom: 0;">
+              <button type="button" class="btn-preset" data-bcd-preset="246">246 (Slide)</button>
+              <button type="button" class="btn-preset" data-bcd-preset="395">395 (Questão 4)</button>
+              <button type="button" class="btn-preset" data-bcd-preset="2026">2026</button>
+            </div>
+          </div>
+
+          <div class="controls-row" style="margin-bottom: 8px;">
+            <label for="bcd-input" style="font-size: 12px; font-weight: 700;">Inteiro (1 a 4 dígitos):</label>
+            <input id="bcd-input" type="text" maxlength="4" class="input-field" style="width: 120px;" value="246" />
+            <button id="btn-bcd-run" type="button" class="btn btn-solid btn-sm">Converter para BCD</button>
+          </div>
+
+          <div id="bcd-err" class="error-msg"></div>
+          <div id="bcd-nibbles" class="bcd-nibbles"></div>
+          <div id="bcd-summary" class="formula-box" style="font-size: 13px; padding: 10px 14px;"></div>
+        </div>
+      </div>
+
+      <!-- 3.3 As 7 Categorias de Operações + Simulador Deslocamento Lógico vs. Rotação -->
+      <div class="card">
+        <h3 class="card-title">3.3 As 7 Categorias de Operações &amp; Simulador de Deslocamento vs. Rotação</h3>
+        <p class="card-subtitle">Classificação completa do conjunto de instruções (Aula 24 | Stallings §10.4).</p>
+
+        <div class="grid-4" style="margin-bottom: 20px;">
+          <div class="card-sub">
+            <div class="badge badge-blue" style="margin-bottom: 6px;">1. Transferência</div>
+            <div class="mono" style="font-size: 11.5px; color: #FFF; font-weight: 700;">MOVE, LOAD, STOR, EXCHANGE, PUSH/POP</div>
+          </div>
+          <div class="card-sub">
+            <div class="badge badge-indigo" style="margin-bottom: 6px;">2. Aritmética</div>
+            <div style="font-size: 11.5px; color: var(--text-sec);">
+              1 op.: <span class="mono" style="color:#FFF;">ABS, NEG, INC, DEC</span><br />
+              2 ops.: <span class="mono" style="color:#FFF;">ADD, SUB, MUL, DIV</span>
+            </div>
+          </div>
+          <div class="card-sub">
+            <div class="badge badge-green" style="margin-bottom: 6px;">3. Lógica</div>
+            <div class="mono" style="font-size: 11.5px; color: #FFF; font-weight: 700;">AND, OR, NOT, XOR, TEST, COMPARE, SHIFT, ROTATE</div>
+          </div>
+          <div class="card-sub">
+            <div class="badge badge-amber" style="margin-bottom: 6px;">4. Conversão</div>
+            <div style="font-size: 11.5px; color: var(--text-sec);">Altera formato dos dados (ex.: binário ↔ decimal / tabela).</div>
+          </div>
+          <div class="card-sub">
+            <div class="badge badge-blue" style="margin-bottom: 6px;">5. E/S (I/O)</div>
+            <div style="font-size: 11.5px; color: var(--text-sec);">Leitura e escrita com dispositivos periféricos (mapeada ou isolada).</div>
+          </div>
+          <div class="card-sub">
+            <div class="badge badge-red" style="margin-bottom: 6px;">6. Controle do Sistema</div>
+            <div style="font-size: 11.5px; color: var(--text-sec);">Instruções privilegiadas exclusivas do <span class="cloze">modo kernel / SO</span>.</div>
+          </div>
+          <div class="card-sub" style="grid-column: span 2; border-color: rgba(129, 140, 248, 0.45);">
+            <div class="badge badge-indigo" style="margin-bottom: 6px;">7. Transferência de Controle</div>
+            <div style="font-size: 12px; color: var(--text-sec);">
+              <strong class="mono" style="color:#FFF;">JUMP</strong> (desvio condicional/incondicional) •
+              <strong class="mono c-amber">SKIP</strong> (<span class="cloze">pula exatamente 1 única instrução</span>) •
+              <strong class="mono c-green">CALL / RETURN</strong> (<span class="cloze">chama procedimento salvando o endereço de retorno</span>).
+            </div>
+          </div>
+        </div>
+
+        <!-- MINI-SIMULADOR DE 8 BITS: DESLOCAMENTO LÓGICO VS. ROTAÇÃO -->
+        <div class="card-sub" style="border-color: rgba(129, 140, 248, 0.5); background-color: #0D1426;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <strong style="font-size: 14.5px; color: #FFFFFF;">Simulador Interativo (8 Bits): Deslocamento Lógico vs. Rotação</strong>
+              <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0;">
+                Os botões abaixo aplicam o passo <strong>simultaneamente</strong> nos dois painéis para comparação direta. Clique em um bit para editá-lo.
+              </p>
+            </div>
+            <div class="controls-row" style="margin-bottom: 0;">
+              <button id="btn-shift-left" type="button" class="btn btn-solid btn-sm">← 1 Bit Esquerda</button>
+              <button id="btn-shift-right" type="button" class="btn btn-blue btn-sm">1 Bit Direita →</button>
+              <button id="btn-shift-reset" type="button" class="btn btn-sm">Resetar (10110010)</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Painel Esquerdo: Deslocamento Lógico -->
+            <div class="card-sub" style="border-color: rgba(251, 191, 36, 0.45);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong class="c-amber" style="font-size: 13.5px;">Deslocamento Lógico</strong>
+                <span class="badge badge-amber">Entra 0 • Bit que sai se PERDE</span>
+              </div>
+              <div id="logical-bits-row" class="shift-bits-row"></div>
+              <div id="logical-status" class="mono" style="font-size: 11.5px; color: var(--text-sec); min-height: 22px;">
+                Estado inicial: <strong>10110010</strong> (clique em Esquerda ou Direita).
+              </div>
+            </div>
+
+            <!-- Painel Direito: Rotação -->
+            <div class="card-sub" style="border-color: rgba(52, 211, 153, 0.45);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong class="c-green" style="font-size: 13.5px;">Rotação (Deslocamento Circular)</strong>
+                <span class="badge badge-green">Bit que sai REAPARECE na outra ponta</span>
+              </div>
+              <div id="rotate-bits-row" class="shift-bits-row"></div>
+              <div id="rotate-status" class="mono" style="font-size: 11.5px; color: var(--text-sec); min-height: 22px;">
+                Estado inicial: <strong>10110010</strong> (clique em Esquerda ou Direita).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEÇÃO 4 — TREINO GUIADO (5 QUESTÕES ESTILO PROVA)                       -->
+    <!-- ======================================================================= -->
+    <section id="sec-treino">
+      <div class="section-head" style="justify-content: space-between; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <span class="sec-num sec-num-amber">04</span>
+          <div>
+            <h2>Treino Guiado — 5 Questões Estilo Prova</h2>
+            <p>Resolva no papel primeiro e clique para revelar a resolução completa passo a passo</p>
+          </div>
+        </div>
+        <button id="btn-toggle-all-ex" type="button" class="btn btn-sm no-print">Mostrar todas as resoluções</button>
+      </div>
+
+      <div class="ex-list">
+        <!-- Questão 1 -->
+        <article class="ex-card">
+          <div class="ex-head">
+            <span class="badge badge-blue">Questão 1 • Cache &amp; Mapeamento</span>
+            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar Resolução Passo a Passo</button>
+          </div>
+          <p class="ex-enunciado">
+            Uma máquina possui <strong>Memória Principal de 4 MB</strong>, <strong>Cache de 32 KB</strong> e <strong>Blocos de 8 bytes</strong> (endereçamento a byte). Calcule a divisão de bits do endereço (Tag, Linha/Conjunto e Palavra) para os mapeamentos <strong>Direto</strong>, <strong>Associativo</strong> e <strong>Associativo por Conjunto 2-vias</strong>, e explique por que o mapeamento direto sofre com conflitos.
+          </p>
+          <div class="ex-solution">
+            <strong>Resolução Passo a Passo:</strong>
+            <pre>1) Potências de 2 básicas:
+   • MP = 4 MB = 4 × 2²⁰ = 2²² bytes         ⇒ Endereço total = 22 bits
+   • Bloco = 8 bytes = 2³ bytes              ⇒ Campo Palavra  = 3 bits
+   • Cache = 32 KB = 32 × 2¹⁰ = 2¹⁵ bytes
+   • Nº de linhas m = Cache / Bloco = 2¹⁵ / 2³ = 2¹² = 4.096 linhas (12 bits)
+
+2) Divisão dos 22 bits em cada mapeamento:
+   • DIRETO (i = j % m):
+     Linha = 12 bits | Palavra = 3 bits | Tag = 22 − 12 − 3 = 7 bits
+     ⇒ [ Tag: 7 | Linha: 12 | Palavra: 3 ]  (7 + 12 + 3 = 22)
+
+   • ASSOCIATIVO (qualquer linha):
+     Palavra = 3 bits | Tag = 22 − 3 = 19 bits
+     ⇒ [ Tag: 19 | Palavra: 3 ]             (19 + 3 = 22)
+
+   • CONJUNTO 2-VIAS (k = 2, v = m / 2 = 2¹¹ = 2.048 conjuntos, i = j % v):
+     Conjunto = 11 bits | Palavra = 3 bits | Tag = 22 − 11 − 3 = 8 bits
+     ⇒ [ Tag: 8 | Conjunto: 11 | Palavra: 3 ] (8 + 11 + 3 = 22)
+
+3) Por que o Direto sofre conflito?
+   Porque cada bloco da MP só pode ocupar UMA única linha fixa (i = j % m). Se o programa alternar acessos entre dois blocos diferentes que mapeiam para a mesma linha, eles ficam expulsando um ao outro repetidamente (thrashing de cache), derrubando a taxa de acerto mesmo havendo outras linhas livres.</pre>
+          </div>
+        </article>
+
+        <!-- Questão 2 -->
+        <article class="ex-card">
+          <div class="ex-head">
+            <span class="badge badge-green">Questão 2 • Código de Hamming</span>
+            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar Resolução Passo a Passo</button>
+          </div>
+          <p class="ex-enunciado">
+            Para uma palavra de <strong>M = 16 bits de dados</strong>, determine a quantidade mínima <strong>k</strong> de bits de verificação usando a fórmula <code>2^k − 1 ≥ M + k</code> e o tamanho total da palavra armazenada. Em seguida, interprete o que significa obter uma <strong>palavra síndrome igual a <code>1011₂</code></strong>.
+          </p>
+          <div class="ex-solution">
+            <strong>Resolução Passo a Passo:</strong>
+            <pre>1) Determinar k para M = 16 usando 2ᵏ − 1 ≥ M + k:
+   • Testando k = 4:
+     2⁴ − 1 = 15  e  M + k = 16 + 4 = 20
+     15 ≥ 20 é FALSO (FALHA — 4 bits de verificação não bastam!)
+
+   • Testando k = 5:
+     2⁵ − 1 = 31  e  M + k = 16 + 5 = 21
+     31 ≥ 21 é VERDADEIRO (VÁLIDO!)
+
+   ⇒ Mínimo necessário: k = 5 bits de verificação (posições 1, 2, 4, 8 e 16).
+   ⇒ Palavra total armazenada = 16 + 5 = 21 bits.
+
+2) Interpretação da síndrome 1011₂:
+   • Como a síndrome é diferente de 0000, houve erro de bit.
+   • Convertendo 1011₂ para decimal: 1×8 + 0×4 + 1×2 + 1×1 = 11.
+   ⇒ A síndrome aponta diretamente a POSIÇÃO DO BIT COM ERRO: Posição 11 (basta inverter esse bit para corrigir a palavra).</pre>
+          </div>
+        </article>
+
+        <!-- Questão 3 -->
+        <article class="ex-card">
+          <div class="ex-head">
+            <span class="badge badge-blue">Questão 3 • Escrita na Cache &amp; Desempenho T(n)</span>
+            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar Resolução Passo a Passo</button>
+          </div>
+          <p class="ex-enunciado">
+            Explique a diferença prática de tráfego no barramento entre <strong>Write-through</strong> e <strong>Write-back</strong>. Depois, calcule o tempo médio de transferência <code>T(n) = T_A + n / R</code> para uma memória de acesso não aleatório com <strong>T_A = 10 ms</strong>, <strong>n = 4.000 bits</strong> e <strong>R = 1.000.000 bits/s</strong>.
+          </p>
+          <div class="ex-solution">
+            <strong>Resolução Passo a Passo:</strong>
+            <pre>1) Write-through vs. Write-back (tráfego no barramento):
+   • Write-through: TODA escrita atualiza a cache e a memória principal ao mesmo tempo ⇒ gera MUITO tráfego no barramento (gargalo de escrita), embora mantenha a MP sempre atualizada.
+   • Write-back: escritas atualizam APENAS a cache ⇒ reduz drasticamente o tráfego no barramento; a MP só recebe a atualização quando o bloco modificado for substituído (exige que E/S passe via cache).
+
+2) Cálculo de T(n) = Tₐ + n / R:
+   • Tₐ = 10 ms = 0,010 s
+   • n / R = 4.000 bits / 1.000.000 bits/s = 0,004 s = 4 ms
+   • T(n) = 10 ms + 4 ms = 14 ms (ou 0,014 s)</pre>
+          </div>
+        </article>
+
+        <!-- Questão 4 -->
+        <article class="ex-card">
+          <div class="ex-head">
+            <span class="badge badge-indigo">Questão 4 • BCD, ASCII e Operando Imediato</span>
+            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar Resolução Passo a Passo</button>
+          </div>
+          <p class="ex-enunciado">
+            (a) Converta o número <strong>395</strong> para <strong>Decimal Agrupado (BCD)</strong> em múltiplo de 8 bits. (b) Por que o padrão <strong>ASCII</strong> ocupa 1 byte se possui apenas 7 bits? (c) Qual a diferença entre um <strong>Operando Imediato</strong> e um <strong>Endereço de Memória</strong>?
+          </p>
+          <div class="ex-solution">
+            <strong>Resolução Passo a Passo:</strong>
+            <pre>a) 395 em Decimal Agrupado (4 bits por dígito, múltiplo de 8 bits):
+   • 3 dígitos × 4 bits = 12 bits → completamos com 4 zeros à esquerda (0000) para fechar 16 bits (2 bytes).
+   • Padding = 0000 | 3 = 0011 | 9 = 1001 | 5 = 0101
+   ⇒ Resultado: 0000 0011 1001 0101
+
+b) ASCII (7 bits em 1 byte):
+   Os 7 bits codificam 2⁷ = 128 caracteres padronizados. Como as memórias são organizadas em bytes (8 bits), usa-se 1 byte completo e o 8º bit fica reservado para bit de paridade (detecção de erro) ou extensões.
+
+c) Operando Imediato vs. Endereço de Memória:
+   • Imediato: o PRÓPRIO VALOR literal do dado já está embutido dentro da instrução (não exige acesso extra à memória para buscar o dado).
+   • Endereço de Memória: a instrução traz apenas a localização (ponteiro/endereço); a CPU ainda precisa calcular, traduzir (MMU), checar a cache e buscar o valor na memória.</pre>
+          </div>
+        </article>
+
+        <!-- Questão 5 -->
+        <article class="ex-card">
+          <div class="ex-head">
+            <span class="badge badge-amber">Questão 5 • Lógica &amp; Transferência de Controle</span>
+            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar Resolução Passo a Passo</button>
+          </div>
+          <p class="ex-enunciado">
+            (a) Aplique 1 passo de <strong>Deslocamento Lógico à Esquerda</strong> e 1 passo de <strong>Rotação à Esquerda</strong> no byte <code>10110010</code>, comparando os resultados. (b) Qual a diferença entre as instruções de controle <strong><code>SKIP</code></strong> e <strong><code>CALL</code></strong>?
+          </p>
+          <div class="ex-solution">
+            <strong>Resolução Passo a Passo:</strong>
+            <pre>a) Partindo do byte original: [1] 0 1 1 0 0 1 0  (bit mais à esquerda = 1)
+
+   • Deslocamento Lógico à Esquerda (1 bit):
+     O bit '1' da esquerda sai e é PERDIDO; entra '0' na extremidade direita.
+     ⇒ Resultado: 01100100
+
+   • Rotação à Esquerda (1 bit):
+     O bit '1' da esquerda sai e REAPARECE na extremidade direita (sem perda de informação).
+     ⇒ Resultado: 01100101
+
+b) Diferença entre SKIP e CALL:
+   • SKIP: pula exatamente UMA única instrução (geralmente condicional), avançando o PC para a instrução seguinte sem guardar endereço de retorno.
+   • CALL: desvia a execução para um procedimento/sub-rotina e GUARDA o endereço de retorno para que, ao final (RETURN), o programa volte exatamente ao ponto de onde saiu.</pre>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      ATC — Parte 2: Guia Visual de Revisão • IFSP Campinas • Baseado nos slides (Aulas 15–18 e 22–24) e William Stallings (Cap. 4, 5 e 10)
+    </footer>
+  </main>
+
+  <!-- ==================== JAVASCRIPT PURO (ZERO DEPENDÊNCIAS) ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * 1. MODO REVISÃO ATIVA (.cloze) & IMPRESSÃO
+       * ===================================================================== */
+      const btnReview = document.getElementById('btn-review-toggle');
+      const btnPrint = document.getElementById('btn-print');
+      const btnRevealAll = document.getElementById('btn-reveal-all');
+      const btnBlurAll = document.getElementById('btn-blur-all');
+      let reviewMode = false;
+
+      if (btnReview) {
+        btnReview.addEventListener('click', () => {
+          reviewMode = !reviewMode;
+          document.body.classList.toggle('review-active', reviewMode);
+          btnReview.setAttribute('aria-pressed', String(reviewMode));
+          document.querySelectorAll('.cloze').forEach((el) => el.classList.remove('revealed'));
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        if (!reviewMode) return;
+        const cloze = e.target.closest('.cloze');
+        if (cloze) cloze.classList.toggle('revealed');
+      });
+
+      if (btnRevealAll) {
+        btnRevealAll.addEventListener('click', () => {
+          document.querySelectorAll('.cloze').forEach((el) => el.classList.add('revealed'));
+        });
+      }
+
+      if (btnBlurAll) {
+        btnBlurAll.addEventListener('click', () => {
+          document.querySelectorAll('.cloze').forEach((el) => el.classList.remove('revealed'));
+        });
+      }
+
+      if (btnPrint) {
+        btnPrint.addEventListener('click', () => window.print());
+      }
+
+      /* =====================================================================
+       * 2. LABORATÓRIO INTERATIVO DE MAPEAMENTO DE CACHE
+       * ===================================================================== */
+      const selMp = document.getElementById('sel-mp');
+      const selCache = document.getElementById('sel-cache');
+      const selBlock = document.getElementById('sel-block');
+      const cacheErr = document.getElementById('cache-err');
+      const cacheMathSteps = document.getElementById('cache-math-steps');
+      const cacheModesContainer = document.getElementById('cache-modes-container');
+      const cachePresetBtns = document.querySelectorAll('[data-cache-preset]');
+
+      const CACHE_PRESETS = {
+        aula: { mp: 24, cache: 16, block: 2 }, // 16 MB, 64 KB, 4 B
+        t1:   { mp: 22, cache: 15, block: 3 }, // 4 MB, 32 KB, 8 B
+        t2:   { mp: 28, cache: 17, block: 4 }, // 256 MB, 128 KB, 16 B
+      };
+
+      function fmtPow2(exp) {
+        return Math.pow(2, exp).toLocaleString('pt-BR');
+      }
+
+      function renderCacheLab() {
+        const mpBits = Number(selMp.value);
+        const cacheBits = Number(selCache.value);
+        const wordBits = Number(selBlock.value);
+
+        // Validação de consistência física
+        if (cacheBits >= mpBits) {
+          cacheErr.textContent = 'A Cache precisa ser menor que a Memória Principal.';
+          cacheErr.classList.add('visible');
+          return;
+        }
+        if (wordBits + 2 > cacheBits) {
+          cacheErr.textContent = 'O Bloco é grande demais para suportar 4 vias nesta Cache. Reduza o bloco ou aumente a cache.';
+          cacheErr.classList.add('visible');
+          return;
+        }
+        cacheErr.classList.remove('visible');
+
+        const lineBits = cacheBits - wordBits;     // log2(m)
+        const set2Bits = lineBits - 1;             // log2(m/2)
+        const set4Bits = lineBits - 2;             // log2(m/4)
+
+        const tagDirect = mpBits - lineBits - wordBits;
+        const tagAssoc  = mpBits - wordBits;
+        const tagSet2   = mpBits - set2Bits - wordBits;
+        const tagSet4   = mpBits - set4Bits - wordBits;
+
+        cacheMathSteps.innerHTML = `
+          <div class="math-step">
+            <span>Endereço Total = log₂(MP)</span>
+            <strong class="c-blue">${mpBits} bits</strong> (2<sup>${mpBits}</sup> B)
+          </div>
+          <div class="math-step">
+            <span>Palavra = log₂(Bloco)</span>
+            <strong class="c-amber">${wordBits} bits</strong> (2<sup>${wordBits}</sup> = ${fmtPow2(wordBits)} B)
+          </div>
+          <div class="math-step">
+            <span>Linhas m = Cache / Bloco</span>
+            <strong class="c-indigo">2<sup>${lineBits}</sup> = ${fmtPow2(lineBits)}</strong> (${lineBits} bits)
+          </div>
+          <div class="math-step">
+            <span>Conjuntos v = m / k</span>
+            <strong class="c-green">k=2: 2<sup>${set2Bits}</sup></strong> • <strong class="c-green">k=4: 2<sup>${set4Bits}</sup></strong>
+          </div>
+        `;
+
+        const modes = [
+          {
+            title: 'Mapeamento Direto',
+            badge: 'i = j % m',
+            badgeCls: 'badge-blue',
+            segments: [
+              { label: 'Tag', bits: tagDirect, cls: 'seg-tag' },
+              { label: 'Linha', bits: lineBits, cls: 'seg-line' },
+              { label: 'Palavra', bits: wordBits, cls: 'seg-word' },
+            ],
+            note: '<strong>3 campos:</strong> simples e barato de implementar. <strong>Problema:</strong> dois blocos diferentes que disputam a mesma linha geram conflitos repetidos, derrubando a taxa de acerto.',
+          },
+          {
+            title: 'Mapeamento Associativo',
+            badge: 'Qualquer linha',
+            badgeCls: 'badge-indigo',
+            segments: [
+              { label: 'Tag', bits: tagAssoc, cls: 'seg-tag' },
+              { label: 'Palavra', bits: wordBits, cls: 'seg-word' },
+            ],
+            note: '<strong>2 campos:</strong> máxima flexibilidade na escolha de substituição (elimina conflito de linha). <strong>Custo:</strong> hardware caro — exige comparar a Tag em todas as linhas em paralelo.',
+          },
+          {
+            title: 'Associativo por Conjunto — 2 Vias (k = 2)',
+            badge: 'i = j % v (v = m/2)',
+            badgeCls: 'badge-green',
+            segments: [
+              { label: 'Tag', bits: tagSet2, cls: 'seg-tag' },
+              { label: 'Conjunto', bits: set2Bits, cls: 'seg-set' },
+              { label: 'Palavra', bits: wordBits, cls: 'seg-word' },
+            ],
+            note: '<strong>Destaque da aula:</strong> <span class="c-green"><strong>k = 2 é a organização mais comum</strong></span> — combina a simplicidade do direto entre conjuntos com a flexibilidade do associativo dentro de cada conjunto.',
+          },
+          {
+            title: 'Associativo por Conjunto — 4 Vias (k = 4)',
+            badge: 'i = j % v (v = m/4)',
+            badgeCls: 'badge-amber',
+            segments: [
+              { label: 'Tag', bits: tagSet4, cls: 'seg-tag' },
+              { label: 'Conjunto', bits: set4Bits, cls: 'seg-set' },
+              { label: 'Palavra', bits: wordBits, cls: 'seg-word' },
+            ],
+            note: '<strong>Observação de Stallings:</strong> passar para 4 linhas por conjunto (k = 4) aumenta a complexidade de busca, mas <strong>já não melhora significativamente</strong> a razão de acerto frente a k = 2.',
+          },
+        ];
+
+        cacheModesContainer.innerHTML = modes
+          .map((m) => {
+            const sumCheck = m.segments.reduce((acc, s) => acc + s.bits, 0);
+            const barsHtml = m.segments
+              .map(
+                (s) => `
+                <div class="cache-seg ${s.cls}" style="flex: ${Math.max(2, s.bits)} 1 0;" title="${s.label}: ${s.bits} bits">
+                  <span>${s.label}</span>
+                  <small>${s.bits}b</small>
+                </div>
+              `
+              )
+              .join('');
+
+            const breakdown = m.segments.map((s) => `${s.label} (${s.bits})`).join(' + ');
+
+            return `
+              <div class="cache-mode-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <strong style="font-size: 13.5px; color: #FFFFFF;">${m.title}</strong>
+                  <span class="badge ${m.badgeCls}">${m.badge}</span>
+                </div>
+                <div class="cache-bar">${barsHtml}</div>
+                <div class="mono" style="font-size: 11.5px; color: #CBD5E1;">
+                  ${breakdown} = <strong class="c-blue">${sumCheck} bits</strong>
+                </div>
+                <p style="font-size: 12px; color: #94A3B8; margin: 0; line-height: 1.5;">${m.note}</p>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      cachePresetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          cachePresetBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const p = CACHE_PRESETS[btn.dataset.cachePreset];
+          if (p) {
+            selMp.value = String(p.mp);
+            selCache.value = String(p.cache);
+            selBlock.value = String(p.block);
+            renderCacheLab();
+          }
+        });
+      });
+
+      [selMp, selCache, selBlock].forEach((sel) => {
+        sel.addEventListener('change', () => {
+          cachePresetBtns.forEach((b) => b.classList.remove('active'));
+          renderCacheLab();
+        });
+      });
+
+      renderCacheLab();
+
+      /* =====================================================================
+       * 3. LABORATÓRIO INTERATIVO DE HAMMING (12 BITS: M=8, k=4)
+       * ===================================================================== */
+      // Layout posições 12..1 -> [pos, type, name, dataIndexFromLeft (0..7 for D8..D1)]
+      const HAMMING_SLOTS = [
+        { pos: 12, type: 'data',  label: 'D8', dIdx: 0 },
+        { pos: 11, type: 'data',  label: 'D7', dIdx: 1 },
+        { pos: 10, type: 'data',  label: 'D6', dIdx: 2 },
+        { pos: 9,  type: 'data',  label: 'D5', dIdx: 3 },
+        { pos: 8,  type: 'check', label: 'C8', cKey: 'c8' },
+        { pos: 7,  type: 'data',  label: 'D4', dIdx: 4 },
+        { pos: 6,  type: 'data',  label: 'D3', dIdx: 5 },
+        { pos: 5,  type: 'data',  label: 'D2', dIdx: 6 },
+        { pos: 4,  type: 'check', label: 'C4', cKey: 'c4' },
+        { pos: 3,  type: 'data',  label: 'D1', dIdx: 7 },
+        { pos: 2,  type: 'check', label: 'C2', cKey: 'c2' },
+        { pos: 1,  type: 'check', label: 'C1', cKey: 'c1' },
+      ];
+
+      let hammingDataBits = '00111001'; // D8..D1 (preset oficial do slide)
+      let injectedErrorPos = null;      // null ou 1..12
+
+      const hDataInput = document.getElementById('hamming-data-input');
+      const btnHApply = document.getElementById('btn-hamming-apply');
+      const btnHSlideErr = document.getElementById('btn-hamming-slide-err');
+      const btnHFix = document.getElementById('btn-hamming-fix');
+      const hErrMsg = document.getElementById('hamming-err-msg');
+      const hGrid = document.getElementById('hamming-grid');
+      const hCStored = document.getElementById('hamming-c-stored');
+      const hCStoredDetail = document.getElementById('hamming-c-stored-detail');
+      const hCRecalc = document.getElementById('hamming-c-recalc');
+      const hCRecalcDetail = document.getElementById('hamming-c-recalc-detail');
+      const hSyndrome = document.getElementById('hamming-syndrome');
+      const hSyndromeDec = document.getElementById('hamming-syndrome-dec');
+      const hVerdict = document.getElementById('hamming-verdict');
+
+      // Calcula os 4 bits de verificação (paridade par / XOR) a partir de um mapa pos -> bit (apenas dados)
+      function calcCheckBitsFromPosMap(posMap) {
+        const c1 = posMap[3] ^ posMap[5] ^ posMap[7] ^ posMap[9] ^ posMap[11];
+        const c2 = posMap[3] ^ posMap[6] ^ posMap[7] ^ posMap[10] ^ posMap[11];
+        const c4 = posMap[5] ^ posMap[6] ^ posMap[7] ^ posMap[12];
+        const c8 = posMap[9] ^ posMap[10] ^ posMap[11] ^ posMap[12];
+        return { c8, c4, c2, c1 };
+      }
+
+      function renderHammingLab() {
+        // 1) Monta palavra original (armazenada sem erro)
+        const origMap = {};
+        HAMMING_SLOTS.forEach((slot) => {
+          if (slot.type === 'data') {
+            origMap[slot.pos] = Number(hammingDataBits[slot.dIdx]);
+          }
+        });
+        const cOrig = calcCheckBitsFromPosMap(origMap);
+        origMap[1] = cOrig.c1;
+        origMap[2] = cOrig.c2;
+        origMap[4] = cOrig.c4;
+        origMap[8] = cOrig.c8;
+
+        // 2) Monta palavra recebida (com erro eventual em injectedErrorPos)
+        const recvMap = { ...origMap };
+        if (injectedErrorPos !== null) {
+          recvMap[injectedErrorPos] = recvMap[injectedErrorPos] === 1 ? 0 : 1;
+        }
+
+        // 3) Bits C presentes na palavra recebida vs. C recalculados a partir dos dados recebidos
+        const cRecv = {
+          c8: recvMap[8],
+          c4: recvMap[4],
+          c2: recvMap[2],
+          c1: recvMap[1],
+        };
+        const cRecalc = calcCheckBitsFromPosMap(recvMap);
+
+        // 4) Palavra Síndrome = C_recebido XOR C_recalculado (ordem C8 C4 C2 C1)
+        const s8 = cRecv.c8 ^ cRecalc.c8;
+        const s4 = cRecv.c4 ^ cRecalc.c4;
+        const s2 = cRecv.c2 ^ cRecalc.c2;
+        const s1 = cRecv.c1 ^ cRecalc.c1;
+        const synBin = `${s8}${s4}${s2}${s1}`;
+        const synDec = s8 * 8 + s4 * 4 + s2 * 2 + s1;
+
+        // Renderiza os 12 quadrados clicáveis
+        hGrid.innerHTML = HAMMING_SLOTS.map((slot) => {
+          const val = recvMap[slot.pos];
+          const origVal = origMap[slot.pos];
+          const isErr = synDec === slot.pos;
+          const typeCls = slot.type === 'check' ? 'is-check' : 'is-data';
+          const labelColor = slot.type === 'check' ? 'c-indigo' : 'c-blue';
+
+          return `
+            <button type="button" class="h-cell ${typeCls} ${isErr ? 'is-error' : ''}" data-h-pos="${slot.pos}" title="Posição ${slot.pos} (${slot.label}) — clique para inverter este bit">
+              <span class="h-pos">Pos ${slot.pos}</span>
+              <span class="h-label ${labelColor}">${slot.label}</span>
+              <span class="h-val">${val}</span>
+              <span class="h-orig">${val !== origVal ? `era ${origVal}` : ''}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Preenche painéis numéricos
+        hCStored.textContent = `${cRecv.c8} ${cRecv.c4} ${cRecv.c2} ${cRecv.c1}`;
+        hCStoredDetail.textContent = `C8=${cRecv.c8}, C4=${cRecv.c4}, C2=${cRecv.c2}, C1=${cRecv.c1}`;
+
+        hCRecalc.textContent = `${cRecalc.c8} ${cRecalc.c4} ${cRecalc.c2} ${cRecalc.c1}`;
+        hCRecalcDetail.textContent = `C8'=${cRecalc.c8}, C4'=${cRecalc.c4}, C2'=${cRecalc.c2}, C1'=${cRecalc.c1}`;
+
+        hSyndrome.textContent = `${s8} ${s4} ${s2} ${s1}`;
+        hSyndromeDec.textContent = synDec === 0
+          ? 'Decimal = 0 (sem discrepância)'
+          : `Decimal = ${synDec} → Erro na Posição ${synDec}!`;
+
+        if (synDec === 0) {
+          hVerdict.className = 'syndrome-panel syndrome-ok';
+          hVerdict.innerHTML = `
+            <div style="font-size: 13px;">
+              <strong>✅ NENHUM ERRO DETECTADO (Síndrome = 0000₂)</strong><br />
+              <span style="font-size: 12px; opacity: 0.9;">Palavra íntegra de 12 bits: <code class="mono">${HAMMING_SLOTS.map((s) => recvMap[s.pos]).join('')}</code> — clique em qualquer bit acima para injetar uma falha.</span>
+            </div>
+            <span class="badge badge-green">ÍNTEGRO</span>
+          `;
+        } else {
+          const errSlot = HAMMING_SLOTS.find((s) => s.pos === synDec);
+          hVerdict.className = 'syndrome-panel syndrome-err';
+          hVerdict.innerHTML = `
+            <div style="font-size: 13px;">
+              <strong>⚠ ERRO LOCALIZADO NA POSIÇÃO ${synDec} (${errSlot ? errSlot.label : ''}) — Síndrome = ${synBin}₂</strong><br />
+              <span style="font-size: 12px; opacity: 0.95;">O XOR entre C recebido e C recalculado apontou exatamente o bit invertido. Clique em <strong>Corrigir Bit Automaticamente</strong> para restaurar a palavra original.</span>
+            </div>
+            <span class="badge badge-red">POS. ${synDec} (${errSlot ? errSlot.label : ''})</span>
+          `;
+        }
+      }
+
+      hGrid.addEventListener('click', (e) => {
+        const cell = e.target.closest('.h-cell');
+        if (!cell) return;
+        const pos = Number(cell.dataset.hPos);
+        // Toggle de erro único (SEC): clicar no mesmo bit limpa; clicar em outro move o erro
+        injectedErrorPos = injectedErrorPos === pos ? null : pos;
+        renderHammingLab();
+      });
+
+      btnHApply.addEventListener('click', () => {
+        const raw = hDataInput.value.replace(/\s+/g, '');
+        if (!/^[01]{8}$/.test(raw)) {
+          hErrMsg.textContent = 'Digite exatamente 8 bits (0 ou 1), por exemplo: 00111001.';
+          hErrMsg.classList.add('visible');
+          return;
+        }
+        hErrMsg.classList.remove('visible');
+        hammingDataBits = raw;
+        injectedErrorPos = null;
+        renderHammingLab();
+      });
+
+      hDataInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') btnHApply.click();
+      });
+
+      btnHSlideErr.addEventListener('click', () => {
+        hErrMsg.classList.remove('visible');
+        hammingDataBits = '00111001';
+        hDataInput.value = '00111001';
+        injectedErrorPos = 6; // Posição 6 = D3 (exemplo exato do slide!)
+        renderHammingLab();
+      });
+
+      btnHFix.addEventListener('click', () => {
+        injectedErrorPos = null;
+        renderHammingLab();
+      });
+
+      renderHammingLab();
+
+      /* =====================================================================
+       * 4. CONVERSOR RÁPIDO DE DECIMAL AGRUPADO (BCD)
+       * ===================================================================== */
+      const bcdInput = document.getElementById('bcd-input');
+      const btnBcdRun = document.getElementById('btn-bcd-run');
+      const bcdErr = document.getElementById('bcd-err');
+      const bcdNibbles = document.getElementById('bcd-nibbles');
+      const bcdSummary = document.getElementById('bcd-summary');
+
+      function renderBcd() {
+        const raw = bcdInput.value.trim();
+        if (!/^\d{1,4}$/.test(raw)) {
+          bcdErr.textContent = 'Digite um número inteiro positivo de 1 a 4 dígitos (ex.: 246 ou 395).';
+          bcdErr.classList.add('visible');
+          return;
+        }
+        bcdErr.classList.remove('visible');
+
+        const digits = raw.split('');
+        const needsPad = digits.length % 2 === 1;
+        const blocks = [];
+
+        if (needsPad) {
+          blocks.push({ label: 'Padding', bits: '0000', isPad: true });
+        }
+
+        digits.forEach((d) => {
+          blocks.push({
+            label: d,
+            bits: Number(d).toString(2).padStart(4, '0'),
+            isPad: false,
+          });
+        });
+
+        bcdNibbles.innerHTML = blocks
+          .map(
+            (b) => `
+            <div class="bcd-box ${b.isPad ? 'pad' : ''}">
+              <div style="font-size: 10px; color: #94A3B8; text-transform: uppercase;">${b.isPad ? 'Completa byte' : 'Dígito'}</div>
+              <div class="bcd-digit">${b.isPad ? '0' : b.label}</div>
+              <div class="bcd-bits">${b.bits}</div>
+            </div>
+          `
+          )
+          .join('');
+
+        const totalBits = blocks.length * 4;
+        const fullStr = blocks.map((b) => b.bits).join(' ');
+        const pureBin = Number(raw).toString(2);
+
+        bcdSummary.innerHTML = `
+          <strong>${raw}₁₀ em BCD (${totalBits} bits / ${totalBits / 8} byte${totalBits > 8 ? 's' : ''}):</strong>
+          <span class="c-blue" style="font-weight: 800;">${fullStr}</span>
+          <span style="display: block; font-size: 11.5px; color: #94A3B8; margin-top: 4px;">
+            Comparação: em binário puro ocuparia apenas ${pureBin.length} bits (${pureBin}₂) — BCD evita conversão, mas consome mais espaço.
+          </span>
+        `;
+      }
+
+      btnBcdRun.addEventListener('click', renderBcd);
+      bcdInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') renderBcd();
+      });
+      document.querySelectorAll('[data-bcd-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          bcdInput.value = btn.dataset.bcdPreset;
+          renderBcd();
+        });
+      });
+      renderBcd();
+
+      /* =====================================================================
+       * 5. SIMULADOR DE 8 BITS: DESLOCAMENTO LÓGICO VS. ROTAÇÃO
+       * ===================================================================== */
+      const INITIAL_BYTE = '10110010';
+      let logicalBits = INITIAL_BYTE.split('').map(Number);
+      let rotateBits = INITIAL_BYTE.split('').map(Number);
+
+      const logicalRow = document.getElementById('logical-bits-row');
+      const rotateRow = document.getElementById('rotate-bits-row');
+      const logicalStatus = document.getElementById('logical-status');
+      const rotateStatus = document.getElementById('rotate-status');
+      const btnShiftLeft = document.getElementById('btn-shift-left');
+      const btnShiftRight = document.getElementById('btn-shift-right');
+      const btnShiftReset = document.getElementById('btn-shift-reset');
+
+      function renderShiftRows(highlightIdx = -1, mode = null) {
+        logicalRow.innerHTML = logicalBits
+          .map((b, idx) => {
+            const flash = idx === highlightIdx && mode ? 'flash-zero' : '';
+            return `<button type="button" class="s-bit ${b === 1 ? 'bit-1' : ''} ${flash}" data-s-target="logical" data-s-idx="${idx}" title="Clique para alternar bit">${b}</button>`;
+          })
+          .join('');
+
+        rotateRow.innerHTML = rotateBits
+          .map((b, idx) => {
+            const flash = idx === highlightIdx && mode ? 'flash-in' : '';
+            return `<button type="button" class="s-bit ${b === 1 ? 'bit-1' : ''} ${flash}" data-s-target="rotate" data-s-idx="${idx}" title="Clique para alternar bit">${b}</button>`;
+          })
+          .join('');
+      }
+
+      function stepShift(dir) {
+        if (dir === 'left') {
+          // Deslocamento Lógico à Esquerda
+          const lostBit = logicalBits[0];
+          logicalBits = [...logicalBits.slice(1), 0];
+          logicalStatus.innerHTML = `← Saiu <strong class="c-red">${lostBit} (PERDIDO)</strong> • Entrou <strong class="c-amber">0</strong> à direita ⇒ <strong style="color:#FFF;">${logicalBits.join('')}</strong>`;
+
+          // Rotação à Esquerda
+          const wrappedBit = rotateBits[0];
+          rotateBits = [...rotateBits.slice(1), wrappedBit];
+          rotateStatus.innerHTML = `← Saiu <strong class="c-green">${wrappedBit}</strong> e reapareceu à direita ⇒ <strong style="color:#FFF;">${rotateBits.join('')}</strong>`;
+
+          renderShiftRows(7, 'left');
+        } else {
+          // Deslocamento Lógico à Direita
+          const lostBit = logicalBits[7];
+          logicalBits = [0, ...logicalBits.slice(0, 7)];
+          logicalStatus.innerHTML = `→ Saiu <strong class="c-red">${lostBit} (PERDIDO)</strong> • Entrou <strong class="c-amber">0</strong> à esquerda ⇒ <strong style="color:#FFF;">${logicalBits.join('')}</strong>`;
+
+          // Rotação à Direita
+          const wrappedBit = rotateBits[7];
+          rotateBits = [wrappedBit, ...rotateBits.slice(0, 7)];
+          rotateStatus.innerHTML = `→ Saiu <strong class="c-green">${wrappedBit}</strong> e reapareceu à esquerda ⇒ <strong style="color:#FFF;">${rotateBits.join('')}</strong>`;
+
+          renderShiftRows(0, 'right');
+        }
+      }
+
+      btnShiftLeft.addEventListener('click', () => stepShift('left'));
+      btnShiftRight.addEventListener('click', () => stepShift('right'));
+      btnShiftReset.addEventListener('click', () => {
+        logicalBits = INITIAL_BYTE.split('').map(Number);
+        rotateBits = INITIAL_BYTE.split('').map(Number);
+        logicalStatus.innerHTML = `Resetado para <strong>${INITIAL_BYTE}</strong>.`;
+        rotateStatus.innerHTML = `Resetado para <strong>${INITIAL_BYTE}</strong>.`;
+        renderShiftRows();
+      });
+
+      // Permite clicar em qualquer bit para customizar o byte nos dois simuladores
+      [logicalRow, rotateRow].forEach((row) => {
+        row.addEventListener('click', (e) => {
+          const btn = e.target.closest('.s-bit');
+          if (!btn) return;
+          const idx = Number(btn.dataset.sIdx);
+          if (btn.dataset.sTarget === 'logical') {
+            logicalBits[idx] = logicalBits[idx] === 1 ? 0 : 1;
+            logicalStatus.innerHTML = `Editado manualmente: <strong>${logicalBits.join('')}</strong>`;
+          } else {
+            rotateBits[idx] = rotateBits[idx] === 1 ? 0 : 1;
+            rotateStatus.innerHTML = `Editado manualmente: <strong>${rotateBits.join('')}</strong>`;
+          }
+          renderShiftRows();
+        });
+      });
+
+      renderShiftRows();
+
+      /* =====================================================================
+       * 6. TREINO GUIADO — MOSTRAR / OCULTAR RESOLUÇÕES
+       * ===================================================================== */
+      const btnToggleAllEx = document.getElementById('btn-toggle-all-ex');
+      let allExOpen = false;
+
+      document.querySelectorAll('.btn-toggle-ex').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.ex-card');
+          const sol = card.querySelector('.ex-solution');
+          const isOpen = sol.classList.toggle('open');
+          btn.textContent = isOpen ? 'Ocultar Resolução Passo a Passo' : 'Mostrar Resolução Passo a Passo';
+        });
+      });
+
+      if (btnToggleAllEx) {
+        btnToggleAllEx.addEventListener('click', () => {
+          allExOpen = !allExOpen;
+          document.querySelectorAll('.ex-card').forEach((card) => {
+            const sol = card.querySelector('.ex-solution');
+            const btn = card.querySelector('.btn-toggle-ex');
+            sol.classList.toggle('open', allExOpen);
+            btn.textContent = allExOpen ? 'Ocultar Resolução Passo a Passo' : 'Mostrar Resolução Passo a Passo';
+          });
+          btnToggleAllEx.textContent = allExOpen ? 'Ocultar todas as resoluções' : 'Mostrar todas as resoluções';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

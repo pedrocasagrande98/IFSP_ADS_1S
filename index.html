@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Estudos ADS — IFSP 1º Semestre</title>
+<meta name="description" content="Guias de revisão e referências bibliográficas das disciplinas do 1º semestre do ADS/IFSP." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">IFSP</span>
+    <span class="brand-txt">
+      <strong>Estudos ADS</strong>
+      <small>1º Semestre</small>
+    </span>
+  </a>
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" data-tab="guias" role="tab" aria-selected="true">Guias</button>
+    <button class="tab" data-tab="referencias" role="tab" aria-selected="false">Referências</button>
+    <button class="tab" data-tab="glossario" role="tab" aria-selected="false">Siglas</button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ============================ GUIAS ============================ -->
+  <section class="panel is-active" id="panel-guias" role="tabpanel">
+    <section class="hero">
+      <h1>Guias de revisão — 1º Semestre</h1>
+      <p class="lead">Estudos visuais das disciplinas do semestre, com labs interativos, modo de
+        revisão ativa e testes de mesa. Feitos para ler no celular, no tablet ou no PC.</p>
+    </section>
+
+    <div class="cards" id="cards-guias"><!-- preenchido por app.js --></div>
+  </section>
+
+  <!-- ======================== REFERÊNCIAS ========================= -->
+  <section class="panel" id="panel-referencias" role="tabpanel">
+    <section class="hero">
+      <h1>Referências Bibliográficas</h1>
+      <p class="lead">Os livros e materiais efetivamente usados em cada disciplina do semestre,
+        com a edição exata e os capítulos lidos. Nenhum arquivo do livro é distribuído aqui —
+        esta é a referência para você localizar a obra na biblioteca ou na loja.</p>
+    </section>
+
+    <div class="cards" id="cards-referencias"><!-- preenchido por app.js --></div>
+
+    <section class="mat" id="ref-detalhe"><!-- preenchido por app.js --></section>
+  </section>
+
+  <!-- ========================== SIGLAS ============================ -->
+  <section class="panel" id="panel-glossario" role="tabpanel">
+    <section class="hero">
+      <h1>Siglas do curso</h1>
+      <p class="lead">SO, ATC, AP1, LGP1, PREX — o que cada sigla significa, para quem chega
+        pelo link de uma página isolada e não tem o contexto do semestre.</p>
+    </section>
+
+    <div class="gloss-grid" id="glossario"><!-- preenchido por app.js --></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>Uso pessoal de estudo. Capítulos e páginas conforme os roteiros oficiais do curso.</p>
+</footer>
+
+<script src="assets/biblioteca.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

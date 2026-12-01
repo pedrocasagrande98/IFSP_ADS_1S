@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SO — Bloco 1: Guia Visual de Revisão (Tanenbaum &amp; Bos 4ª ed.)</title>
+
+  <!-- Fontes modernas para leitura confortável e código/números tabulares -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bgMain: '#0B1120',
+            bgCard: '#111827',
+            bgSub: '#1E293B',
+            borderSub: '#334155',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Configurações gerais e utilitários do Modo Revisão Ativa */
+    body {
+      background-color: #0B1120;
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Termos-chave clicáveis no Modo Revisão Ativa */
+    .reveal-term {
+      display: inline;
+      padding: 0.05rem 0.35rem;
+      border-radius: 0.35rem;
+      background-color: rgba(56, 189, 248, 0.12);
+      border-bottom: 1px dashed rgba(56, 189, 248, 0.45);
+      color: #E0F2FE;
+      font-weight: 600;
+      transition: filter 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.active-review .reveal-term:not(.revealed) {
+      filter: blur(5.5px);
+      background-color: rgba(56, 189, 248, 0.25);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    body.active-review .reveal-term:not(.revealed):hover {
+      filter: blur(3.5px);
+    }
+
+    body.active-review .reveal-term.revealed {
+      filter: none;
+      background-color: rgba(16, 185, 129, 0.18);
+      border-bottom-color: rgba(16, 185, 129, 0.6);
+      color: #A7F3D0;
+      cursor: pointer;
+    }
+
+    /* Estilo suave do slider de Quantum */
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #38BDF8;
+      border: 2px solid #0B1120;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+    }
+
+    /* Evita que seções fiquem escondidas atrás do header fixo */
+    section[id] {
+      scroll-margin-top: 5.5rem;
+    }
+
+    /* Impressão limpa em fundo branco para exportação em PDF */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-card {
+        background-color: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        color: #0F172A !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .print-sub {
+        background-color: #F8FAFC !important;
+        border-color: #CBD5E1 !important;
+        color: #1E293B !important;
+      }
+      .print-text-dark {
+        color: #0F172A !important;
+      }
+      .print-text-muted {
+        color: #334155 !important;
+      }
+      body.active-review .reveal-term:not(.revealed) {
+        filter: none !important;
+      }
+      .reveal-term {
+        background-color: #E0F2FE !important;
+        color: #0369A1 !important;
+        border-bottom: 1px solid #0284C7 !important;
+      }
+      svg text {
+        font-family: 'Inter', sans-serif;
+      }
+      /* Mantém fundo escuro suave nos SVGs para preservar alto contraste dos rótulos internos */
+      .svg-stage {
+        background-color: #0F172A !important;
+        border-radius: 0.75rem !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-100">
+
+  <!-- ==================== BARRA SUPERIOR FIXA (STICKY) ==================== -->
+  <header class="no-print sticky top-0 z-50 backdrop-blur-md bg-[#0B1120]/90 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identidade -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20 font-mono font-bold text-white text-sm">
+          SO
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-100 leading-tight">
+            SO — Bloco 1: Guia Visual
+          </h1>
+          <p class="text-[11px] text-slate-400">Sistemas Operacionais — Bloco 1 • IFSP ADS • Tanenbaum &amp; Bos (4ª ed.)</p>
+        </div>
+      </div>
+
+      <!-- Navegação rápida entre as 3 seções -->
+      <nav class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium overflow-x-auto">
+        <a href="#sec-escalonamento" class="px-3 py-2 rounded-lg text-slate-300 hover:text-sky-300 hover:bg-slate-800/70 transition whitespace-nowrap">
+          1. Escalonamento
+        </a>
+        <a href="#sec-concorrencia" class="px-3 py-2 rounded-lg text-slate-300 hover:text-purple-300 hover:bg-slate-800/70 transition whitespace-nowrap">
+          2. Concorrência &amp; IPC
+        </a>
+        <a href="#sec-impasses" class="px-3 py-2 rounded-lg text-slate-300 hover:text-amber-300 hover:bg-slate-800/70 transition whitespace-nowrap">
+          3. Impasses
+        </a>
+      </nav>
+
+      <!-- Controles Interativos -->
+      <a href="../index.html" class="inline-flex items-center gap-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-200 hover:text-sky-300 hover:border-sky-500/60 transition whitespace-nowrap px-3 py-2">← Início</a>
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-active-review"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold border border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 transition flex items-center gap-2 cursor-pointer"
+          aria-pressed="false"
+        >
+          <span id="review-dot" class="w-2 h-2 rounded-full bg-slate-500 transition"></span>
+          <span>Modo Revisão Ativa</span>
+        </button>
+
+        <button
+          id="btn-print"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-700 transition cursor-pointer"
+        >
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner contextual exibido apenas quando o Modo Revisão Ativa está ligado -->
+    <div id="review-banner" class="hidden bg-sky-500/15 border-t border-sky-500/30 px-4 py-1.5 text-center text-xs text-sky-200">
+      Modo Revisão Ativa ligado: tente lembrar o conceito borrado e <strong>clique sobre o termo</strong> para revelar.
+      <button id="btn-reveal-all" type="button" class="ml-3 underline font-semibold text-sky-300 hover:text-white cursor-pointer">
+        Revelar todos
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-14">
+
+    <!-- Cabeçalho Hero compacto -->
+    <div class="print-card rounded-2xl bg-gradient-to-br from-slate-900 via-[#111827] to-slate-900 border border-slate-800 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold tracking-wide uppercase">
+          Mapa de Revisão Rápida • Sem Paredão de Texto
+        </div>
+        <h2 class="print-text-dark text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Escalonamento, Concorrência/IPC e Impasses em Esquemas
+        </h2>
+        <p class="print-text-muted text-sm text-slate-300 leading-relaxed">
+          Foco nos mecanismos centrais do núcleo do SO: como a CPU alterna processos (§2.4), como evitar corrupção de dados compartilhados (§2.3) e como modelar, evitar ou prevenir deadlocks (§6.1–6.6).
+        </p>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5 text-center shrink-0">
+        <div class="print-sub rounded-xl bg-slate-800/70 border border-slate-700 px-3.5 py-2.5">
+          <div class="text-lg font-extrabold text-sky-400 font-mono">§2.4</div>
+          <div class="text-[11px] text-slate-400">CPU &amp; Gantt</div>
+        </div>
+        <div class="print-sub rounded-xl bg-slate-800/70 border border-slate-700 px-3.5 py-2.5">
+          <div class="text-lg font-extrabold text-purple-400 font-mono">§2.3</div>
+          <div class="text-[11px] text-slate-400">IPC &amp; Locks</div>
+        </div>
+        <div class="print-sub rounded-xl bg-slate-800/70 border border-slate-700 px-3.5 py-2.5">
+          <div class="text-lg font-extrabold text-amber-400 font-mono">§6.1–6</div>
+          <div class="text-[11px] text-slate-400">Deadlocks</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- SEÇÃO 1 — ESCALONAMENTO DE CPU (Tanenbaum §2.4)                         -->
+    <!-- ======================================================================= -->
+    <section id="sec-escalonamento" class="space-y-8">
+      <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+        <span class="px-3 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 text-sky-300 font-mono font-bold text-sm">01</span>
+        <div>
+          <h2 class="print-text-dark text-xl sm:text-2xl font-extrabold text-white">Escalonamento de CPU</h2>
+          <p class="text-xs text-slate-400">Tanenbaum &amp; Bos, Cap. 2 (§2.4) — Política de escolha de quem ocupa o processador</p>
+        </div>
+      </div>
+
+      <!-- 1.1 Preempção + Linha do Tempo de Métricas + Fórmula -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Comparativo de Preempção -->
+        <div class="lg:col-span-5 print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-sky-400 mb-3">
+              Não confunda os dois usos de "Preempção"
+            </h3>
+            <div class="space-y-3">
+              <div class="print-sub rounded-xl bg-sky-500/10 border border-sky-500/30 p-4">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="font-bold text-sm text-sky-300">Preempção de Escalonamento (Cap. 2)</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">PADRÃO MODERNO</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  O SO <span class="reveal-term">retira a CPU do processo</span> à força (ex.: fim do quantum ou chegada de prioridade maior). No modelo <em>não preemptivo</em>, o processo só sai por término ou E/S (raro hoje).
+                </p>
+              </div>
+              <div class="print-sub rounded-xl bg-amber-500/10 border border-amber-500/30 p-4">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="font-bold text-sm text-amber-300">Preempção de Recurso (Cap. 6)</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">COFFMAN</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Tomar um <span class="reveal-term">recurso físico ou lógico à força</span> de um processo (ex.: gravador de DVD ou lock de tabela em BD não podem ser tomados sem corromper).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fórmula + Alerta Crítico -->
+          <div class="rounded-xl bg-slate-900 border border-emerald-500/40 p-4 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Fórmula de Prova</div>
+            <div class="font-mono text-xs sm:text-sm font-bold text-white bg-slate-950/80 px-3 py-2 rounded-lg border border-slate-800">
+              Tempo de Espera = <span class="text-sky-300">Instante de Atendimento</span> − <span class="text-amber-300">Chegada</span>
+            </div>
+            <p class="text-xs text-amber-200/90 leading-relaxed flex items-start gap-2">
+              <span class="font-bold text-amber-400 shrink-0">⚠</span>
+              <span>Calcule sempre na ordem dos <span class="reveal-term">NOMES (P1, P2, P3...)</span>, nunca na ordem visual do Diagrama de Gantt.</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- SVG: Linha do Tempo das 3 Métricas -->
+        <div class="lg:col-span-7 print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 flex flex-col justify-between">
+          <div class="mb-3">
+            <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-sky-400">
+              Anatomia dos Tempos de um Processo
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Entenda exatamente qual trecho cada algoritmo otimiza.
+            </p>
+          </div>
+
+          <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-3">
+            <svg viewBox="0 0 700 255" class="w-full h-auto" role="img" aria-label="Linha do tempo de um processo mostrando Tempo de Resposta, Tempo de Espera e Turnaround">
+              <defs>
+                <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+                </marker>
+                <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+                </marker>
+                <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#A855F7" />
+                </marker>
+              </defs>
+
+              <!-- Legenda superior -->
+              <rect x="20" y="14" width="14" height="14" rx="3" fill="#334155" stroke="#64748B" />
+              <text x="40" y="25" fill="#CBD5E1" font-size="11">Aguardando na fila (Pronto)</text>
+              <rect x="215" y="14" width="14" height="14" rx="3" fill="#2563EB" />
+              <text x="235" y="25" fill="#CBD5E1" font-size="11">Executando na CPU</text>
+
+              <!-- Tempo de Resposta (em cima) -->
+              <line x1="45" y1="68" x2="180" y2="68" stroke="#38BDF8" stroke-width="2.5" marker-start="url(#arr-sky)" marker-end="url(#arr-sky)" />
+              <rect x="42" y="38" width="170" height="22" rx="6" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1" />
+              <text x="127" y="53" text-anchor="middle" fill="#E0F2FE" font-size="11" font-weight="700">Tempo de Resposta (RR)</text>
+
+              <!-- Linha de referência vertical dos marcos -->
+              <line x1="45" y1="74" x2="45" y2="180" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1" />
+              <line x1="180" y1="74" x2="180" y2="155" stroke="#38BDF8" stroke-dasharray="3 3" stroke-width="1" />
+              <line x1="645" y1="88" x2="645" y2="215" stroke="#A855F7" stroke-dasharray="3 3" stroke-width="1" />
+
+              <!-- Blocos da barra do processo -->
+              <!-- Espera 1 -->
+              <rect x="45" y="92" width="135" height="38" rx="6" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="112" y="115" text-anchor="middle" fill="#FCD34D" font-size="11" font-weight="600">Fila (Espera 1)</text>
+              <!-- CPU 1 -->
+              <rect x="180" y="92" width="125" height="38" rx="6" fill="#2563EB" />
+              <text x="242" y="115" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">CPU (Fatia 1)</text>
+              <!-- Espera 2 -->
+              <rect x="305" y="92" width="145" height="38" rx="6" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="377" y="115" text-anchor="middle" fill="#FCD34D" font-size="11" font-weight="600">Fila (Espera 2)</text>
+              <!-- CPU 2 -->
+              <rect x="450" y="92" width="195" height="38" rx="6" fill="#2563EB" />
+              <text x="547" y="115" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">CPU (Finaliza)</text>
+
+              <!-- Marcadores de eventos -->
+              <circle cx="45" cy="130" r="4.5" fill="#F1F5F9" />
+              <text x="45" y="148" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="700">Chegada</text>
+
+              <circle cx="180" cy="130" r="4.5" fill="#38BDF8" />
+              <text x="180" y="148" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-weight="700">1º Atendimento</text>
+
+              <circle cx="645" cy="130" r="4.5" fill="#10B981" />
+              <text x="645" y="148" text-anchor="middle" fill="#6EE7B7" font-size="10.5" font-weight="700">Término</text>
+
+              <!-- Tempo de Espera (Soma dos trechos de fila) -->
+              <path d="M 112 135 L 112 172 L 377 172 L 377 135" fill="none" stroke="#F59E0B" stroke-width="2" />
+              <rect x="135" y="160" width="225" height="24" rx="6" fill="#451A03" stroke="#F59E0B" stroke-width="1" />
+              <text x="247" y="176" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="700">Espera Total = Fila 1 + Fila 2 (SJF)</text>
+
+              <!-- Turnaround (Chegada até Término) -->
+              <line x1="48" y1="215" x2="642" y2="215" stroke="#A855F7" stroke-width="2.5" marker-start="url(#arr-purple)" marker-end="url(#arr-purple)" />
+              <rect x="205" y="203" width="280" height="24" rx="6" fill="#3B0764" stroke="#A855F7" stroke-width="1" />
+              <text x="345" y="219" text-anchor="middle" fill="#E9D5FF" font-size="11" font-weight="700">Turnaround (Tempo Total: Chegada → Término)</text>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3 text-xs">
+            <div class="print-sub rounded-lg bg-slate-900/80 border border-slate-800 p-2.5">
+              <span class="font-bold text-sky-300 block">Resposta</span>
+              <span class="text-slate-400">Otimizado pelo <span class="reveal-term">Round Robin</span>.</span>
+            </div>
+            <div class="print-sub rounded-lg bg-slate-900/80 border border-slate-800 p-2.5">
+              <span class="font-bold text-amber-300 block">Espera Média</span>
+              <span class="text-slate-400">Otimizado pelo <span class="reveal-term">SJF (ideal)</span>.</span>
+            </div>
+            <div class="print-sub rounded-lg bg-slate-900/80 border border-slate-800 p-2.5">
+              <span class="font-bold text-purple-300 block">Turnaround</span>
+              <span class="text-slate-400">Tempo total no sistema (RR piora).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 Efeito Comboio no FCFS (Gantt Comparativo) -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="print-text-dark text-base font-bold text-white">
+              Efeito Comboio no FCFS — Por que a ordem de chegada muda tudo
+            </h3>
+            <p class="text-xs text-slate-400">
+              Exemplo clássico da aula: 3 processos chegando em <span class="font-mono text-slate-200">t = 0</span> com bursts <span class="font-mono text-slate-200">P1 = 24</span>, <span class="font-mono text-slate-200">P2 = 3</span> e <span class="font-mono text-slate-200">P3 = 3</span>.
+            </p>
+          </div>
+          <span class="text-xs font-mono px-3 py-1 rounded-full bg-red-500/15 border border-red-500/40 text-red-300">
+            Analogia: caminhão lento na estrada sem ultrapassagem
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Cenário A -->
+          <div class="print-sub rounded-xl bg-slate-900/80 border border-red-500/30 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-red-400">Cenário A • Ordem P1 → P2 → P3</span>
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-red-500/20 text-red-300">Média = <span class="reveal-term">17</span></span>
+            </div>
+            <!-- Barra Proporcional (Total = 30 -> 24=80%, 3=10%, 3=10%) -->
+            <div>
+              <div class="w-full h-11 rounded-lg overflow-hidden flex border border-slate-700 font-mono text-xs font-bold">
+                <div style="width: 80%" class="bg-red-500/80 text-white flex items-center justify-center border-r border-slate-950">
+                  P1 (24) — Trava a fila
+                </div>
+                <div style="width: 10%" class="bg-sky-500/80 text-white flex items-center justify-center border-r border-slate-950">
+                  P2
+                </div>
+                <div style="width: 10%" class="bg-emerald-500/80 text-white flex items-center justify-center">
+                  P3
+                </div>
+              </div>
+              <div class="relative h-5 mt-1 font-mono text-[11px] text-slate-400">
+                <span class="absolute left-0">0</span>
+                <span class="absolute" style="left: 80%; transform: translateX(-50%)">24</span>
+                <span class="absolute" style="left: 90%; transform: translateX(-50%)">27</span>
+                <span class="absolute right-0">30</span>
+              </div>
+            </div>
+            <div class="text-xs text-slate-300 font-mono bg-slate-950/70 rounded-lg px-3 py-2 border border-slate-800">
+              Esperas: P1=0, P2=24, P3=27 → (0 + 24 + 27) / 3 = <strong class="text-red-400">17</strong> (<span class="reveal-term">Efeito Comboio</span>)
+            </div>
+          </div>
+
+          <!-- Cenário B -->
+          <div class="print-sub rounded-xl bg-slate-900/80 border border-emerald-500/30 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Cenário B • Ordem P2 → P3 → P1</span>
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Média = <span class="reveal-term">3</span></span>
+            </div>
+            <!-- Barra Proporcional (3=10%, 3=10%, 24=80%) -->
+            <div>
+              <div class="w-full h-11 rounded-lg overflow-hidden flex border border-slate-700 font-mono text-xs font-bold">
+                <div style="width: 10%" class="bg-sky-500/80 text-white flex items-center justify-center border-r border-slate-950">
+                  P2
+                </div>
+                <div style="width: 10%" class="bg-emerald-500/80 text-white flex items-center justify-center border-r border-slate-950">
+                  P3
+                </div>
+                <div style="width: 80%" class="bg-blue-600/80 text-white flex items-center justify-center">
+                  P1 (24) — Roda depois dos curtos
+                </div>
+              </div>
+              <div class="relative h-5 mt-1 font-mono text-[11px] text-slate-400">
+                <span class="absolute left-0">0</span>
+                <span class="absolute" style="left: 10%; transform: translateX(-50%)">3</span>
+                <span class="absolute" style="left: 20%; transform: translateX(-50%)">6</span>
+                <span class="absolute right-0">30</span>
+              </div>
+            </div>
+            <div class="text-xs text-slate-300 font-mono bg-slate-950/70 rounded-lg px-3 py-2 border border-slate-800">
+              Esperas: P2=0, P3=3, P1=6 → (0 + 3 + 6) / 3 = <strong class="text-emerald-400">3</strong> (queda drástica)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 Cards dos 4 Algoritmos Principais -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- FCFS -->
+        <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-white text-base">FCFS</h4>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Não Preemptivo</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <li>• Fila simples (<span class="reveal-term">FIFO</span> — ordem de chegada).</li>
+              <li>• Baixa complexidade, mas sofre com o <span class="reveal-term">efeito comboio</span>.</li>
+              <li>• Inadequado para <span class="reveal-term">tempo compartilhado</span> (não reveza CPU).</li>
+            </ul>
+          </div>
+          <div class="text-[11px] font-mono text-red-300 bg-red-500/10 border border-red-500/25 rounded-lg px-2.5 py-1.5">
+            Ponto fraco: processo longo trava todos.
+          </div>
+        </div>
+
+        <!-- SJF & SRTF -->
+        <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-emerald-300 text-base">SJF &amp; SRTF</h4>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Menor Burst</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <li>• <strong>SJF</strong> (não preemptivo): <span class="reveal-term">algoritmo ideal</span> — garante o menor tempo de espera médio.</li>
+              <li>• <strong>SRTF</strong>: versão <span class="reveal-term">preemptiva</span> (compara tempo restante a cada chegada).</li>
+              <li>• Empate no burst → vence a <span class="reveal-term">ordem de chegada</span>.</li>
+            </ul>
+          </div>
+          <div class="text-[11px] font-mono text-emerald-200 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2.5 py-1.5">
+            Prática: exige prever futuro → usa <span class="reveal-term">média exponencial</span>.
+          </div>
+        </div>
+
+        <!-- Prioridade -->
+        <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-amber-300 text-base">Prioridade</h4>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Preempt. ou Não</span>
+            </div>
+            <!-- Mini escala visual Ring 0 -->
+            <div class="rounded-lg bg-slate-900 border border-slate-800 p-2.5 space-y-1.5">
+              <div class="flex justify-between text-[10px] font-mono">
+                <span class="text-emerald-400 font-bold">0 (Ring 0 • Máx)</span>
+                <span class="text-red-400 font-bold">10 (Menor)</span>
+              </div>
+              <div class="h-2 rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-red-500"></div>
+              <div class="text-[10px] text-center text-slate-300">
+                <span class="reveal-term">MENOR número = MAIOR prioridade</span>
+              </div>
+            </div>
+            <div class="text-xs text-slate-300 space-y-1 leading-relaxed">
+              <div>• Risco: <span class="reveal-term">Starvation</span> (baixa prioridade nunca roda).</div>
+              <div>• Solução: <span class="reveal-term">Ageing</span> (sobe prioridade com o tempo ↑).</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Round Robin -->
+        <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-sky-300 text-base">Round Robin (RR)</h4>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">Preemptivo</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <li>• Revezamento por fatia fixa (<span class="reveal-term">quantum</span>, ~10–100 ms).</li>
+              <li>• Com <em>n</em> processos: cada um recebe <span class="font-mono text-sky-300">1/n</span> da CPU.</li>
+              <li>• Espera máxima: <span class="font-mono text-sky-300"><span class="reveal-term">(n − 1) × quantum</span></span>.</li>
+            </ul>
+          </div>
+          <div class="text-[11px] font-mono text-sky-200 bg-sky-500/10 border border-sky-500/25 rounded-lg px-2.5 py-1.5">
+            Otimiza <span class="reveal-term">Tempo de Resposta</span> (piora espera média).
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.4 Widget Interativo: Laboratório de Quantum (Burst = 10) -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-sky-500/30 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="print-text-dark text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              Laboratório de Quantum (Processo com Burst = 10)
+            </h3>
+            <p class="text-xs text-slate-400">
+              Arraste o controle para visualizar o compromisso entre overhead de troca de contexto e comportamento estilo FCFS.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button type="button" data-preset-q="1" class="preset-q px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">Q=1</button>
+            <button type="button" data-preset-q="6" class="preset-q px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">Q=6</button>
+            <button type="button" data-preset-q="12" class="preset-q px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">Q=12</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="flex justify-between items-baseline">
+              <label for="quantum-slider" class="text-xs font-semibold text-slate-300">Tamanho do Quantum (Q):</label>
+              <span id="quantum-value" class="font-mono text-2xl font-extrabold text-sky-400">6</span>
+            </div>
+            <input id="quantum-slider" type="range" min="1" max="12" value="6" class="no-print w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>Q = 1 (Overhead)</span>
+              <span>Q = 6</span>
+              <span>Q = 12 (≈ FCFS)</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3">
+            <!-- Barra dinâmica de fatias -->
+            <div id="quantum-slices" class="w-full h-11 rounded-xl overflow-hidden flex gap-1 bg-slate-950 p-1 border border-slate-800"></div>
+
+            <!-- Métricas ao vivo -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-center">
+              <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-2.5">
+                <div class="text-[10px] uppercase text-slate-400">Fatias usadas</div>
+                <div id="quantum-chunks" class="font-mono text-lg font-extrabold text-white">2</div>
+              </div>
+              <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-2.5">
+                <div class="text-[10px] uppercase text-slate-400">Trocas de Contexto</div>
+                <div id="quantum-switches" class="font-mono text-lg font-extrabold text-amber-400">1</div>
+              </div>
+              <div class="col-span-2 sm:col-span-1 print-sub rounded-xl bg-slate-900 border border-slate-800 p-2.5 flex flex-col justify-center">
+                <div class="text-[10px] uppercase text-slate-400">Trade-off</div>
+                <div id="quantum-tradeoff" class="text-xs font-bold text-emerald-400 mt-0.5">Equilibrado</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.5 Diagrama SVG: Fila Multinível com Feedback -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 sm:p-6 space-y-4">
+        <div>
+          <h3 class="print-text-dark text-base font-bold text-white">
+            Fila Multinível com Feedback (Realimentação)
+          </h3>
+          <p class="text-xs text-slate-400">
+            Particiona a fila de prontos por classe e move processos entre prioridades conforme o comportamento na CPU.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-8 svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-3">
+            <svg viewBox="0 0 720 310" class="w-full h-auto" role="img" aria-label="Diagrama da Fila Multinível com Feedback com 3 filas, rebaixamento e promoção">
+              <defs>
+                <marker id="arr-red-ml" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444" />
+                </marker>
+                <marker id="arr-green-ml" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+                </marker>
+                <marker id="arr-sky-ml" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+                </marker>
+              </defs>
+
+              <!-- Entrada -->
+              <rect x="16" y="34" width="110" height="44" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5" />
+              <text x="71" y="53" text-anchor="middle" fill="#E0F2FE" font-size="11" font-weight="700">Novo Processo</text>
+              <text x="71" y="68" text-anchor="middle" fill="#94A3B8" font-size="10">(Entrada)</text>
+              <line x1="126" y1="56" x2="178" y2="56" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr-sky-ml)" />
+
+              <!-- Fila 0 -->
+              <rect x="184" y="26" width="335" height="60" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="2" />
+              <rect x="194" y="36" width="76" height="40" rx="6" fill="#0369A1" />
+              <text x="232" y="53" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">FILA 0</text>
+              <text x="232" y="67" text-anchor="middle" fill="#BAE6FD" font-size="9.5">Maior prior.</text>
+              <text x="285" y="52" fill="#F1F5F9" font-size="12" font-weight="700">Interativo • Round Robin</text>
+              <text x="285" y="70" fill="#38BDF8" font-size="11" font-family="JetBrains Mono, monospace">Quantum = 8 ms</text>
+
+              <!-- Fila 1 -->
+              <rect x="184" y="124" width="335" height="60" rx="10" fill="#0F172A" stroke="#818CF8" stroke-width="2" />
+              <rect x="194" y="134" width="76" height="40" rx="6" fill="#4338CA" />
+              <text x="232" y="151" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">FILA 1</text>
+              <text x="232" y="165" text-anchor="middle" fill="#C7D2FE" font-size="9.5">Média prior.</text>
+              <text x="285" y="150" fill="#F1F5F9" font-size="12" font-weight="700">Intermediária • Round Robin</text>
+              <text x="285" y="168" fill="#A5B4FC" font-size="11" font-family="JetBrains Mono, monospace">Quantum = 16 ms</text>
+
+              <!-- Fila 2 -->
+              <rect x="184" y="222" width="335" height="60" rx="10" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+              <rect x="194" y="232" width="76" height="40" rx="6" fill="#334155" />
+              <text x="232" y="249" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">FILA 2</text>
+              <text x="232" y="263" text-anchor="middle" fill="#CBD5E1" font-size="9.5">Menor prior.</text>
+              <text x="285" y="248" fill="#F1F5F9" font-size="12" font-weight="700">Lote (Background) • FCFS</text>
+              <text x="285" y="266" fill="#94A3B8" font-size="11" font-family="JetBrains Mono, monospace">Sem quantum (até concluir)</text>
+
+              <!-- Setas vermelhas descendo (Rebaixamento) -->
+              <path d="M 519 56 L 560 56 L 560 154 L 525 154" fill="none" stroke="#EF4444" stroke-width="2.5" marker-end="url(#arr-red-ml)" />
+              <path d="M 519 154 L 560 154 L 560 252 L 525 252" fill="none" stroke="#EF4444" stroke-width="2.5" marker-end="url(#arr-red-ml)" />
+              <rect x="572" y="114" width="136" height="64" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="1.2" />
+              <text x="640" y="136" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="700">Estourou quantum</text>
+              <text x="640" y="153" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">↓ REBAIXAMENTO</text>
+              <text x="640" y="168" text-anchor="middle" fill="#FECACA" font-size="9.5">Desce de fila</text>
+
+              <!-- Seta verde subindo (Promoção / Ageing) -->
+              <path d="M 184 252 L 96 252 L 96 154 L 178 154" fill="none" stroke="#10B981" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-green-ml)" />
+              <path d="M 96 154 L 96 105 L 178 72" fill="none" stroke="#10B981" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-green-ml)" />
+              <rect x="14" y="166" width="144" height="58" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="1.2" />
+              <text x="86" y="187" text-anchor="middle" fill="#A7F3D0" font-size="10.5" font-weight="700">Esperou demais</text>
+              <text x="86" y="203" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">↑ PROMOÇÃO</text>
+              <text x="86" y="217" text-anchor="middle" fill="#6EE7B7" font-size="9.5">(Ageing contra starvation)</text>
+            </svg>
+          </div>
+
+          <div class="lg:col-span-4 space-y-3">
+            <div class="print-sub rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Cotas de CPU (Fila Multinível Simples)</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Quando há prioridade fixa entre filas, o 2º plano pode sofrer <span class="reveal-term">starvation</span>. A solução é reservar <span class="reveal-term">cotas de CPU</span> — ex.: <strong>80%</strong> para o 1º plano (interativo) e <strong>20%</strong> para o 2º plano (lote).
+              </p>
+            </div>
+            <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-300">5 Parâmetros do Projetista</div>
+              <ol class="text-xs text-slate-300 space-y-1 list-decimal list-inside">
+                <li>Número de filas</li>
+                <li>Algoritmo de cada fila</li>
+                <li>Critério de <span class="reveal-term">rebaixamento</span></li>
+                <li>Critério de <span class="reveal-term">promoção (upgrade)</span></li>
+                <li>Fila de entrada inicial</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.6 Mini-Simulador Interativo de Gantt -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-emerald-500/30 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="print-text-dark text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              Mini-Simulador Interativo de Gantt (Treino Prático)
+            </h3>
+            <p class="text-xs text-slate-400">
+              Tente calcular no papel antes de revelar. Compare as médias de espera e o tempo de resposta.
+            </p>
+          </div>
+          <button
+            id="btn-toggle-solution"
+            type="button"
+            class="no-print px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/20 cursor-pointer"
+          >
+            Mostrar Solução
+          </button>
+        </div>
+
+        <!-- Tabela fixa dos 4 processos + Seletor de Algoritmo -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-800/90 text-slate-300 uppercase font-mono text-[11px]">
+                <tr>
+                  <th class="px-4 py-2.5">Processo</th>
+                  <th class="px-4 py-2.5 text-center">Chegada</th>
+                  <th class="px-4 py-2.5 text-center">Burst (CPU)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 font-mono text-slate-200">
+                <tr>
+                  <td class="px-4 py-2 font-bold text-sky-400">P1</td>
+                  <td class="px-4 py-2 text-center">0</td>
+                  <td class="px-4 py-2 text-center">6</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-bold text-emerald-400">P2</td>
+                  <td class="px-4 py-2 text-center">1</td>
+                  <td class="px-4 py-2 text-center">3</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-bold text-purple-400">P3</td>
+                  <td class="px-4 py-2 text-center">2</td>
+                  <td class="px-4 py-2 text-center">8</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-bold text-amber-400">P4</td>
+                  <td class="px-4 py-2 text-center">4</td>
+                  <td class="px-4 py-2 text-center">2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Botões de algoritmo -->
+            <div class="no-print flex flex-wrap gap-2">
+              <button type="button" data-algo="fcfs" class="algo-tab px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+                FCFS
+              </button>
+              <button type="button" data-algo="sjf" class="algo-tab px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+                SJF (Não Preemptivo)
+              </button>
+              <button type="button" data-algo="rr" class="algo-tab px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+                Round Robin (Q = 2)
+              </button>
+            </div>
+
+            <!-- Placeholder quando solução está oculta -->
+            <div id="gantt-hidden-box" class="rounded-xl border border-dashed border-slate-700 bg-slate-900/50 p-6 text-center space-y-1.5">
+              <div class="text-sm font-semibold text-slate-300">Solução oculta para você tentar no papel primeiro</div>
+              <p class="text-xs text-slate-400">
+                Escolha o algoritmo acima, monte o Gantt de <span class="font-mono text-slate-200">t=0</span> até <span class="font-mono text-slate-200">t=19</span>, calcule a espera na ordem <span class="font-mono text-slate-200">P1, P2, P3, P4</span> e clique em <strong>Mostrar Solução</strong>.
+              </p>
+            </div>
+
+            <!-- Área da Solução Renderizada pelo JS -->
+            <div id="gantt-solution-box" class="hidden space-y-4">
+              <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span id="gantt-title" class="text-xs font-bold uppercase tracking-wider text-sky-300"></span>
+                  <span id="gantt-rule" class="text-[11px] text-slate-400"></span>
+                </div>
+
+                <!-- Diagrama de Gantt Dinâmico -->
+                <div class="overflow-x-auto pb-2">
+                  <div id="gantt-chart" class="min-w-[500px]"></div>
+                </div>
+              </div>
+
+              <!-- Tabela de Esperas (estritamente na ordem P1, P2, P3, P4) -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="gantt-waits"></div>
+
+              <!-- Resumo da Média e Comparativo -->
+              <div id="gantt-summary" class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEÇÃO 2 — CONCORRÊNCIA E IPC (Tanenbaum §2.3 + §6.1.2)                  -->
+    <!-- ======================================================================= -->
+    <section id="sec-concorrencia" class="space-y-8">
+      <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+        <span class="px-3 py-1 rounded-lg bg-purple-500/15 border border-purple-500/40 text-purple-300 font-mono font-bold text-sm">02</span>
+        <div>
+          <h2 class="print-text-dark text-xl sm:text-2xl font-extrabold text-white">Concorrência e Comunicação entre Processos (IPC)</h2>
+          <p class="text-xs text-slate-400">Tanenbaum &amp; Bos, §2.3 e §6.1.2 — Sincronização, Região Crítica, Locks e Bugs Clássicos</p>
+        </div>
+      </div>
+
+      <!-- 2.1 Condição de Corrida (SVG) + As 3 Questões do IPC -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 space-y-3">
+          <div>
+            <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-red-400">
+              Condição de Corrida (Race Condition) — Atualização Perdida
+            </h3>
+            <p class="text-xs text-slate-400">
+              Duas threads leem e modificam a mesma variável compartilhada sem sincronização: o resultado depende da ordem de execução.
+            </p>
+          </div>
+
+          <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-3">
+            <svg viewBox="0 0 720 265" class="w-full h-auto" role="img" aria-label="Diagrama de Condição de Corrida mostrando Thread A e Thread B lendo X igual a 10 e gravando 11">
+              <defs>
+                <marker id="arr-rc-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+                </marker>
+                <marker id="arr-rc-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#A855F7" />
+                </marker>
+                <marker id="arr-rc-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444" />
+                </marker>
+              </defs>
+
+              <!-- Cabeçalhos das 3 colunas -->
+              <rect x="20" y="12" width="185" height="32" rx="8" fill="#0C4A6E" stroke="#38BDF8" />
+              <text x="112" y="33" text-anchor="middle" fill="#E0F2FE" font-size="12" font-weight="800">Thread A</text>
+
+              <rect x="255" y="12" width="210" height="32" rx="8" fill="#1E293B" stroke="#F59E0B" />
+              <text x="360" y="33" text-anchor="middle" fill="#FDE68A" font-size="12" font-weight="800">Memória Compartilhada (X)</text>
+
+              <rect x="515" y="12" width="185" height="32" rx="8" fill="#3B0764" stroke="#A855F7" />
+              <text x="607" y="33" text-anchor="middle" fill="#E9D5FF" font-size="12" font-weight="800">Thread B</text>
+
+              <!-- Valor inicial X = 10 -->
+              <rect x="305" y="62" width="110" height="36" rx="8" fill="#0F172A" stroke="#F59E0B" stroke-width="1.5" />
+              <text x="360" y="85" text-anchor="middle" fill="#FCD34D" font-size="14" font-weight="800" font-family="JetBrains Mono, monospace">X = 10</text>
+
+              <!-- Passo 1: Thread A lê 10 -->
+              <line x1="305" y1="78" x2="212" y2="78" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr-rc-sky)" />
+              <rect x="20" y="60" width="185" height="36" rx="8" fill="#0F172A" stroke="#38BDF8" />
+              <text x="112" y="82" text-anchor="middle" fill="#E0F2FE" font-size="11.5" font-family="JetBrains Mono, monospace">1. Lê X → regA = 10</text>
+
+              <!-- Passo 2: Thread B lê 10 (antes de A gravar!) -->
+              <line x1="415" y1="86" x2="508" y2="108" stroke="#A855F7" stroke-width="2" marker-end="url(#arr-rc-purple)" />
+              <rect x="515" y="92" width="185" height="36" rx="8" fill="#0F172A" stroke="#A855F7" />
+              <text x="607" y="114" text-anchor="middle" fill="#E9D5FF" font-size="11.5" font-family="JetBrains Mono, monospace">2. Lê X → regB = 10</text>
+
+              <!-- Passo 3: Ambas somam +1 -->
+              <rect x="20" y="116" width="185" height="34" rx="8" fill="#1E293B" stroke="#334155" />
+              <text x="112" y="137" text-anchor="middle" fill="#CBD5E1" font-size="11" font-family="JetBrains Mono, monospace">3. regA = 10 + 1 = 11</text>
+
+              <rect x="515" y="144" width="185" height="34" rx="8" fill="#1E293B" stroke="#334155" />
+              <text x="607" y="165" text-anchor="middle" fill="#CBD5E1" font-size="11" font-family="JetBrains Mono, monospace">4. regB = 10 + 1 = 11</text>
+
+              <!-- Passo 4: Ambas gravam 11 -->
+              <line x1="205" y1="184" x2="298" y2="184" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr-rc-sky)" />
+              <rect x="20" y="166" width="185" height="34" rx="8" fill="#0F172A" stroke="#38BDF8" />
+              <text x="112" y="187" text-anchor="middle" fill="#7DD3FC" font-size="11" font-family="JetBrains Mono, monospace">5. Grava X ← 11</text>
+
+              <line x1="515" y1="210" x2="422" y2="210" stroke="#EF4444" stroke-width="2.2" marker-end="url(#arr-rc-red)" />
+              <rect x="515" y="192" width="185" height="34" rx="8" fill="#450A0A" stroke="#EF4444" />
+              <text x="607" y="213" text-anchor="middle" fill="#FCA5A5" font-size="11" font-family="JetBrains Mono, monospace">6. Sobrescreve X ← 11</text>
+
+              <!-- Resultado Final com erro -->
+              <rect x="265" y="165" width="190" height="84" rx="10" fill="#450A0A" stroke="#EF4444" stroke-width="2" />
+              <text x="360" y="190" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800" font-family="JetBrains Mono, monospace">Final: X = 11</text>
+              <text x="360" y="210" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="700">Esperado era 12!</text>
+              <text x="360" y="232" text-anchor="middle" fill="#FECACA" font-size="10.5">⚠ Atualização perdida</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- As 3 Questões Centrais do IPC -->
+        <div class="lg:col-span-4 print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-purple-400">
+              As 3 Questões Centrais do IPC (§2.3)
+            </h3>
+            <div class="space-y-2.5 text-xs text-slate-300">
+              <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3 flex gap-3">
+                <span class="font-mono font-bold text-purple-400">1.</span>
+                <div><strong class="text-white">Comunicação:</strong> como um processo <span class="reveal-term">passa informação</span> a outro (ex.: spool de impressão).</div>
+              </div>
+              <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3 flex gap-3">
+                <span class="font-mono font-bold text-purple-400">2.</span>
+                <div><strong class="text-white">Interferência:</strong> como garantir que processos não se atrapalhem nem <span class="reveal-term">corrompam dados compartilhados</span>.</div>
+              </div>
+              <div class="print-sub rounded-xl bg-slate-900 border border-slate-800 p-3 flex gap-3">
+                <span class="font-mono font-bold text-purple-400">3.</span>
+                <div><strong class="text-white">Sequenciamento:</strong> como manter a ordem correta quando há dependências e <span class="reveal-term">evitar bloqueio mútuo</span>.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-purple-500/10 border border-purple-500/30 p-3.5 text-xs text-slate-300 leading-relaxed">
+            <strong class="text-purple-300">Concorrência ≠ Paralelismo:</strong> concorrência é alternância no mesmo período (1 núcleo); paralelismo é execução realmente simultânea (vários núcleos ou externo via mensageria).
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.2 Região Crítica (SVG) + Comparação Espera Ocupada vs. Bloqueio -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 sm:p-6 space-y-5">
+        <div>
+          <h3 class="print-text-dark text-base font-bold text-white">
+            Região Crítica, Exclusão Mútua e o Custo da Espera
+          </h3>
+          <p class="text-xs text-slate-400">
+            Analogia da aula: o <strong class="text-slate-200">Mutex</strong> funciona como a "chave do banheiro" — apenas um processo entra na Região Crítica por vez.
+          </p>
+        </div>
+
+        <!-- SVG do Portão de Exclusão Mútua -->
+        <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-3">
+          <svg viewBox="0 0 760 155" class="w-full h-auto" role="img" aria-label="Diagrama da Região Crítica protegida por portão de Exclusão Mútua">
+            <defs>
+              <marker id="arr-rc-gate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+              </marker>
+            </defs>
+
+            <!-- Processos esperando do lado de fora -->
+            <rect x="18" y="24" width="160" height="44" rx="8" fill="#1E293B" stroke="#EF4444" stroke-dasharray="4 3" />
+            <text x="98" y="44" text-anchor="middle" fill="#FCA5A5" font-size="11.5" font-weight="700">Processo B</text>
+            <text x="98" y="59" text-anchor="middle" fill="#94A3B8" font-size="10">Bloqueado / Esperando</text>
+
+            <rect x="18" y="86" width="160" height="44" rx="8" fill="#1E293B" stroke="#EF4444" stroke-dasharray="4 3" />
+            <text x="98" y="106" text-anchor="middle" fill="#FCA5A5" font-size="11.5" font-weight="700">Processo C</text>
+            <text x="98" y="121" text-anchor="middle" fill="#94A3B8" font-size="10">Bloqueado / Esperando</text>
+
+            <!-- Portão de Exclusão Mútua -->
+            <rect x="215" y="18" width="150" height="118" rx="12" fill="#451A03" stroke="#F59E0B" stroke-width="2" />
+            <text x="290" y="44" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="800">PORTÃO / CHAVE</text>
+            <text x="290" y="64" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">Exclusão Mútua</text>
+            <text x="290" y="86" text-anchor="middle" fill="#FCD34D" font-size="10.5" font-family="JetBrains Mono, monospace">down() / lock()</text>
+            <rect x="245" y="100" width="90" height="22" rx="6" fill="#EF4444" />
+            <text x="290" y="115" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800">OCUPADO (0)</text>
+
+            <!-- Região Crítica -->
+            <rect x="405" y="18" width="215" height="118" rx="12" fill="#064E3B" stroke="#10B981" stroke-width="2" />
+            <text x="512" y="42" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="800">REGIÃO CRÍTICA (1 por vez)</text>
+            <rect x="428" y="54" width="168" height="42" rx="8" fill="#0F172A" stroke="#34D399" />
+            <text x="512" y="73" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Processo A (com a chave)</text>
+            <text x="512" y="88" text-anchor="middle" fill="#A7F3D0" font-size="10">Altera dado compartilhado</text>
+            <text x="512" y="118" text-anchor="middle" fill="#A7F3D0" font-size="10">Ninguém mais entra aqui</text>
+
+            <!-- Saída -->
+            <line x1="620" y1="77" x2="652" y2="77" stroke="#10B981" stroke-width="2.5" marker-end="url(#arr-rc-gate)" />
+            <rect x="658" y="47" width="88" height="60" rx="8" fill="#1E293B" stroke="#10B981" />
+            <text x="702" y="70" text-anchor="middle" fill="#6EE7B7" font-size="10.5" font-weight="700">Devolve</text>
+            <text x="702" y="86" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-family="JetBrains Mono, monospace">up() /</text>
+            <text x="702" y="99" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-family="JetBrains Mono, monospace">unlock()</text>
+          </svg>
+        </div>
+
+        <!-- Comparação em 2 colunas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="print-sub rounded-xl bg-red-500/5 border border-red-500/30 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-extrabold text-red-300">COM Espera Ocupada (Busy Waiting)</h4>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-red-500/20 text-red-200">QUEIMA CPU</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Enquanto o lock está ocupado, o processo fica preso em um laço apertado testando a trava sem produzir trabalho útil.
+            </p>
+            <ul class="text-xs text-slate-300 space-y-1.5 pt-1">
+              <li>• <strong class="text-white">Hardware:</strong> instruções atômicas <span class="reveal-term">TSL (Test-and-Set)</span> e <span class="reveal-term">XCHG</span>.</li>
+              <li>• <strong class="text-white">Software:</strong> <span class="reveal-term">Algoritmo de Peterson</span> — atenção: dispensa instrução especial de hardware, mas <strong class="text-red-300 underline">TAMBÉM usa espera ocupada</strong> (loop <code class="font-mono">while</code>)!</li>
+            </ul>
+          </div>
+
+          <div class="print-sub rounded-xl bg-emerald-500/5 border border-emerald-500/30 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-extrabold text-emerald-300">SEM Espera Ocupada (Bloqueio)</h4>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">PROCESSO DORME</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Se o recurso está ocupado, o processo é bloqueado (dorme) e libera a CPU para outros processos trabalharem.
+            </p>
+            <ul class="text-xs text-slate-300 space-y-1.5 pt-1">
+              <li>• <strong class="text-white">Sleep / Wakeup:</strong> bloqueia e acorda, mas exige atomicidade para evitar <em>lost wakeup</em>.</li>
+              <li>• <strong class="text-white">Semáforo:</strong> contador operado por <span class="reveal-term">down()</span> (adquire/decrementa) e <span class="reveal-term">up()</span> (libera/incrementa).</li>
+              <li>• <strong class="text-white">Mutex:</strong> trava binária (livre/ocupado), equivalente a um <span class="reveal-term">semáforo inicializado em 1</span>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.3 Dois Bugs Clássicos lado a lado (SVG) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Bug 1: Inversão de Prioridade (Versão correta do Tanenbaum) -->
+        <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 space-y-3">
+          <div>
+            <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-amber-400">
+              Bug Clássico 1: Inversão de Prioridade (Tanenbaum)
+            </h3>
+            <p class="text-xs text-slate-400">
+              Por que espera ocupada + prioridades fixas pode travar o sistema em loop infinito.
+            </p>
+          </div>
+
+          <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-3">
+            <svg viewBox="0 0 520 270" class="w-full h-auto" role="img" aria-label="Diagrama da Inversão de Prioridade entre processo L de baixa prioridade e processo H de alta prioridade">
+              <defs>
+                <marker id="arr-inv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8" />
+                </marker>
+                <marker id="arr-inv-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444" />
+                </marker>
+              </defs>
+
+              <!-- Passo 1 -->
+              <rect x="20" y="14" width="480" height="44" rx="8" fill="#1E293B" stroke="#38BDF8" />
+              <text x="36" y="34" fill="#38BDF8" font-size="11" font-weight="800">1.</text>
+              <text x="56" y="34" fill="#F1F5F9" font-size="11.5" font-weight="700">L (baixa prioridade) entra na Região Crítica</text>
+              <text x="56" y="49" fill="#94A3B8" font-size="10">L segura o lock e começa a manipular o recurso compartilhado.</text>
+
+              <line x1="260" y1="58" x2="260" y2="74" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr-inv)" />
+
+              <!-- Passo 2 -->
+              <rect x="20" y="78" width="480" height="44" rx="8" fill="#1E293B" stroke="#F59E0B" />
+              <text x="36" y="98" fill="#F59E0B" font-size="11" font-weight="800">2.</text>
+              <text x="56" y="98" fill="#F1F5F9" font-size="11.5" font-weight="700">H (alta prioridade) fica pronto e PREEMPTA L</text>
+              <text x="56" y="113" fill="#FDE68A" font-size="10">O escalonador tira a CPU de L e entrega imediatamente para H.</text>
+
+              <line x1="260" y1="122" x2="260" y2="138" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr-inv)" />
+
+              <!-- Passo 3 -->
+              <rect x="20" y="142" width="480" height="44" rx="8" fill="#1E293B" stroke="#A855F7" />
+              <text x="36" y="162" fill="#C084FC" font-size="11" font-weight="800">3.</text>
+              <text x="56" y="162" fill="#F1F5F9" font-size="11.5" font-weight="700">H entra em espera ocupada esperando L liberar</text>
+              <text x="56" y="177" fill="#CBD5E1" font-size="10">H precisa da mesma Região Crítica e fica rodando em loop testando o lock.</text>
+
+              <line x1="260" y1="186" x2="260" y2="202" stroke="#EF4444" stroke-width="2" marker-end="url(#arr-inv-red)" />
+
+              <!-- Passo 4 -->
+              <rect x="20" y="206" width="480" height="50" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="2" />
+              <text x="36" y="227" fill="#FCA5A5" font-size="11" font-weight="800">4.</text>
+              <text x="56" y="227" fill="#FFFFFF" font-size="11.5" font-weight="800">LOOP INFINITO: L nunca mais é escalonado!</text>
+              <text x="56" y="244" fill="#FECACA" font-size="10">Como H tem prioridade maior e segue ativo na CPU, L nunca volta para sair da RC.</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Bug 2: Lost Wakeup (Produtor-Consumidor) -->
+        <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 space-y-3">
+          <div>
+            <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-purple-400">
+              Bug Clássico 2: Lost Wakeup (Produtor-Consumidor)
+            </h3>
+            <p class="text-xs text-slate-400">
+              Por que testar <code class="font-mono text-slate-200">count == 0</code> e chamar <code class="font-mono text-slate-200">sleep()</code> separados gera perda de sinal.
+            </p>
+          </div>
+
+          <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-3">
+            <svg viewBox="0 0 520 270" class="w-full h-auto" role="img" aria-label="Diagrama do problema de Lost Wakeup entre Consumidor e Produtor">
+              <defs>
+                <marker id="arr-lw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8" />
+                </marker>
+                <marker id="arr-lw-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444" />
+                </marker>
+              </defs>
+
+              <!-- Passo 1 -->
+              <rect x="20" y="14" width="480" height="44" rx="8" fill="#1E293B" stroke="#38BDF8" />
+              <text x="36" y="34" fill="#38BDF8" font-size="11" font-weight="800">1.</text>
+              <text x="56" y="34" fill="#F1F5F9" font-size="11.5" font-weight="700">Consumidor lê count == 0 (buffer vazio)</text>
+              <text x="56" y="49" fill="#94A3B8" font-size="10">Decide que vai dormir, MAS sofre troca de contexto antes de executar sleep().</text>
+
+              <line x1="260" y1="58" x2="260" y2="74" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr-lw)" />
+
+              <!-- Passo 2 -->
+              <rect x="20" y="78" width="480" height="44" rx="8" fill="#1E293B" stroke="#10B981" />
+              <text x="36" y="98" fill="#34D399" font-size="11" font-weight="800">2.</text>
+              <text x="56" y="98" fill="#F1F5F9" font-size="11.5" font-weight="700">Produtor insere item (count ← 1) e chama wakeup()</text>
+              <text x="56" y="113" fill="#A7F3D0" font-size="10">Como count era 0 → 1, o Produtor envia o sinal para acordar o Consumidor.</text>
+
+              <line x1="260" y1="122" x2="260" y2="138" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr-lw)" />
+
+              <!-- Passo 3 -->
+              <rect x="20" y="142" width="480" height="44" rx="8" fill="#1E293B" stroke="#F59E0B" />
+              <text x="36" y="162" fill="#FBBF24" font-size="11" font-weight="800">3.</text>
+              <text x="56" y="162" fill="#F1F5F9" font-size="11.5" font-weight="700">Sinal de wakeup() SE PERDE no vazio</text>
+              <text x="56" y="177" fill="#FDE68A" font-size="10">O Consumidor ainda não estava dormindo — o aviso é descartado pelo SO.</text>
+
+              <line x1="260" y1="186" x2="260" y2="202" stroke="#EF4444" stroke-width="2" marker-end="url(#arr-lw-red)" />
+
+              <!-- Passo 4 -->
+              <rect x="20" y="206" width="480" height="50" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="2" />
+              <text x="36" y="227" fill="#FCA5A5" font-size="11" font-weight="800">4.</text>
+              <text x="56" y="227" fill="#FFFFFF" font-size="11.5" font-weight="800">Consumidor volta e chama sleep() com buffer cheio!</text>
+              <text x="56" y="244" fill="#FECACA" font-size="10">Causa: checagem e bloqueio precisam ser uma única operação ATÔMICA (semáforo).</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEÇÃO 3 — IMPASSES / DEADLOCKS (Tanenbaum §6.1–6.6)                     -->
+    <!-- ======================================================================= -->
+    <section id="sec-impasses" class="space-y-8">
+      <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+        <span class="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono font-bold text-sm">03</span>
+        <div>
+          <h2 class="print-text-dark text-xl sm:text-2xl font-extrabold text-white">Impasses (Deadlocks)</h2>
+          <p class="text-xs text-slate-400">Tanenbaum &amp; Bos, Cap. 6 (§6.1–6.6) — Condições de Coffman, Grafo de Holt e as 4 Estratégias</p>
+        </div>
+      </div>
+
+      <!-- Definição formal curta -->
+      <div class="print-card rounded-2xl bg-slate-900/90 border-l-4 border-amber-400 border-y border-r border-slate-800 p-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <strong class="text-amber-300">Definição Formal (§6.2):</strong> "Um conjunto de processos estará em situação de impasse se <span class="reveal-term">cada processo no conjunto estiver esperando por um evento que apenas outro processo no conjunto pode causar</span>."
+      </div>
+
+      <!-- 3.1 Esquema Interativo: Os 4 Pilares de Coffman (1971) -->
+      <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="print-text-dark text-base font-bold text-white">
+              Os 4 Pilares de Coffman (1971) — Laboratório de Prevenção
+            </h3>
+            <p class="text-xs text-slate-400">
+              <strong>TODAS as 4 condições</strong> precisam ocorrer juntas. Clique em qualquer pilar abaixo para quebrá-lo e ver o efeito estrutural:
+            </p>
+          </div>
+          <button
+            id="btn-reset-pillars"
+            type="button"
+            class="no-print px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer"
+          >
+            Restaurar todos os pilares
+          </button>
+        </div>
+
+        <!-- Teto do Templo (muda de cor e texto dinamicamente) -->
+        <div
+          id="coffman-roof"
+          class="rounded-2xl border-2 border-red-500/70 bg-gradient-to-r from-red-950/90 via-red-900/70 to-red-950/90 p-4 text-center transition-all duration-300 shadow-lg shadow-red-950/40"
+        >
+          <div id="coffman-roof-badge" class="text-[11px] font-mono uppercase tracking-widest text-red-300 font-bold">
+            4 de 4 condições ativas
+          </div>
+          <div id="coffman-roof-title" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">
+            ⚠ IMPASSE (DEADLOCK) POSSÍVEL
+          </div>
+        </div>
+
+        <!-- 4 Pilares Clicáveis -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="coffman-pillars">
+          <!-- Pilar 1 -->
+          <button
+            type="button"
+            data-pillar="0"
+            class="pillar-card text-left rounded-2xl p-4 border-2 border-amber-500/50 bg-slate-900 hover:bg-slate-800/90 transition-all cursor-pointer flex flex-col justify-between gap-3"
+          >
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-amber-400">PILAR 1</span>
+                <span class="pillar-status text-[10px] font-mono px-2 py-0.5 rounded bg-red-500/20 text-red-300">ATIVA</span>
+              </div>
+              <h4 class="font-extrabold text-white text-sm">Exclusão Mútua</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Cada recurso está associado a apenas um processo por vez (ex.: impressora ou gravador).
+              </p>
+            </div>
+            <div class="no-print text-[11px] font-semibold text-sky-400">Clique para quebrar condição →</div>
+          </button>
+
+          <!-- Pilar 2 -->
+          <button
+            type="button"
+            data-pillar="1"
+            class="pillar-card text-left rounded-2xl p-4 border-2 border-amber-500/50 bg-slate-900 hover:bg-slate-800/90 transition-all cursor-pointer flex flex-col justify-between gap-3"
+          >
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-amber-400">PILAR 2</span>
+                <span class="pillar-status text-[10px] font-mono px-2 py-0.5 rounded bg-red-500/20 text-red-300">ATIVA</span>
+              </div>
+              <h4 class="font-extrabold text-white text-sm">Posse e Espera</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Um processo que já detém recursos concedidos pode solicitar novos recursos e ficar esperando.
+              </p>
+            </div>
+            <div class="no-print text-[11px] font-semibold text-sky-400">Clique para quebrar condição →</div>
+          </button>
+
+          <!-- Pilar 3 -->
+          <button
+            type="button"
+            data-pillar="2"
+            class="pillar-card text-left rounded-2xl p-4 border-2 border-amber-500/50 bg-slate-900 hover:bg-slate-800/90 transition-all cursor-pointer flex flex-col justify-between gap-3"
+          >
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-amber-400">PILAR 3</span>
+                <span class="pillar-status text-[10px] font-mono px-2 py-0.5 rounded bg-red-500/20 text-red-300">ATIVA</span>
+              </div>
+              <h4 class="font-extrabold text-white text-sm">Não Preempção</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                O recurso não pode ser tomado à força (ex.: gravador de DVD se perde; update de BD fica inconsistente).
+              </p>
+            </div>
+            <div class="no-print text-[11px] font-semibold text-sky-400">Clique para quebrar condição →</div>
+          </button>
+
+          <!-- Pilar 4 -->
+          <button
+            type="button"
+            data-pillar="3"
+            class="pillar-card text-left rounded-2xl p-4 border-2 border-amber-500/50 bg-slate-900 hover:bg-slate-800/90 transition-all cursor-pointer flex flex-col justify-between gap-3"
+          >
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-amber-400">PILAR 4</span>
+                <span class="pillar-status text-[10px] font-mono px-2 py-0.5 rounded bg-red-500/20 text-red-300">ATIVA</span>
+              </div>
+              <h4 class="font-extrabold text-white text-sm">Espera Circular</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Cadeia fechada de 2+ processos onde cada um espera recurso retido pelo próximo (ex.: Jantar dos Filósofos).
+              </p>
+            </div>
+            <div class="no-print text-[11px] font-semibold text-sky-400">Clique para quebrar condição →</div>
+          </button>
+        </div>
+
+        <!-- Painel explicativo dinâmico de como o SO quebra as condições selecionadas -->
+        <div id="coffman-feedback" class="print-sub rounded-xl bg-slate-900/90 border border-slate-800 p-4 text-xs text-slate-300 leading-relaxed">
+          <strong class="text-amber-300">Estado atual:</strong> todas as 4 condições estão presentes. Clique em um ou mais pilares acima para ver como a <strong>Prevenção (§6.6 — Havender)</strong> elimina aquela condição na prática.
+        </div>
+      </div>
+
+      <!-- 3.2 Grafo de Holt (1972) + Jantar dos Filósofos (lado a lado) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Grafo de Alocação de Recursos (Holt) -->
+        <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 space-y-3">
+          <div>
+            <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-sky-400">
+              Grafo de Alocação de Recursos (Holt, 1972)
+            </h3>
+            <p class="text-xs text-slate-400">
+              O sentido da seta muda tudo: <span class="reveal-term">um ciclo no grafo significa impasse</span>.
+            </p>
+          </div>
+
+          <!-- Legenda cristalina -->
+          <div class="flex flex-wrap gap-3 text-[11px] text-slate-300 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-sky-400 inline-block"></span> Processo</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border-2 border-amber-400 inline-block"></span> Recurso</span>
+            <span class="flex items-center gap-1.5"><span class="font-mono font-bold text-emerald-400">R → P</span> Concedido</span>
+            <span class="flex items-center gap-1.5"><span class="font-mono font-bold text-red-400">P → R</span> Esperando</span>
+          </div>
+
+          <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-3">
+            <svg viewBox="0 0 480 250" class="w-full h-auto" role="img" aria-label="Grafo de Alocação de Recursos de Holt mostrando ciclo C-T-D-U-C">
+              <defs>
+                <marker id="arr-holt-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+                </marker>
+                <marker id="arr-holt-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444" />
+                </marker>
+              </defs>
+
+              <!-- Halo central de ciclo -->
+              <rect x="165" y="95" width="150" height="54" rx="10" fill="#450A0A" stroke="#EF4444" stroke-dasharray="4 3" />
+              <text x="240" y="118" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="800">CICLO FECHADO</text>
+              <text x="240" y="136" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="JetBrains Mono, monospace">C → T → D → U → C</text>
+
+              <!-- Nós: Processo C (topo-esq), Recurso T (topo-dir), Processo D (baixo-dir), Recurso U (baixo-esq) -->
+              <!-- Processo C -->
+              <circle cx="95" cy="60" r="28" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2.5" />
+              <text x="95" y="57" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">C</text>
+              <text x="95" y="72" text-anchor="middle" fill="#BAE6FD" font-size="9">Processo</text>
+
+              <!-- Recurso T -->
+              <rect x="357" y="34" width="56" height="52" rx="8" fill="#451A03" stroke="#F59E0B" stroke-width="2.5" />
+              <text x="385" y="58" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">T</text>
+              <text x="385" y="74" text-anchor="middle" fill="#FDE68A" font-size="9">Recurso</text>
+
+              <!-- Processo D -->
+              <circle cx="385" cy="190" r="28" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2.5" />
+              <text x="385" y="187" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">D</text>
+              <text x="385" y="202" text-anchor="middle" fill="#BAE6FD" font-size="9">Processo</text>
+
+              <!-- Recurso U -->
+              <rect x="67" y="164" width="56" height="52" rx="8" fill="#451A03" stroke="#F59E0B" stroke-width="2.5" />
+              <text x="95" y="188" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">U</text>
+              <text x="95" y="204" text-anchor="middle" fill="#FDE68A" font-size="9">Recurso</text>
+
+              <!-- Seta C -> T (C espera T) -->
+              <line x1="125" y1="60" x2="350" y2="60" stroke="#EF4444" stroke-width="2.5" marker-end="url(#arr-holt-red)" />
+              <text x="240" y="50" text-anchor="middle" fill="#FCA5A5" font-size="10.5" font-weight="700">C espera T</text>
+
+              <!-- Seta T -> D (T concedido a D) -->
+              <line x1="385" y1="88" x2="385" y2="155" stroke="#10B981" stroke-width="2.5" marker-end="url(#arr-holt-green)" />
+              <text x="433" y="126" text-anchor="middle" fill="#6EE7B7" font-size="10" font-weight="700">Concedido</text>
+
+              <!-- Seta D -> U (D espera U) -->
+              <line x1="355" y1="190" x2="130" y2="190" stroke="#EF4444" stroke-width="2.5" marker-end="url(#arr-holt-red)" />
+              <text x="240" y="210" text-anchor="middle" fill="#FCA5A5" font-size="10.5" font-weight="700">D espera U</text>
+
+              <!-- Seta U -> C (U concedido a C) -->
+              <line x1="95" y1="162" x2="95" y2="95" stroke="#10B981" stroke-width="2.5" marker-end="url(#arr-holt-green)" />
+              <text x="48" y="126" text-anchor="middle" fill="#6EE7B7" font-size="10" font-weight="700">Concedido</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Jantar dos Filósofos -->
+        <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 space-y-3">
+          <div>
+            <h3 class="print-text-dark text-sm font-bold uppercase tracking-wider text-amber-400">
+              Alegoria Clássica: Jantar dos Filósofos
+            </h3>
+            <p class="text-xs text-slate-400">
+              5 filósofos precisam de 2 garfos para comer. Se todos pegam o da direita simultaneamente, ninguém come.
+            </p>
+          </div>
+
+          <div class="svg-stage rounded-xl bg-[#0B1120] border border-slate-800 p-3">
+            <svg viewBox="0 0 480 286" class="w-full h-auto" role="img" aria-label="Diagrama do Jantar dos Filósofos com 5 filósofos e 5 garfos em espera circular">
+              <defs>
+                <marker id="arr-phil-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+                </marker>
+                <marker id="arr-phil-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444" />
+                </marker>
+              </defs>
+
+              <!-- Mesa circular -->
+              <circle cx="240" cy="145" r="76" fill="#1E293B" stroke="#475569" stroke-width="2" />
+              <text x="240" y="139" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="800">ESPERA</text>
+              <text x="240" y="155" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="800">CIRCULAR</text>
+              <text x="240" y="172" text-anchor="middle" fill="#94A3B8" font-size="9.5">5 processos / 5 garfos</text>
+
+              <!-- 5 Filósofos em círculo (raio 112 em torno de 240,145) -->
+              <!-- F1 (topo): (240, 33) -->
+              <circle cx="240" cy="33" r="21" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2" />
+              <text x="240" y="37" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800">F1</text>
+
+              <!-- F2 (dir-sup): (347, 110) -->
+              <circle cx="347" cy="110" r="21" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2" />
+              <text x="347" y="114" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800">F2</text>
+
+              <!-- F3 (dir-inf): (306, 236) -->
+              <circle cx="306" cy="236" r="21" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2" />
+              <text x="306" y="240" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800">F3</text>
+
+              <!-- F4 (esq-inf): (174, 236) -->
+              <circle cx="174" cy="236" r="21" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2" />
+              <text x="174" y="240" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800">F4</text>
+
+              <!-- F5 (esq-sup): (133, 110) -->
+              <circle cx="133" cy="110" r="21" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2" />
+              <text x="133" y="114" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800">F5</text>
+
+              <!-- 5 Garfos alternados (quadrados âmbar) -->
+              <!-- G1 (entre F1 e F2): (304, 58) -->
+              <rect x="291" y="45" width="26" height="26" rx="5" fill="#451A03" stroke="#F59E0B" stroke-width="1.8" />
+              <text x="304" y="62" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="800">G1</text>
+
+              <!-- G2 (entre F2 e F3): (336, 178) -->
+              <rect x="323" y="165" width="26" height="26" rx="5" fill="#451A03" stroke="#F59E0B" stroke-width="1.8" />
+              <text x="336" y="182" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="800">G2</text>
+
+              <!-- G3 (entre F3 e F4): (240, 245) -->
+              <rect x="227" y="232" width="26" height="26" rx="5" fill="#451A03" stroke="#F59E0B" stroke-width="1.8" />
+              <text x="240" y="249" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="800">G3</text>
+
+              <!-- G4 (entre F4 e F5): (144, 178) -->
+              <rect x="131" y="165" width="26" height="26" rx="5" fill="#451A03" stroke="#F59E0B" stroke-width="1.8" />
+              <text x="144" y="182" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="800">G4</text>
+
+              <!-- G5 (entre F5 e F1): (176, 58) -->
+              <rect x="163" y="45" width="26" height="26" rx="5" fill="#451A03" stroke="#F59E0B" stroke-width="1.8" />
+              <text x="176" y="62" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="800">G5</text>
+
+              <!-- Setas: Verde = segura (sentido horário: G5->F1, G1->F2, G2->F3, G3->F4, G4->F5) -->
+              <line x1="191" y1="51" x2="217" y2="40" stroke="#10B981" stroke-width="2" marker-end="url(#arr-phil-green)" />
+              <line x1="316" y1="73" x2="332" y2="91" stroke="#10B981" stroke-width="2" marker-end="url(#arr-phil-green)" />
+              <line x1="329" y1="193" x2="318" y2="215" stroke="#10B981" stroke-width="2" marker-end="url(#arr-phil-green)" />
+              <line x1="224" y1="244" x2="198" y2="241" stroke="#10B981" stroke-width="2" marker-end="url(#arr-phil-green)" />
+              <line x1="140" y1="162" x2="136" y2="135" stroke="#10B981" stroke-width="2" marker-end="url(#arr-phil-green)" />
+
+              <!-- Setas: Vermelha = espera o próximo garfo -->
+              <line x1="261" y1="40" x2="288" y2="51" stroke="#EF4444" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arr-phil-red)" />
+              <line x1="344" y1="133" x2="340" y2="161" stroke="#EF4444" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arr-phil-red)" />
+              <line x1="284" y1="241" x2="257" y2="244" stroke="#EF4444" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arr-phil-red)" />
+              <line x1="161" y1="216" x2="150" y2="194" stroke="#EF4444" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arr-phil-red)" />
+              <line x1="147" y1="92" x2="162" y2="73" stroke="#EF4444" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arr-phil-red)" />
+
+              <!-- Legenda de rodapé no SVG -->
+              <text x="240" y="278" text-anchor="middle" fill="#CBD5E1" font-size="10">
+                Verde: garfo retido (posse)   •   Vermelho tracejado: aguardando 2º garfo (espera)
+              </text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.3 Matriz Visual das 4 Estratégias contra Impasses -->
+      <div class="space-y-4">
+        <h3 class="print-text-dark text-base font-bold text-white">
+          As 4 Estratégias do SO contra Impasses
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- Estratégia 1: Avestruz -->
+          <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="font-extrabold text-slate-200 text-sm">1. Avestruz</h4>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">§6.3</span>
+              </div>
+              <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
+                <p><strong class="text-white">O que faz:</strong> ignora o problema ("enfia a cabeça na areia") e suspende o processo.</p>
+                <p><strong class="text-white">Garantia:</strong> <span class="reveal-term">nenhuma</span>.</p>
+                <p><strong class="text-white">Custo:</strong> <span class="reveal-term">zero de overhead</span> (pragmático quando impasses ocorrem raramente frente a falhas de hardware).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Estratégia 2: Detecção e Recuperação -->
+          <div class="print-card rounded-2xl bg-[#111827] border border-slate-800 p-5 flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="font-extrabold text-sky-300 text-sm">2. Detecção &amp; Recuperação</h4>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">§6.4</span>
+              </div>
+              <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
+                <p><strong class="text-white">O que faz:</strong> deixa ocorrer, verifica <span class="reveal-term">tabela de estado / ciclos</span> e recupera (rollback ou encerramento).</p>
+                <p><strong class="text-white">Garantia:</strong> identifica e destrava após o fato.</p>
+                <p><strong class="text-white">Custo:</strong> monitoramento contínuo e <span class="reveal-term">perda de trabalho (rollback)</span>.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Estratégia 3: Evitação (Banqueiro) -->
+          <div class="print-card rounded-2xl bg-[#111827] border border-purple-500/40 p-5 flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="font-extrabold text-purple-300 text-sm">3. Evitação (Banqueiro)</h4>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-purple-500/15 text-purple-300">§6.5</span>
+              </div>
+              <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
+                <p><strong class="text-white">O que faz:</strong> decide <span class="reveal-term">dinamicamente</span> a cada pedido — só concede se mantiver <span class="reveal-term">Estado Seguro</span>.</p>
+                <p><strong class="text-white">Garantia:</strong> o sistema nunca entra em deadlock.</p>
+                <p><strong class="text-white">Custo:</strong> exige saber previamente o <span class="reveal-term">máximo de recursos</span> que cada processo pedirá.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Estratégia 4: Prevenção (Havender) -->
+          <div class="print-card rounded-2xl bg-[#111827] border border-emerald-500/40 p-5 flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="font-extrabold text-emerald-300 text-sm">4. Prevenção (Havender)</h4>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">§6.6</span>
+              </div>
+              <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
+                <p><strong class="text-white">O que faz:</strong> elimina <span class="reveal-term">estruturalmente</span> pelo menos uma das 4 condições de Coffman.</p>
+                <p><strong class="text-white">Garantia:</strong> impasse se torna estruturalmente impossível.</p>
+                <p><strong class="text-white">Custo:</strong> impõe <span class="reveal-term">restrições rígidas</span> ao uso dos recursos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Destaque final de distinção -->
+        <div class="print-card rounded-2xl bg-gradient-to-r from-purple-950/60 via-slate-900 to-emerald-950/60 border border-slate-700 p-4 text-center">
+          <p class="text-xs sm:text-sm font-bold text-white">
+            <span class="text-purple-300">Evitar</span> (decisão <span class="reveal-term">dinâmica</span> a cada pedido — Algoritmo do Banqueiro)
+            <span class="mx-2 text-amber-400 font-mono text-base">≠</span>
+            <span class="text-emerald-300">Prevenir</span> (regra <span class="reveal-term">estrutural fixa</span> — quebra uma condição de Coffman)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rodapé discreto -->
+    <footer class="border-t border-slate-800 pt-6 pb-8 text-center text-xs text-slate-500">
+      Guia Visual de Revisão • Sistemas Operacionais — Bloco 1 (IFSP ADS) • Baseado em Tanenbaum &amp; Bos (4ª ed.)
+    </footer>
+  </main>
+
+  <!-- ==================== SCRIPTS INTERATIVOS (VANILLA JS) ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. MODO REVISÃO ATIVA (Blur clicável nos termos-chave) + IMPRESSÃO
+       * ------------------------------------------------------------------- */
+      const btnActiveReview = document.getElementById('btn-active-review');
+      const reviewDot = document.getElementById('review-dot');
+      const reviewBanner = document.getElementById('review-banner');
+      const btnRevealAll = document.getElementById('btn-reveal-all');
+      const btnPrint = document.getElementById('btn-print');
+      const revealTerms = document.querySelectorAll('.reveal-term');
+
+      let isActiveReview = false;
+
+      btnActiveReview.addEventListener('click', () => {
+        isActiveReview = !isActiveReview;
+        document.body.classList.toggle('active-review', isActiveReview);
+        btnActiveReview.setAttribute('aria-pressed', String(isActiveReview));
+        reviewBanner.classList.toggle('hidden', !isActiveReview);
+
+        if (isActiveReview) {
+          reviewDot.classList.remove('bg-slate-500');
+          reviewDot.classList.add('bg-emerald-400', 'shadow-[0_0_8px_#34D399]');
+          // Ao ligar o modo, borra todos novamente para recomeçar o treino
+          revealTerms.forEach((el) => el.classList.remove('revealed'));
+        } else {
+          reviewDot.classList.remove('bg-emerald-400', 'shadow-[0_0_8px_#34D399]');
+          reviewDot.classList.add('bg-slate-500');
+          revealTerms.forEach((el) => el.classList.remove('revealed'));
+        }
+      });
+
+      // Delegação de clique nos termos borrados
+      document.addEventListener('click', (event) => {
+        if (!isActiveReview) return;
+        const term = event.target.closest('.reveal-term');
+        if (term) {
+          term.classList.toggle('revealed');
+        }
+      });
+
+      btnRevealAll.addEventListener('click', () => {
+        revealTerms.forEach((el) => el.classList.add('revealed'));
+      });
+
+      btnPrint.addEventListener('click', () => {
+        window.print();
+      });
+
+      /* -------------------------------------------------------------------
+       * 2. LABORATÓRIO DE QUANTUM (Round Robin — Processo com Burst = 10)
+       * ------------------------------------------------------------------- */
+      const BURST_TOTAL = 10;
+      const quantumSlider = document.getElementById('quantum-slider');
+      const quantumValueEl = document.getElementById('quantum-value');
+      const quantumSlicesEl = document.getElementById('quantum-slices');
+      const quantumChunksEl = document.getElementById('quantum-chunks');
+      const quantumSwitchesEl = document.getElementById('quantum-switches');
+      const quantumTradeoffEl = document.getElementById('quantum-tradeoff');
+      const presetBtns = document.querySelectorAll('.preset-q');
+
+      function renderQuantumLab(q) {
+        const quantum = Math.max(1, Math.min(12, Number(q)));
+        quantumValueEl.textContent = quantum;
+        quantumSlider.value = quantum;
+
+        const chunks = [];
+        let remaining = BURST_TOTAL;
+        while (remaining > 0) {
+          const slice = Math.min(quantum, remaining);
+          chunks.push(slice);
+          remaining -= slice;
+        }
+
+        const switches = Math.max(0, chunks.length - 1);
+        quantumChunksEl.textContent = chunks.length;
+        quantumSwitchesEl.textContent = switches;
+
+        // Renderiza fatias proporcionais na barra
+        quantumSlicesEl.innerHTML = '';
+        chunks.forEach((size, idx) => {
+          const widthPct = (size / BURST_TOTAL) * 100;
+          const div = document.createElement('div');
+          div.style.width = `${widthPct}%`;
+          div.className =
+            'h-full rounded-md bg-gradient-to-b from-sky-500 to-blue-600 text-white font-mono text-[11px] font-bold flex items-center justify-center transition-all duration-200 overflow-hidden';
+          div.title = `Fatia ${idx + 1}: ${size} u.t.`;
+          div.textContent = size >= 2 ? `${size}ms` : `${size}`;
+          quantumSlicesEl.appendChild(div);
+        });
+
+        // Classificação do trade-off
+        if (quantum <= 2) {
+          quantumTradeoffEl.textContent = 'Alto overhead (trocas demais)';
+          quantumTradeoffEl.className = 'text-xs font-bold text-red-400 mt-0.5';
+        } else if (quantum >= 10) {
+          quantumTradeoffEl.textContent = '≈ FCFS (sem preempção)';
+          quantumTradeoffEl.className = 'text-xs font-bold text-amber-400 mt-0.5';
+        } else {
+          quantumTradeoffEl.textContent = 'Compromisso equilibrado';
+          quantumTradeoffEl.className = 'text-xs font-bold text-emerald-400 mt-0.5';
+        }
+      }
+
+      quantumSlider.addEventListener('input', (e) => renderQuantumLab(e.target.value));
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => renderQuantumLab(btn.dataset.presetQ));
+      });
+      renderQuantumLab(6);
+
+      /* -------------------------------------------------------------------
+       * 3. MINI-SIMULADOR INTERATIVO DE GANTT (FCFS, SJF Não Preempt., RR Q=2)
+       * ------------------------------------------------------------------- */
+      const PROCESSES = [
+        { id: 'P1', arrival: 0, burst: 6, color: 'bg-sky-500/85', text: 'text-sky-300', border: 'border-sky-500/40' },
+        { id: 'P2', arrival: 1, burst: 3, color: 'bg-emerald-500/85', text: 'text-emerald-300', border: 'border-emerald-500/40' },
+        { id: 'P3', arrival: 2, burst: 8, color: 'bg-purple-500/85', text: 'text-purple-300', border: 'border-purple-500/40' },
+        { id: 'P4', arrival: 4, burst: 2, color: 'bg-amber-500/85', text: 'text-amber-300', border: 'border-amber-500/40' },
+      ];
+
+      function computeFCFS() {
+        let t = 0;
+        const timeline = [];
+        const stats = {};
+        const sorted = [...PROCESSES].sort((a, b) => a.arrival - b.arrival);
+
+        sorted.forEach((p) => {
+          if (t < p.arrival) t = p.arrival;
+          const start = t;
+          const end = t + p.burst;
+          timeline.push({ id: p.id, start, end, color: p.color });
+          stats[p.id] = {
+            wait: start - p.arrival,
+            response: start - p.arrival,
+            detail: `${start} − ${p.arrival} = ${start - p.arrival}`,
+          };
+          t = end;
+        });
+
+        return {
+          title: 'FCFS — Ordem de Chegada (Não Preemptivo)',
+          rule: 'Atende P1 → P2 → P3 → P4 sem interrupções.',
+          timeline,
+          stats,
+          totalTime: t,
+        };
+      }
+
+      function computeSJF() {
+        let t = 0;
+        const timeline = [];
+        const stats = {};
+        const remaining = [...PROCESSES];
+
+        while (remaining.length > 0) {
+          const available = remaining.filter((p) => p.arrival <= t);
+          if (available.length === 0) {
+            t = Math.min(...remaining.map((p) => p.arrival));
+            continue;
+          }
+          // Menor burst; desempate por ordem de chegada
+          available.sort((a, b) => a.burst - b.burst || a.arrival - b.arrival);
+          const chosen = available[0];
+          const start = t;
+          const end = t + chosen.burst;
+          timeline.push({ id: chosen.id, start, end, color: chosen.color });
+          stats[chosen.id] = {
+            wait: start - chosen.arrival,
+            response: start - chosen.arrival,
+            detail: `${start} − ${chosen.arrival} = ${start - chosen.arrival}`,
+          };
+          t = end;
+          const idx = remaining.findIndex((p) => p.id === chosen.id);
+          remaining.splice(idx, 1);
+        }
+
+        return {
+          title: 'SJF — Shortest Job First (Não Preemptivo)',
+          rule: 'Em t=0 só há P1. Em t=6, entre P2(3), P3(8) e P4(2), escolhe P4 → P2 → P3.',
+          timeline,
+          stats,
+          totalTime: t,
+        };
+      }
+
+      function computeRR(quantum = 2) {
+        let t = 0;
+        const timeline = [];
+        const rem = {};
+        const firstStart = {};
+        const segments = {};
+        PROCESSES.forEach((p) => {
+          rem[p.id] = p.burst;
+          segments[p.id] = [];
+        });
+
+        const queue = [];
+        const arrived = new Set();
+
+        function enqueueArrivals(upToTime) {
+          PROCESSES.filter((p) => p.arrival <= upToTime && !arrived.has(p.id))
+            .sort((a, b) => a.arrival - b.arrival)
+            .forEach((p) => {
+              arrived.add(p.id);
+              queue.push(p);
+            });
+        }
+
+        enqueueArrivals(0);
+
+        while (queue.length > 0 || arrived.size < PROCESSES.length) {
+          if (queue.length === 0) {
+            const nextArrival = Math.min(
+              ...PROCESSES.filter((p) => !arrived.has(p.id)).map((p) => p.arrival)
+            );
+            t = nextArrival;
+            enqueueArrivals(t);
+          }
+
+          const current = queue.shift();
+          const run = Math.min(quantum, rem[current.id]);
+          const start = t;
+          const end = t + run;
+
+          if (firstStart[current.id] === undefined) {
+            firstStart[current.id] = start;
+          }
+
+          timeline.push({ id: current.id, start, end, color: current.color });
+          segments[current.id].push([start, end]);
+          rem[current.id] -= run;
+          t = end;
+
+          // Regra padrão: chegadas até t entram na fila ANTES do processo preemptado retornar ao fim
+          enqueueArrivals(t);
+          if (rem[current.id] > 0) {
+            queue.push(current);
+          }
+        }
+
+        // Calcula espera somando cada intervalo ocioso na fila (exibe passo a passo transparente)
+        const stats = {};
+        PROCESSES.forEach((p) => {
+          const segs = segments[p.id];
+          let waitSum = 0;
+          let prevEnd = p.arrival;
+          const parts = [];
+
+          segs.forEach(([s, e]) => {
+            const gap = s - prevEnd;
+            waitSum += gap;
+            if (gap > 0 || parts.length === 0) {
+              parts.push(`(${s}−${prevEnd})`);
+            }
+            prevEnd = e;
+          });
+
+          stats[p.id] = {
+            wait: waitSum,
+            response: firstStart[p.id] - p.arrival,
+            detail: `${parts.join(' + ')} = ${waitSum}`,
+          };
+        });
+
+        return {
+          title: 'Round Robin (Quantum = 2)',
+          rule: 'Regra padrão: quem chega em t entra na fila antes do processo preemptado ir para o final.',
+          timeline,
+          stats,
+          totalTime: t,
+        };
+      }
+
+      const algoCache = {
+        fcfs: computeFCFS(),
+        sjf: computeSJF(),
+        rr: computeRR(2),
+      };
+
+      let currentAlgo = 'fcfs';
+      let solutionVisible = false;
+
+      const algoTabs = document.querySelectorAll('.algo-tab');
+      const btnToggleSolution = document.getElementById('btn-toggle-solution');
+      const ganttHiddenBox = document.getElementById('gantt-hidden-box');
+      const ganttSolutionBox = document.getElementById('gantt-solution-box');
+      const ganttTitle = document.getElementById('gantt-title');
+      const ganttRule = document.getElementById('gantt-rule');
+      const ganttChart = document.getElementById('gantt-chart');
+      const ganttWaits = document.getElementById('gantt-waits');
+      const ganttSummary = document.getElementById('gantt-summary');
+
+      function updateAlgoTabs() {
+        algoTabs.forEach((tab) => {
+          const active = tab.dataset.algo === currentAlgo;
+          tab.className = active
+            ? 'algo-tab px-4 py-2 rounded-xl text-xs font-bold border border-sky-400 bg-sky-500/20 text-sky-200 transition cursor-pointer'
+            : 'algo-tab px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition cursor-pointer';
+        });
+      }
+
+      function renderGanttSolution() {
+        const data = algoCache[currentAlgo];
+        ganttTitle.textContent = data.title;
+        ganttRule.textContent = data.rule;
+
+        // Monta barra proporcional + linha de instantes
+        const barHtml = data.timeline
+          .map((seg) => {
+            const widthPct = ((seg.end - seg.start) / data.totalTime) * 100;
+            return `
+              <div style="width:${widthPct}%" class="h-11 ${seg.color} border-r border-slate-950 flex flex-col items-center justify-center text-white font-mono leading-none">
+                <span class="text-xs font-extrabold">${seg.id}</span>
+                <span class="text-[9px] opacity-85 mt-0.5">${seg.start}–${seg.end}</span>
+              </div>
+            `;
+          })
+          .join('');
+
+        // Rótulos de tempo exatos sem sobreposição
+        const ticks = [0, ...data.timeline.map((s) => s.end)];
+        const uniqueTicks = [...new Set(ticks)];
+        const ticksHtml = uniqueTicks
+          .map((tick) => {
+            const leftPct = (tick / data.totalTime) * 100;
+            const align =
+              tick === 0
+                ? 'left: 0%'
+                : tick === data.totalTime
+                ? 'right: 0%'
+                : `left: ${leftPct}%; transform: translateX(-50%)`;
+            return `<span class="absolute font-mono text-[10px] text-slate-400" style="${align}">${tick}</span>`;
+          })
+          .join('');
+
+        ganttChart.innerHTML = `
+          <div class="w-full rounded-lg overflow-hidden flex border border-slate-700">${barHtml}</div>
+          <div class="relative h-4 mt-1.5">${ticksHtml}</div>
+        `;
+
+        // Cards individuais sempre na ordem P1, P2, P3, P4
+        let sumWait = 0;
+        let sumResp = 0;
+        ganttWaits.innerHTML = PROCESSES.map((p) => {
+          const st = data.stats[p.id];
+          sumWait += st.wait;
+          sumResp += st.response;
+          return `
+            <div class="print-sub rounded-xl bg-slate-900 border ${p.border} p-3 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-extrabold text-xs ${p.text}">${p.id}</span>
+                <span class="font-mono font-extrabold text-sm text-white">${st.wait}</span>
+              </div>
+              <div class="font-mono text-[10px] text-slate-400 break-words">${st.detail}</div>
+              <div class="text-[10px] text-slate-500">1ª resp.: <span class="font-mono text-slate-300">${st.response}</span></div>
+            </div>
+          `;
+        }).join('');
+
+        const avgWait = (sumWait / PROCESSES.length).toFixed(2);
+        const avgResp = (sumResp / PROCESSES.length).toFixed(2);
+
+        ganttSummary.innerHTML = `
+          <div>
+            <span class="text-slate-400">Espera Média (P1→P4):</span>
+            <strong class="font-mono text-emerald-400 text-sm ml-1">(${PROCESSES.map((p) => data.stats[p.id].wait).join('+')}) / 4 = ${avgWait}</strong>
+          </div>
+          <div>
+            <span class="text-slate-400">Tempo de Resposta Médio:</span>
+            <strong class="font-mono text-sky-400 text-sm ml-1">${avgResp}</strong>
+          </div>
+        `;
+      }
+
+      algoTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          currentAlgo = tab.dataset.algo;
+          updateAlgoTabs();
+          if (solutionVisible) {
+            renderGanttSolution();
+          }
+        });
+      });
+
+      btnToggleSolution.addEventListener('click', () => {
+        solutionVisible = !solutionVisible;
+        ganttHiddenBox.classList.toggle('hidden', solutionVisible);
+        ganttSolutionBox.classList.toggle('hidden', !solutionVisible);
+        btnToggleSolution.textContent = solutionVisible ? 'Ocultar Solução' : 'Mostrar Solução';
+        if (solutionVisible) {
+          renderGanttSolution();
+        }
+      });
+
+      updateAlgoTabs();
+
+      /* -------------------------------------------------------------------
+       * 4. OS 4 PILARES INTERATIVOS DE COFFMAN (Prevenção de Impasses)
+       * ------------------------------------------------------------------- */
+      const PILLAR_BREAK_INFO = [
+        {
+          name: 'Exclusão Mútua',
+          how: 'Compartilhar recursos somente-leitura ou usar spooling (ex.: daemon de impressão) para que nenhum processo precise reter o dispositivo físico exclusivamente.',
+        },
+        {
+          name: 'Posse e Espera',
+          how: 'Exigir que o processo solicite todos os recursos necessários de uma só vez antes de executar — ou que libere tudo o que já possui antes de pedir algo novo.',
+        },
+        {
+          name: 'Não Preempção',
+          how: 'Permitir que o SO tome o recurso virtualizado à força (quando o recurso suporta salvar estado sem corromper dados — difícil em gravadores e BDs).',
+        },
+        {
+          name: 'Espera Circular',
+          how: 'Impor uma ordenação global numerada de todos os recursos: processos só podem requisitar recursos em ordem crescente (torna ciclos matematicamente impossíveis).',
+        },
+      ];
+
+      const brokenPillars = new Set();
+      const pillarCards = document.querySelectorAll('.pillar-card');
+      const coffmanRoof = document.getElementById('coffman-roof');
+      const coffmanRoofBadge = document.getElementById('coffman-roof-badge');
+      const coffmanRoofTitle = document.getElementById('coffman-roof-title');
+      const coffmanFeedback = document.getElementById('coffman-feedback');
+      const btnResetPillars = document.getElementById('btn-reset-pillars');
+
+      function updateCoffmanUI() {
+        const activeCount = 4 - brokenPillars.size;
+
+        pillarCards.forEach((card) => {
+          const idx = Number(card.dataset.pillar);
+          const isBroken = brokenPillars.has(idx);
+          const badge = card.querySelector('.pillar-status');
+
+          if (isBroken) {
+            card.className =
+              'pillar-card text-left rounded-2xl p-4 border-2 border-dashed border-emerald-500/60 bg-emerald-950/20 opacity-75 transition-all cursor-pointer flex flex-col justify-between gap-3';
+            badge.textContent = 'QUEBRADA';
+            badge.className = 'pillar-status text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+          } else {
+            card.className =
+              'pillar-card text-left rounded-2xl p-4 border-2 border-amber-500/50 bg-slate-900 hover:bg-slate-800/90 transition-all cursor-pointer flex flex-col justify-between gap-3';
+            badge.textContent = 'ATIVA';
+            badge.className = 'pillar-status text-[10px] font-mono px-2 py-0.5 rounded bg-red-500/20 text-red-300';
+          }
+        });
+
+        if (brokenPillars.size === 0) {
+          coffmanRoof.className =
+            'rounded-2xl border-2 border-red-500/70 bg-gradient-to-r from-red-950/90 via-red-900/70 to-red-950/90 p-4 text-center transition-all duration-300 shadow-lg shadow-red-950/40';
+          coffmanRoofBadge.className = 'text-[11px] font-mono uppercase tracking-widest text-red-300 font-bold';
+          coffmanRoofBadge.textContent = '4 de 4 condições ativas';
+          coffmanRoofTitle.textContent = '⚠ IMPASSE (DEADLOCK) POSSÍVEL';
+          coffmanFeedback.innerHTML =
+            '<strong class="text-amber-300">Estado atual:</strong> todas as 4 condições estão presentes. Clique em um ou mais pilares acima para ver como a <strong>Prevenção (§6.6 — Havender)</strong> elimina aquela condição na prática.';
+        } else {
+          coffmanRoof.className =
+            'rounded-2xl border-2 border-emerald-500/70 bg-gradient-to-r from-emerald-950/90 via-emerald-900/60 to-emerald-950/90 p-4 text-center transition-all duration-300 shadow-lg shadow-emerald-950/40';
+          coffmanRoofBadge.className = 'text-[11px] font-mono uppercase tracking-widest text-emerald-300 font-bold';
+          coffmanRoofBadge.textContent = `${activeCount} de 4 condições ativas (${brokenPillars.size} quebrada${brokenPillars.size > 1 ? 's' : ''})`;
+          coffmanRoofTitle.textContent = '✅ IMPASSE ESTRUTURALMENTE IMPOSSÍVEL (Prevenção)';
+
+          const itemsHtml = [...brokenPillars]
+            .sort((a, b) => a - b)
+            .map(
+              (idx) =>
+                `<li class="mt-1"><strong class="text-emerald-300">${PILLAR_BREAK_INFO[idx].name}:</strong> ${PILLAR_BREAK_INFO[idx].how}</li>`
+            )
+            .join('');
+
+          coffmanFeedback.innerHTML = `
+            <div class="font-bold text-emerald-300 mb-1">Como o SO quebra ${brokenPillars.size > 1 ? 'essas condições' : 'essa condição'} (Prevenção — Havender, 1968):</div>
+            <ul class="list-disc list-inside space-y-1 text-slate-200">${itemsHtml}</ul>
+          `;
+        }
+      }
+
+      pillarCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.dataset.pillar);
+          if (brokenPillars.has(idx)) {
+            brokenPillars.delete(idx);
+          } else {
+            brokenPillars.add(idx);
+          }
+          updateCoffmanUI();
+        });
+      });
+
+      btnResetPillars.addEventListener('click', () => {
+        brokenPillars.clear();
+        updateCoffmanUI();
+      });
+    })();
+  </script>
+</body>
+</html>
