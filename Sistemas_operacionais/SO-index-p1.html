@@ -274,6 +274,52 @@ SJF:  | P1 [0–6] | P4 [6–8] | P2 [8–11] | P3 [11–19] | → Média = 4,50
           </p>
         </div>
       </div>
+
+      <div class="box">
+        <h3>Prática no Linux: monitoramento e controle de processos</h3>
+        <p>
+          No terminal Linux (praticado em máquina virtual), os conceitos de processo, prioridade e
+          sinais aparecem diretamente nos comandos de inspeção e controle:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>O que faz na prática</th>
+                <th>Exemplo comum</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>ps</code></td>
+                <td>Mostra uma captura instantânea dos processos ativos (PID, usuário, uso de CPU/RAM e estado).</td>
+                <td><code>ps aux</code> / <code>ps -ef</code></td>
+              </tr>
+              <tr>
+                <td><code>top</code> / <code>htop</code></td>
+                <td>Monitora processos em tempo real (CPU, memória, prioridades e árvore); <code>htop</code> oferece visualização interativa no terminal.</td>
+                <td><code>htop</code></td>
+              </tr>
+              <tr>
+                <td><code>kill</code></td>
+                <td>Envia um sinal a um processo pelo <code>PID</code>. Por padrão envia <code>SIGTERM</code> (15, encerramento limpo); <code>-9</code> (<code>SIGKILL</code>) encerra à força pelo kernel.</td>
+                <td><code>kill 1234</code> / <code>kill -9 1234</code></td>
+              </tr>
+              <tr>
+                <td><code>nice</code> / <code>renice</code></td>
+                <td>Define ou ajusta a prioridade de escalonamento (de <code>-20</code>, maior prioridade, até <code>+19</code>, menor prioridade).</td>
+                <td><code>renice +10 -p 1234</code></td>
+              </tr>
+              <tr>
+                <td><code>&amp;</code>, <code>jobs</code>, <code>bg</code>, <code>fg</code></td>
+                <td>Executa comandos em segundo plano (<code>&amp;</code>), lista tarefas do shell (<code>jobs</code>) e alterna entre 2º e 1º plano.</td>
+                <td><code>sleep 60 &amp;</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
 
