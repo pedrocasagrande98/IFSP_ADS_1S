@@ -5,7 +5,7 @@ window.BIB = {
       "id": "ap1",
       "sigla": "AP1",
       "nome": "Algoritmos e Programação 1",
-      "cor": "#60A5FA",
+      "cor": "#6E9CD2",
       "guias": [
         {
           "titulo": "AP1 — Algoritmos e Programação 1",
@@ -71,7 +71,7 @@ window.BIB = {
       "id": "lgp1",
       "sigla": "LGP1",
       "nome": "Linguagem de Programação 1",
-      "cor": "#38BDF8",
+      "cor": "#5FA7C8",
       "guias": [
         {
           "titulo": "LGP1 — Linguagem de Programação 1 (C++)",
@@ -123,7 +123,7 @@ window.BIB = {
       "id": "atc",
       "sigla": "ATC",
       "nome": "Arquitetura de Computadores",
-      "cor": "#A78BFA",
+      "cor": "#9B8AC4",
       "guias": [
         {
           "titulo": "ATC — Parte 1: Sistemas de Numeração, Compl. de 2 e Ponto Flutuante",
@@ -141,37 +141,35 @@ window.BIB = {
       },
       "capitulos": [
         {
-          "modulo": "Módulo 1 — Sistemas de numeração (Aulas 01, 02, 04, 11, 13)",
+          "modulo": "Módulo 1 — Introdução e sistemas de numeração",
           "itens": [
-            "Aula 01 — Introdução: arquitetura × organização, funções do computador",
-            "Aula 02 — Histórico e evolução (parte 1): ENIAC, von Neumann, gerações, lei de Moore",
-            "Aula 04 — Sistemas de numeração (partes 1, 2 e 3)",
-            "Aula 11 — Sistemas de numeração (parte 1)",
-            "Aula 13 — Sistemas de numeração (parte 3)"
+            "Introdução: arquitetura × organização, funções do computador",
+            "Histórico e evolução: ENIAC, von Neumann, gerações, lei de Moore",
+            "Sistemas de numeração: binário, octal, hexadecimal e conversões"
           ],
-          "pratica": "Laboratórios interativos de conversão no guia (Parte 1).",
+          "pratica": "Exemplos resolvidos de conversão entre bases no guia (Parte 1).",
           "ref_livro": "10. ed.: Cap. 9 — Sistemas numéricos e Cap. 10 — Aritmética do computador."
         },
         {
-          "modulo": "Módulo 2 — Memória, cache e aritmética (Aulas 15 a 20)",
+          "modulo": "Módulo 2 — Memória, cache, correção de erros e aritmética",
           "itens": [
-            "Aula 15 — Visão geral dos sistemas de memória",
-            "Aula 16 — Detecção e correção de erros (Hamming, SEC e SEC-DED)",
-            "Aulas 17 e 18 — Princípios de memória cache e elementos de projeto",
-            "Aula 19 — ULA, representação de inteiros e aritmética com inteiros",
-            "Aula 20 — Representação de ponto flutuante"
+            "Visão geral e hierarquia dos sistemas de memória",
+            "Detecção e correção de erros (Código de Hamming, SEC e SEC-DED)",
+            "Princípios de memória cache, mapeamento, escrita e substituição",
+            "ULA, representação de inteiros em complemento de dois e overflow",
+            "Representação de ponto flutuante (32 bits e bias 127)"
           ],
-          "pratica": "Simuladores de cache e Hamming no guia (Parte 2).",
+          "pratica": "Exemplos resolvidos de cache, Hamming e ponto flutuante nos guias (Partes 1 e 2).",
           "ref_livro": "10. ed.: Cap. 4 §4.1–4.3 — Memória cache; Cap. 5 §5.2 — Memória interna; Cap. 10 §10.1–10.4 — Aritmética do computador (pp. 280 a 312)."
         },
         {
-          "modulo": "Módulo 3 — Instruções de máquina (Aulas 22 a 24)",
+          "modulo": "Módulo 3 — Instruções de máquina",
           "itens": [
-            "Aula 22 — Características das instruções de máquina",
-            "Aula 23 — Tipos de operandos",
-            "Aula 24 — Tipos de operações no conjunto de instruções"
+            "Características e anatomia das instruções de máquina",
+            "Tipos de operandos (endereços, números, BCD, ASCII e lógicos)",
+            "Tipos de operações no conjunto de instruções e deslocamentos"
           ],
-          "pratica": "Ciclos de busca/execução no guia (Parte 2).",
+          "pratica": "Exemplos de tradução para código de máquina, BCD e deslocamento × rotação no guia (Parte 2).",
           "ref_livro": "10. ed.: Cap. 12 §12.1–12.4 — Conjuntos de instruções: características e funções (pp. 351 a 379)."
         }
       ],
@@ -185,7 +183,7 @@ window.BIB = {
       "id": "so",
       "sigla": "SO",
       "nome": "Sistemas Operacionais",
-      "cor": "#4ADE80",
+      "cor": "#64B887",
       "guias": [
         {
           "titulo": "SO — Bloco 1: Escalonamento, Concorrência/IPC e Impasses",
@@ -258,7 +256,7 @@ window.BIB = {
       "id": "prex",
       "sigla": "PREX",
       "nome": "Projeto de Extensão 1",
-      "cor": "#FBBF24",
+      "cor": "#D4AE6A",
       "guias": [],
       "principal": {
         "tipo": "Material-base do curso",

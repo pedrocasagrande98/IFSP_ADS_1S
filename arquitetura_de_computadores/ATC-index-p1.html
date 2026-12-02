@@ -3,1622 +3,315 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATC — Parte 1: Guia Visual de Revisão</title>
-
-  <!-- Fontes limpas via Google Fonts (única dependência externa) -->
+  <title>ATC 1 — Arquitetura de Computadores (Parte 1) | Estudos ADS (IFSP)</title>
+  <meta name="description" content="Resumo teórico de Arquitetura de Computadores (Parte 1): sistemas de numeração, complemento de dois, overflow e ponto flutuante." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
-
-  <style>
-    /* =========================================================================
-     * 1. DESIGN TOKENS & BASE DARK-MODE
-     * ========================================================================= */
-    :root {
-      --bg-main: #0A0A0B;
-      --bg-card: #121215;
-      --bg-sub: #18181B;
-      --bg-hover: #18181C;
-      --bg-deep: #0A0A0B;
-
-      --border: #242429;
-      --border-strong: #3F3F46;
-      --border-soft: #27272A;
-
-      --text-main: #F4F4F5;
-      --text-bright: #E4E4E7;
-      --text-sec: #A1A1AA;
-      --text-muted: #71717A;
-
-      --neon-blue: #60A5FA;
-      --neon-purple: #A78BFA;
-      --neon-green: #4ADE80;
-      --neon-amber: #FBBF24;
-      --neon-red: #F87171;
-
-      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-sm: 6px;
-      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      font-family: var(--font-sans);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    code, .mono {
-      font-family: var(--font-mono);
-    }
-
-    h1, h2, h3, h4, p, ul, ol {
-      margin-top: 0;
-    }
-
-    /* =========================================================================
-     * 2. HEADER FIXO & CONTROLES DE ESTUDO
-     * ========================================================================= */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(18, 18, 21, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-inner {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--bg-sub);
-      border: 1px solid var(--border-soft);
-      color: var(--text-main);
-      font-family: var(--font-mono);
-      font-weight: 800;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #FFFFFF;
-      margin: 0;
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin: 2px 0 0;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      max-width: 100%;
-      min-width: 0;
-      flex: 1 1 auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
-      padding-bottom: 2px;
-    }
-
-    .nav-links a {
-      text-decoration: none;
-      color: var(--text-sec);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 12px;
-      border-radius: 10px;
-      white-space: nowrap;
-      transition: background-color 0.2s, color 0.2s;
-    }
-
-    .nav-links a:hover {
-      background-color: var(--bg-sub);
-      color: var(--neon-blue);
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background-color: var(--bg-sub);
-      color: var(--text-main);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.18s ease;
-    }
-
-    .btn:hover {
-      background-color: #29384F;
-      border-color: #475569;
-    }
-
-    .btn-primary {
-      background-color: rgba(96, 165, 250, 0.14);
-      border-color: rgba(96, 165, 250, 0.45);
-      color: #93C5FD;
-    }
-
-    .btn-primary:hover {
-      background-color: rgba(96, 165, 250, 0.24);
-      color: #FFFFFF;
-    }
-
-    .btn-solid {
-      background-color: var(--neon-blue);
-      border-color: var(--neon-blue);
-      color: #0A0A0B;
-    }
-
-    .btn-solid:hover {
-      background-color: #93C5FD;
-      border-color: #93C5FD;
-    }
-
-    .btn-sm {
-      font-size: 11.5px;
-      padding: 6px 11px;
-      border-radius: 8px;
-    }
-
-    .btn-preset {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background-color: #0F172A;
-      color: var(--text-sec);
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .btn-preset:hover {
-      border-color: var(--neon-blue);
-      color: #FFFFFF;
-      background-color: rgba(96, 165, 250, 0.14);
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background-color: #64748B;
-      transition: all 0.2s;
-    }
-
-    body.review-active .status-dot {
-      background-color: var(--neon-green);
-      box-shadow: 0 0 10px var(--neon-green);
-    }
-
-    .review-banner {
-      display: none;
-      background-color: rgba(96, 165, 250, 0.14);
-      border-top: 1px solid rgba(96, 165, 250, 0.3);
-      padding: 8px 16px;
-      text-align: center;
-      font-size: 12px;
-      color: #E0F2FE;
-    }
-
-    body.review-active .review-banner {
-      display: block;
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--neon-blue);
-      text-decoration: underline;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-      margin-left: 10px;
-    }
-
-    .link-btn:hover {
-      color: #FFFFFF;
-    }
-
-    /* =========================================================================
-     * 3. MODO REVISÃO ATIVA (.cloze)
-     * ========================================================================= */
-    .cloze {
-      display: inline;
-      padding: 1px 6px;
-      border-radius: 6px;
-      background-color: rgba(96, 165, 250, 0.12);
-      border-bottom: 1px dashed rgba(96, 165, 250, 0.5);
-      color: #E0F2FE;
-      font-weight: 600;
-      transition: filter 0.22s ease, background-color 0.22s ease, color 0.22s ease;
-    }
-
-    body.review-active .cloze:not(.revealed) {
-      filter: blur(5.5px);
-      background-color: rgba(96, 165, 250, 0.28);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    body.review-active .cloze:not(.revealed):hover {
-      filter: blur(3.2px);
-    }
-
-    body.review-active .cloze.revealed {
-      filter: none;
-      background-color: rgba(74, 222, 128, 0.18);
-      border-bottom-color: rgba(74, 222, 128, 0.7);
-      color: #A7F3D0;
-      cursor: pointer;
-    }
-
-    /* =========================================================================
-     * 4. LAYOUT, CARDS E UTILITÁRIOS
-     * ========================================================================= */
-    .container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-      display: flex;
-      flex-direction: column;
-      gap: 48px;
-    }
-
-    section[id] {
-      scroll-margin-top: 96px;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    .hero {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .hero-tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--neon-blue);
-      background: rgba(96, 165, 250, 0.12);
-      border: 1px solid var(--border-soft);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-
-    .hero h1 {
-      font-size: clamp(24px, 3.2vw, 34px);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      margin-bottom: 8px;
-      color: #FFFFFF;
-    }
-
-    .hero p {
-      color: var(--text-sec);
-      font-size: 14px;
-      max-width: 680px;
-      margin-bottom: 0;
-    }
-
-    .hero-pills {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(84px, 1fr));
-      gap: 10px;
-    }
-
-    .hero-pill {
-      background-color: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      text-align: center;
-    }
-
-    .hero-pill strong {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .hero-pill span {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .section-head {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-
-    .sec-num {
-      font-family: var(--font-mono);
-      font-weight: 800;
-      font-size: 14px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid;
-      flex-shrink: 0;
-    }
-
-    .sec-num-blue { background: rgba(96, 165, 250, 0.14); border-color: rgba(96, 165, 250, 0.4); color: var(--neon-blue); }
-    .sec-num-purple { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.4); color: var(--neon-purple); }
-    .sec-num-green { background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.4); color: var(--neon-green); }
-    .sec-num-amber { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: var(--neon-amber); }
-
-    .section-head h2 {
-      font-size: clamp(19px, 2.2vw, 24px);
-      font-weight: 800;
-      margin: 0;
-      color: #FFFFFF;
-    }
-
-    .section-head p {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin: 2px 0 0;
-    }
-
-    .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .card-sub {
-      background-color: var(--bg-sub);
-      border: 1px solid #334155;
-      border-radius: var(--radius-md);
-      padding: 16px;
-    }
-
-    .card-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: #FFFFFF;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .card-subtitle {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .svg-stage {
-      background-color: var(--bg-deep);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      overflow-x: auto;
-    }
-
-    .svg-stage svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-width: 100%;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid;
-    }
-
-    .badge-blue { background: rgba(96, 165, 250, 0.14); border-color: rgba(96, 165, 250, 0.4); color: var(--neon-blue); }
-    .badge-purple { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.4); color: var(--neon-purple); }
-    .badge-green { background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.4); color: var(--neon-green); }
-    .badge-amber { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: var(--neon-amber); }
-    .badge-red { background: rgba(248, 113, 113, 0.15); border-color: rgba(248, 113, 113, 0.45); color: var(--neon-red); }
-
-    .text-blue { color: var(--neon-blue); }
-    .text-purple { color: var(--neon-purple); }
-    .text-green { color: var(--neon-green); }
-    .text-amber { color: var(--neon-amber); }
-    .text-red { color: var(--neon-red); }
-
-    /* =========================================================================
-     * 5. TABELAS, ABAS E INPUTS INTERATIVOS
-     * ========================================================================= */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background-color: var(--bg-deep);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-
-    th, td {
-      padding: 9px 12px;
-      text-align: left;
-      border-bottom: 1px solid #18181B;
-    }
-
-    th {
-      background-color: #0F172A;
-      color: var(--text-sec);
-      font-weight: 700;
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .tabs-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-
-    .tab-btn {
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 9px 15px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background-color: #0F172A;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-
-    .tab-btn:hover {
-      color: #FFFFFF;
-      background-color: var(--bg-sub);
-    }
-
-    .tab-btn.active {
-      background-color: rgba(96, 165, 250, 0.18);
-      border-color: var(--neon-blue);
-      color: #FFFFFF;
-      box-shadow: 0 0 12px rgba(96, 165, 250, 0.16);
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .input-field, .select-field {
-      font-family: var(--font-mono);
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-      background-color: #0A0A0B;
-      color: #FFFFFF;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .input-field:focus, .select-field:focus {
-      border-color: var(--neon-blue);
-      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
-    }
-
-    .presets-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-
-    .presets-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-right: 4px;
-    }
-
-    .error-msg {
-      display: none;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--neon-red);
-      background: rgba(248, 113, 113, 0.12);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-    }
-
-    .error-msg.visible {
-      display: block;
-    }
-
-    /* =========================================================================
-     * 6. COMPONENTES ESPECÍFICOS DOS LABORATÓRIOS
-     * ========================================================================= */
-
-    /* Nibbles Binário -> Hex */
-    .nibbles-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: stretch;
-      margin: 14px 0;
-    }
-
-    .nibble-box {
-      flex: 1 1 130px;
-      max-width: 210px;
-      border-radius: 12px;
-      border: 1px solid;
-      padding: 12px;
-      text-align: center;
-      background-color: #0A0A0B;
-    }
-
-    .nibble-bits {
-      display: flex;
-      justify-content: center;
-      gap: 5px;
-      margin-bottom: 8px;
-      font-family: var(--font-mono);
-      font-weight: 800;
-      font-size: 16px;
-    }
-
-    .nibble-bit {
-      width: 26px;
-      height: 30px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background-color: rgba(255, 255, 255, 0.07);
-    }
-
-    .nibble-bit.padded {
-      background-color: rgba(251, 191, 36, 0.16);
-      border: 1px dashed var(--neon-amber);
-      color: var(--neon-amber);
-    }
-
-    .nibble-hex {
-      font-family: var(--font-mono);
-      font-size: 22px;
-      font-weight: 800;
-      margin-top: 4px;
-    }
-
-    .nibble-dec {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
-
-    .result-banner {
-      background: var(--bg-sub);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 14px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-family: var(--font-mono);
-    }
-
-    .direction-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(74, 222, 128, 0.14);
-      border: 1px solid rgba(74, 222, 128, 0.4);
-      color: var(--neon-green);
-    }
-
-    /* Bits clicáveis 8 bits (Complemento de 2) */
-    .bits8-grid {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 8px;
-      margin: 14px 0;
-    }
-
-    .bit-cell {
-      background-color: #0A0A0B;
-      border: 2px solid #334155;
-      border-radius: 12px;
-      padding: 10px 4px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      font-family: var(--font-mono);
-      color: #FFFFFF;
-    }
-
-    .bit-cell:hover {
-      border-color: var(--neon-blue);
-      transform: translateY(-2px);
-    }
-
-    .bit-cell.msb {
-      border-color: rgba(248, 113, 113, 0.55);
-      background-color: rgba(248, 113, 113, 0.08);
-    }
-
-    .bit-cell.bit-on {
-      border-color: var(--neon-blue);
-      background-color: rgba(96, 165, 250, 0.16);
-    }
-
-    .bit-cell.msb.bit-on {
-      border-color: var(--neon-red);
-      background-color: rgba(248, 113, 113, 0.22);
-    }
-
-    .bit-weight {
-      display: block;
-      font-size: 10.5px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .bit-val {
-      display: block;
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.1;
-    }
-
-    .bit-idx {
-      display: block;
-      font-size: 9.5px;
-      color: #64748B;
-      margin-top: 4px;
-    }
-
-    /* Range slider customizado */
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--neon-blue);
-      cursor: pointer;
-    }
-
-    /* Alerta técnico destacado */
-    .alert-box {
-      border-radius: var(--radius-lg);
-      border: 1px solid #5C4220;
-      background: var(--bg-sub);
-      padding: 20px 22px;
-    }
-
-    .alert-box h3 {
-      color: #FCD34D;
-      font-size: 15px;
-      font-weight: 800;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .alert-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .alert-item {
-      background-color: rgba(11, 17, 32, 0.72);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 13px;
-      color: var(--text-sec);
-    }
-
-    /* Soma bit a bit */
-    .alu-table {
-      font-family: var(--font-mono);
-      text-align: center;
-      min-width: 460px;
-    }
-
-    .alu-table th, .alu-table td {
-      text-align: center;
-      padding: 7px 6px;
-    }
-
-    .alu-carry-col {
-      background-color: rgba(251, 191, 36, 0.14);
-      border-right: 2px dashed var(--neon-amber);
-      color: var(--neon-amber);
-      font-weight: 800;
-    }
-
-    .verdict-box {
-      border-radius: 12px;
-      padding: 14px 16px;
-      border: 2px solid;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .verdict-overflow {
-      background: rgba(248, 113, 113, 0.14);
-      border-color: var(--neon-red);
-      color: #FEE2E2;
-    }
-
-    .verdict-ok {
-      background: rgba(74, 222, 128, 0.12);
-      border-color: var(--neon-green);
-      color: #D1FAE5;
-    }
-
-    /* Ponto Flutuante 32 bits */
-    .fp-fields-header {
-      display: grid;
-      grid-template-columns: 1fr 8fr 23fr;
-      gap: 8px;
-      min-width: 780px;
-      margin-bottom: 6px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 800;
-      text-align: center;
-    }
-
-    .fp-bits-row {
-      display: grid;
-      grid-template-columns: repeat(32, minmax(22px, 1fr));
-      gap: 3px;
-      min-width: 780px;
-    }
-
-    .fp-bit-btn {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 800;
-      height: 36px;
-      border-radius: 6px;
-      border: 1px solid;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.12s, background-color 0.15s;
-    }
-
-    .fp-bit-btn:hover {
-      transform: translateY(-2px);
-    }
-
-    .fp-bit-sign {
-      background: rgba(248, 113, 113, 0.16);
-      border-color: rgba(248, 113, 113, 0.55);
-      color: #FCA5A5;
-    }
-
-    .fp-bit-sign.on {
-      background: rgba(248, 113, 113, 0.42);
-      color: #FFFFFF;
-    }
-
-    .fp-bit-exp {
-      background: rgba(167, 139, 250, 0.12);
-      border-color: rgba(167, 139, 250, 0.45);
-      color: #C7D2FE;
-    }
-
-    .fp-bit-exp.on {
-      background: rgba(167, 139, 250, 0.42);
-      color: #FFFFFF;
-    }
-
-    .fp-bit-frac {
-      background: rgba(96, 165, 250, 0.1);
-      border-color: rgba(96, 165, 250, 0.35);
-      color: #93C5FD;
-    }
-
-    .fp-bit-frac.on {
-      background: rgba(96, 165, 250, 0.38);
-      color: #FFFFFF;
-    }
-
-    .fp-scroll {
-      overflow-x: auto;
-      padding: 8px 4px 10px;
-      background-color: var(--bg-deep);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    /* Exercícios guiados */
-    .ex-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .ex-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .ex-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .ex-enunciado {
-      font-size: 13.5px;
-      color: var(--text-main);
-      margin: 0;
-    }
-
-    .ex-solution {
-      display: none;
-      background-color: #0A0A0B;
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-size: 12.5px;
-      color: var(--text-sec);
-    }
-
-    .ex-solution.open {
-      display: block;
-    }
-
-    .ex-solution pre {
-      margin: 8px 0 0;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      white-space: pre-wrap;
-      line-height: 1.55;
-      color: #E4E4E7;
-    }
-
-    .footer {
-      border-top: 1px solid var(--border);
-      padding-top: 20px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* =========================================================================
-     * 7. RESPONSIVIDADE (TABLET E MOBILE)
-     * ========================================================================= */
-    @media (max-width: 700px) {
-      .topbar-inner {
-        padding: 10px 12px;
-        gap: 8px;
-      }
-      .nav-links {
-        flex: 1 0 100%;
-        order: 3;
-        max-width: 100%;
-        padding: 0 0 4px;
-      }
-      .nav-links a {
-        white-space: nowrap;
-        flex: none;
-      }
-      .topbar-actions {
-        flex: 1 0 100%;
-        justify-content: flex-start;
-      }
-      .hub-back {
-        order: 4;
-      }
-    }
-
-    @media (max-width: 960px) {
-      .grid-3, .grid-2, .alert-grid, .ex-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .grid-3 > *,
-      .grid-2 > *,
-      .alert-grid > *,
-      .ex-grid > * { min-width: 0; }
-      .hero {
-        padding: 20px;
-      }
-      .hero-pills {
-        width: 100%;
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    @media (max-width: 600px) {
-      .container {
-        padding: 18px 12px 48px;
-        gap: 36px;
-      }
-      .card {
-        padding: 16px;
-      }
-      .bits8-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-    }
-
-    /* =========================================================================
-     * 8. IMPRESSÃO LIMPA (@media print) EM FUNDO BRANCO
-     * ========================================================================= */
-    @media print {
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      body {
-        background-color: #FFFFFF !important;
-        color: #0F172A !important;
-      }
-      .topbar, .no-print, .presets-row, .tabs-bar, input[type="range"] {
-        display: none !important;
-      }
-      .tab-panel {
-        display: block !important;
-        margin-bottom: 18px;
-      }
-      .ex-solution {
-        display: block !important;
-        background-color: #F4F4F5 !important;
-        color: #0F172A !important;
-        border: 1px solid #71717A !important;
-      }
-      .ex-solution pre {
-        color: #0F172A !important;
-      }
-      .hero, .card, .card-sub, .ex-card, .alert-box, .alert-item, .table-wrap, .result-banner, .verdict-box {
-        background: #FFFFFF !important;
-        color: #0F172A !important;
-        border: 1px solid #A1A1AA !important;
-        box-shadow: none !important;
-        break-inside: avoid;
-      }
-      h1, h2, h3, h4, .card-title, .ex-enunciado, strong {
-        color: #0F172A !important;
-      }
-      p, td, th, .card-subtitle, .text-sec, .text-muted {
-        color: #334155 !important;
-      }
-      th {
-        background-color: #F4F4F5 !important;
-      }
-      .svg-stage {
-        background-color: #0F172A !important;
-        border: 1px solid #334155 !important;
-        break-inside: avoid;
-      }
-      body.review-active .cloze:not(.revealed) {
-        filter: none !important;
-      }
-      .cloze {
-        background-color: #E0F2FE !important;
-        color: #0369A1 !important;
-        border-bottom: 1px solid #0284C7 !important;
-      }
-    }
-  </style>
-
-<style>
-  /* Link de volta ao hub — adicionado junto das referências bibliográficas */
-  .hub-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12.5px;
-    font-weight: 700;
-    text-decoration: none;
-    color: #71717A;
-    border: 1px solid #334155;
-    border-radius: 999px;
-    padding: 6px 13px;
-    white-space: nowrap;
-    transition: border-color .18s, color .18s;
-  }
-  .hub-back:hover { border-color: #60A5FA; color: #60A5FA; }
-</style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/style.css" />
+  <style>:root { --page-accent: #9B8AC4; }</style>
 </head>
 <body>
 
-  <!-- ==================== 1. CABEÇALHO FIXO & CONTROLES ==================== -->
-  <header class="topbar no-print">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-badge">ATC1</div>
-        <div>
-          <p class="brand-title">ATC — Parte 1: Guia Visual de Revisão</p>
-          <p class="brand-sub">Arquitetura de Computadores — Parte 1 • Sistemas de Numeração • Complemento de Dois &amp; Overflow • Ponto Flutuante (Bias 127)</p>
-        </div>
-      </div>
+<header class="topbar">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">ATC 1</span>
+    <span class="brand-txt">
+      <strong>Arquitetura de Computadores</strong>
+      <small>IFSP ADS • 1º Semestre</small>
+    </span>
+  </a>
+  <div class="topbar-actions">
+    <nav class="nav-links" aria-label="Tópicos de ATC Parte 1">
+      <a href="#t1">1. Numeração</a>
+      <a href="#t2">2. Complemento de 2</a>
+      <a href="#t3">3. Ponto Flutuante</a>
+    </nav>
+    <a class="btn-back" href="../index.html" title="Voltar ao Estudos ADS — IFSP 1º Semestre">← Início</a>
+  </div>
+</header>
 
-      <nav class="nav-links" aria-label="Navegação entre seções">
-        <a href="#sec-conversoes">1. Conversões</a>
-        <a href="#sec-complemento2">2. Compl. de 2 &amp; ULA</a>
-        <a href="#sec-ponto-flutuante">3. Ponto Flutuante</a>
-        <a href="#sec-treino">4. Treino Guiado</a>
-      </nav>
+<main class="wrap">
 
-      <a class="hub-back" href="../index.html" title="Voltar ao Estudos ADS — IFSP 1º Semestre">← Início</a>
-      <div class="topbar-actions">
-        <button id="btn-review-toggle" type="button" class="btn btn-primary" aria-pressed="false">
-          <span class="status-dot"></span>
-          <span>Modo Revisão Ativa</span>
-        </button>
-        <button id="btn-print" type="button" class="btn">
-          Imprimir / Salvar PDF
-        </button>
-      </div>
+  <section class="hero">
+    <h1>Arquitetura de Computadores — Parte 1</h1>
+    <p class="lead">
+      Representação de dados em nível de máquina: sistemas de numeração e conversões entre bases,
+      aritmética inteira com sinal em complemento de dois, detecção de overflow na ULA e números
+      reais em ponto flutuante de 32 bits com expoente polarizado (bias 127).
+    </p>
+    <div class="hero-meta">
+      <span class="tag">Livro-base: Stallings (10ª ed.)</span>
+      <span class="tag">Capítulos 9 e 10</span>
+      <span class="tag">Representação Numérica</span>
     </div>
+  </section>
 
-    <div class="review-banner">
-      Modo Revisão Ativa ligado: tente lembrar o conceito oculto e <strong>clique sobre o termo borrado</strong> para revelar.
-      <button id="btn-reveal-all" type="button" class="link-btn">Revelar todos</button>
-      <button id="btn-blur-all" type="button" class="link-btn" style="color: #FCD34D;">Borrar todos</button>
-    </div>
-  </header>
-
-  <main class="container">
-
-    <!-- HERO -->
-    <div class="hero">
+  <!-- ===================================================================== -->
+  <!-- TÓPICO 1                                                              -->
+  <!-- ===================================================================== -->
+  <section class="section-block" id="t1">
+    <div class="section-head">
+      <span class="section-num">01</span>
       <div>
-        <span class="hero-tag">IFSP Campinas • Arquitetura de Computadores (Stallings / Prof. Diego Martins)</span>
-        <h1>ATC — Parte 1: Guia Visual de Revisão</h1>
-        <p>Sistemas de Numeração • Complemento de Dois &amp; Overflow • Ponto Flutuante (Bias 127). Use os laboratórios interativos para validar cada passo das contas à mão.</p>
-      </div>
-      <div class="hero-pills">
-        <div class="hero-pill">
-          <strong class="text-blue">Aula 04</strong>
-          <span>Bases &amp; Frações</span>
-        </div>
-        <div class="hero-pill">
-          <strong class="text-purple">Aula 19</strong>
-          <span>ULA &amp; Compl. 2</span>
-        </div>
-        <div class="hero-pill">
-          <strong class="text-green">Aula 20</strong>
-          <span>Float &amp; Bias 127</span>
-        </div>
+        <h2>Sistemas de Numeração e Conversões</h2>
+        <p class="section-sub">Cap. 9 — Base binária, alinhamento com octal e hexadecimal, múltiplos do byte e fórmula posicional</p>
       </div>
     </div>
 
-    <!-- ======================================================================= -->
-    <!-- 2. SEÇÃO 1 — SISTEMAS DE NUMERAÇÃO E MECÂNICA DE CONVERSÃO (Aula 04)    -->
-    <!-- ======================================================================= -->
-    <section id="sec-conversoes">
-      <div class="section-head">
-        <span class="sec-num sec-num-blue">01</span>
-        <div>
-          <h2>Sistemas de Numeração e Mecânica de Conversão</h2>
-          <p>Aula 04 (Partes 1, 2 e 3) — Base binária, alinhamento de potências de 2, fórmula posicional e conversões inteiras e fracionárias</p>
-        </div>
-      </div>
-
-      <!-- 3 Cards Conceituais -->
+    <div class="stack">
       <div class="grid-3">
-        <!-- (a) Por que binário -->
-        <div class="card">
-          <h3 class="card-title"><span class="text-blue">a)</span> Por que Binário?</h3>
-          <p style="font-size: 13px; color: var(--text-sec);">
-            A eletrônica digital distingue com alta <span class="cloze">confiabilidade na construção de circuitos</span> exatamente dois estados físicos: <span class="mono text-blue">0 = off</span> e <span class="mono text-green">1 = on</span>.
+        <div class="box">
+          <h3>Por que binário?</h3>
+          <p>
+            A eletrônica digital distingue com alta confiabilidade exatamente dois estados físicos:
+            <code>0</code> (desligado) e <code>1</code> (ligado). Com <code>n</code> bits é possível
+            representar <code>2ⁿ</code> valores distintos.
           </p>
-          <div class="card-sub" style="margin-top: 12px;">
-            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Capacidade Combinatória</div>
-            <div class="mono" style="font-size: 15px; font-weight: 800; color: #FFFFFF; margin-top: 4px;">
-              n bits &nbsp;⇒&nbsp; <span class="cloze">2ⁿ valores distintos</span>
-            </div>
-            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-              Ex.: 8 bits (1 byte) representam 2⁸ = 256 combinações.
-            </div>
-          </div>
+          <p class="note">
+            <strong>Exemplo:</strong> 1 byte (8 bits) permite <code>2⁸ = 256</code> combinações
+            diferentes (de <code>0</code> a <code>255</code> sem sinal).
+          </p>
         </div>
 
-        <!-- (b) Alinhamento perfeito -->
-        <div class="card">
-          <h3 class="card-title"><span class="text-purple">b)</span> Alinhamento Perfeito (Hex &amp; Octal)</h3>
-          <p style="font-size: 13px; color: var(--text-sec);">
-            Hexadecimal e octal não existem por estética — existem por <span class="cloze">alinhamento exato com potências de 2</span>, facilitando a leitura humana de sequências longas de bits:
+        <div class="box">
+          <h3>Alinhamento de Hexadecimal e Octal</h3>
+          <p>
+            Octal e hexadecimal condensam sequências longas de bits porque suas bases são potências
+            exatas de 2:
           </p>
-          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
-            <div class="card-sub" style="padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;">
-              <span class="mono" style="font-weight: 700; color: var(--neon-blue);">Hex (16 = 2⁴)</span>
-              <span class="badge badge-blue"><span class="cloze">4 bits / dígito</span></span>
-            </div>
-            <div class="card-sub" style="padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;">
-              <span class="mono" style="font-weight: 700; color: var(--neon-purple);">Octal (8 = 2³)</span>
-              <span class="badge badge-purple"><span class="cloze">3 bits / dígito</span></span>
-            </div>
-          </div>
+          <ul>
+            <li><strong>Octal (base 8 = 2³):</strong> cada dígito equivale a exatamente <strong>3 bits</strong>.</li>
+            <li><strong>Hexadecimal (base 16 = 2⁴):</strong> cada dígito (<code>0–9</code>, <code>A–F</code>) equivale a exatamente <strong>4 bits</strong>.</li>
+          </ul>
+          <p class="note">
+            <strong>Agrupamento:</strong> agrupe os bits a partir da <strong>direita</strong>; se faltar
+            dígito no grupo mais à esquerda, complete com zeros.
+          </p>
         </div>
 
-        <!-- (c) Tabela compacta de múltiplos binários do byte -->
-        <div class="card">
-          <h3 class="card-title"><span class="text-amber">c)</span> Múltiplos Binários do Byte</h3>
-          <p style="font-size: 12px; color: var(--neon-amber); font-weight: 700; margin-bottom: 10px;">
-            ⚠ Atenção na prova: <span class="cloze">1 kB = 2¹⁰ = 1024 B</span> (base binária, NÃO 1000).
+        <div class="box">
+          <h3>Múltiplos binários do byte</h3>
+          <p>
+            Em arquitetura de computadores, os múltiplos de capacidade crescem em potências de 2
+            (passo <code>× 2¹⁰ = 1024</code>), e não em potências de 10.
           </p>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Unidade</th>
-                  <th>Potência</th>
+                  <th>Valor</th>
                   <th>Unidade</th>
-                  <th>Potência</th>
+                  <th>Valor</th>
                 </tr>
               </thead>
-              <tbody class="mono" style="font-size: 11.5px;">
-                <tr>
-                  <td><strong>1 B</strong></td><td>8 bits</td>
-                  <td><strong>PB</strong></td><td>2⁵⁰ B</td>
-                </tr>
-                <tr>
-                  <td><strong>kB</strong></td><td>2¹⁰ (1024 B)</td>
-                  <td><strong>EB</strong></td><td>2⁶⁰ B</td>
-                </tr>
-                <tr>
-                  <td><strong>MB</strong></td><td>2²⁰ B</td>
-                  <td><strong>ZB</strong></td><td>2⁷⁰ B</td>
-                </tr>
-                <tr>
-                  <td><strong>GB</strong></td><td>2³⁰ B</td>
-                  <td><strong>YB</strong></td><td>2⁸⁰ B</td>
-                </tr>
-                <tr>
-                  <td><strong>TB</strong></td><td>2⁴⁰ B</td>
-                  <td colspan="2" style="color: var(--text-muted); font-family: var(--font-sans);">Passo × 2¹⁰</td>
-                </tr>
+              <tbody>
+                <tr><td><code>1 B</code></td><td>8 bits</td><td><code>PB</code></td><td><code>2⁵⁰ B</code></td></tr>
+                <tr><td><code>kB</code></td><td><code>2¹⁰ B</code> (1024)</td><td><code>EB</code></td><td><code>2⁶⁰ B</code></td></tr>
+                <tr><td><code>MB</code></td><td><code>2²⁰ B</code></td><td><code>ZB</code></td><td><code>2⁷⁰ B</code></td></tr>
+                <tr><td><code>GB</code></td><td><code>2³⁰ B</code></td><td><code>YB</code></td><td><code>2⁸⁰ B</code></td></tr>
+                <tr><td><code>TB</code></td><td><code>2⁴⁰ B</code></td><td>—</td><td>—</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- Diagrama SVG da Fórmula Posicional -->
-      <div class="card">
-        <h3 class="card-title">Diagrama da Fórmula Posicional (Parte Inteira vs. Parte Fracionária)</h3>
-        <p class="card-subtitle">
-          Fórmula geral: <span class="mono text-blue">N = dₙ₋₁·bⁿ⁻¹ + … + d₁·b¹ + d₀·b⁰ + d₋₁·b⁻¹ + d₋₂·b⁻² + …</span> — o exemplo do slide decompõe <strong class="mono">75,32₁₀</strong>.
+      <div class="box">
+        <h3>Fórmula posicional (parte inteira e parte fracionária)</h3>
+        <p>
+          Todo sistema posicional de base <code>b</code> atribui potências não negativas à esquerda
+          da vírgula (ponto radix) e potências negativas à direita:
         </p>
+        <div class="formula">N = dₙ₋₁·bⁿ⁻¹ + … + d₁·b¹ + d₀·b⁰ + d₋₁·b⁻¹ + d₋₂·b⁻² + …</div>
+        <div class="diagram">
+          <svg viewBox="0 0 820 206" role="img" aria-label="Diagrama da fórmula posicional de 75,32 separando potências positivas e negativas">
+            <rect x="18" y="14" width="346" height="176" rx="8" fill="#16202C" fill-opacity="0.45" stroke="#6E9CD2" stroke-width="1.2" stroke-dasharray="4 4" />
+            <text x="191" y="36" text-anchor="middle" fill="#A7C4E6" font-size="11.5" font-weight="600" font-family="Inter, sans-serif">PARTE INTEIRA (potências ≥ 0 • divisões sucessivas)</text>
 
-        <div class="svg-stage">
-          <svg viewBox="0 0 820 220" role="img" aria-label="Diagrama da fórmula posicional de 75,32 separando potências positivas e negativas">
-            <!-- Faixa Parte Inteira -->
-            <rect x="26" y="16" width="340" height="186" rx="14" fill="rgba(96, 165, 250, 0.08)" stroke="#60A5FA" stroke-width="1.5" stroke-dasharray="5 4" />
-            <text x="196" y="38" text-anchor="middle" fill="#60A5FA" font-size="12" font-weight="800" font-family="Inter, sans-serif">PARTE INTEIRA (Potências ≥ 0 • Divisões Sucessivas)</text>
+            <rect x="456" y="14" width="346" height="176" rx="8" fill="#1D1926" fill-opacity="0.55" stroke="#9B8AC4" stroke-width="1.2" stroke-dasharray="4 4" />
+            <text x="629" y="36" text-anchor="middle" fill="#C4B8DF" font-size="11.5" font-weight="600" font-family="Inter, sans-serif">PARTE FRACIONÁRIA (potências &lt; 0 • multiplicações)</text>
 
-            <!-- Faixa Parte Fracionária -->
-            <rect x="446" y="16" width="348" height="186" rx="14" fill="rgba(167, 139, 250, 0.09)" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="5 4" />
-            <text x="620" y="38" text-anchor="middle" fill="#A78BFA" font-size="12" font-weight="800" font-family="Inter, sans-serif">PARTE FRACIONÁRIA (Potências &lt; 0 • Multiplicações)</text>
+            <rect x="52" y="54" width="122" height="54" rx="6" fill="#151619" stroke="#6E9CD2" stroke-width="1.4" />
+            <text x="113" y="84" text-anchor="middle" fill="#EDEDEA" font-size="22" font-weight="600" font-family="JetBrains Mono, monospace">7</text>
+            <text x="113" y="100" text-anchor="middle" fill="#767B87" font-size="10" font-family="JetBrains Mono, monospace">pos. +1</text>
+            <line x1="113" y1="108" x2="113" y2="130" stroke="#6E9CD2" stroke-width="1.4" />
+            <rect x="46" y="132" width="134" height="44" rx="6" fill="#1B1D21" stroke="#2C2F36" />
+            <text x="113" y="151" text-anchor="middle" fill="#EDEDEA" font-size="12" font-weight="600" font-family="JetBrains Mono, monospace">7 × 10¹</text>
+            <text x="113" y="167" text-anchor="middle" fill="#A7C4E6" font-size="11" font-family="JetBrains Mono, monospace">= 70</text>
 
-            <!-- Dígito 7 -->
-            <rect x="64" y="56" width="116" height="58" rx="10" fill="#0F172A" stroke="#60A5FA" stroke-width="2" />
-            <text x="122" y="88" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800" font-family="JetBrains Mono, monospace">7</text>
-            <text x="122" y="106" text-anchor="middle" fill="#93C5FD" font-size="10.5" font-family="JetBrains Mono, monospace">pos. +1</text>
-            <line x1="122" y1="114" x2="122" y2="140" stroke="#60A5FA" stroke-width="2" />
-            <rect x="52" y="142" width="140" height="44" rx="8" fill="#0C4A6E" />
-            <text x="122" y="161" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">7 × 10¹</text>
-            <text x="122" y="178" text-anchor="middle" fill="#BAE6FD" font-size="11" font-family="JetBrains Mono, monospace">= 70</text>
+            <rect x="208" y="54" width="122" height="54" rx="6" fill="#151619" stroke="#6E9CD2" stroke-width="1.4" />
+            <text x="269" y="84" text-anchor="middle" fill="#EDEDEA" font-size="22" font-weight="600" font-family="JetBrains Mono, monospace">5</text>
+            <text x="269" y="100" text-anchor="middle" fill="#767B87" font-size="10" font-family="JetBrains Mono, monospace">pos. 0</text>
+            <line x1="269" y1="108" x2="269" y2="130" stroke="#6E9CD2" stroke-width="1.4" />
+            <rect x="202" y="132" width="134" height="44" rx="6" fill="#1B1D21" stroke="#2C2F36" />
+            <text x="269" y="151" text-anchor="middle" fill="#EDEDEA" font-size="12" font-weight="600" font-family="JetBrains Mono, monospace">5 × 10⁰</text>
+            <text x="269" y="167" text-anchor="middle" fill="#A7C4E6" font-size="11" font-family="JetBrains Mono, monospace">= 5</text>
 
-            <!-- Dígito 5 -->
-            <rect x="214" y="56" width="116" height="58" rx="10" fill="#0F172A" stroke="#60A5FA" stroke-width="2" />
-            <text x="272" y="88" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800" font-family="JetBrains Mono, monospace">5</text>
-            <text x="272" y="106" text-anchor="middle" fill="#93C5FD" font-size="10.5" font-family="JetBrains Mono, monospace">pos. 0</text>
-            <line x1="272" y1="114" x2="272" y2="140" stroke="#60A5FA" stroke-width="2" />
-            <rect x="202" y="142" width="140" height="44" rx="8" fill="#0C4A6E" />
-            <text x="272" y="161" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">5 × 10⁰</text>
-            <text x="272" y="178" text-anchor="middle" fill="#BAE6FD" font-size="11" font-family="JetBrains Mono, monospace">= 5</text>
+            <circle cx="410" cy="82" r="21" fill="#231E14" stroke="#D4AE6A" stroke-width="1.5" />
+            <text x="410" y="90" text-anchor="middle" fill="#E5CCA0" font-size="24" font-weight="700" font-family="JetBrains Mono, monospace">,</text>
+            <text x="410" y="122" text-anchor="middle" fill="#D4AE6A" font-size="10" font-weight="600" font-family="Inter, sans-serif">Ponto</text>
+            <text x="410" y="135" text-anchor="middle" fill="#D4AE6A" font-size="10" font-weight="600" font-family="Inter, sans-serif">Radix</text>
 
-            <!-- Vírgula central -->
-            <circle cx="406" cy="85" r="22" fill="#451A03" stroke="#FBBF24" stroke-width="2" />
-            <text x="406" y="94" text-anchor="middle" fill="#FDE68A" font-size="28" font-weight="800" font-family="JetBrains Mono, monospace">,</text>
-            <text x="406" y="128" text-anchor="middle" fill="#FBBF24" font-size="10" font-weight="700" font-family="Inter, sans-serif">Ponto</text>
-            <text x="406" y="141" text-anchor="middle" fill="#FBBF24" font-size="10" font-weight="700" font-family="Inter, sans-serif">Radix</text>
+            <rect x="490" y="54" width="122" height="54" rx="6" fill="#151619" stroke="#9B8AC4" stroke-width="1.4" />
+            <text x="551" y="84" text-anchor="middle" fill="#EDEDEA" font-size="22" font-weight="600" font-family="JetBrains Mono, monospace">3</text>
+            <text x="551" y="100" text-anchor="middle" fill="#767B87" font-size="10" font-family="JetBrains Mono, monospace">pos. −1</text>
+            <line x1="551" y1="108" x2="551" y2="130" stroke="#9B8AC4" stroke-width="1.4" />
+            <rect x="484" y="132" width="134" height="44" rx="6" fill="#1B1D21" stroke="#2C2F36" />
+            <text x="551" y="151" text-anchor="middle" fill="#EDEDEA" font-size="12" font-weight="600" font-family="JetBrains Mono, monospace">3 × 10⁻¹</text>
+            <text x="551" y="167" text-anchor="middle" fill="#C4B8DF" font-size="11" font-family="JetBrains Mono, monospace">= 0,3</text>
 
-            <!-- Dígito 3 -->
-            <rect x="484" y="56" width="116" height="58" rx="10" fill="#0F172A" stroke="#A78BFA" stroke-width="2" />
-            <text x="542" y="88" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800" font-family="JetBrains Mono, monospace">3</text>
-            <text x="542" y="106" text-anchor="middle" fill="#C7D2FE" font-size="10.5" font-family="JetBrains Mono, monospace">pos. −1</text>
-            <line x1="542" y1="114" x2="542" y2="140" stroke="#A78BFA" stroke-width="2" />
-            <rect x="472" y="142" width="140" height="44" rx="8" fill="#312E81" />
-            <text x="542" y="161" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">3 × 10⁻¹</text>
-            <text x="542" y="178" text-anchor="middle" fill="#E0E7FF" font-size="11" font-family="JetBrains Mono, monospace">= 0,3</text>
-
-            <!-- Dígito 2 -->
-            <rect x="634" y="56" width="116" height="58" rx="10" fill="#0F172A" stroke="#A78BFA" stroke-width="2" />
-            <text x="692" y="88" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800" font-family="JetBrains Mono, monospace">2</text>
-            <text x="692" y="106" text-anchor="middle" fill="#C7D2FE" font-size="10.5" font-family="JetBrains Mono, monospace">pos. −2</text>
-            <line x1="692" y1="114" x2="692" y2="140" stroke="#A78BFA" stroke-width="2" />
-            <rect x="622" y="142" width="140" height="44" rx="8" fill="#312E81" />
-            <text x="692" y="161" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">2 × 10⁻²</text>
-            <text x="692" y="178" text-anchor="middle" fill="#E0E7FF" font-size="11" font-family="JetBrains Mono, monospace">= 0,02</text>
+            <rect x="646" y="54" width="122" height="54" rx="6" fill="#151619" stroke="#9B8AC4" stroke-width="1.4" />
+            <text x="707" y="84" text-anchor="middle" fill="#EDEDEA" font-size="22" font-weight="600" font-family="JetBrains Mono, monospace">2</text>
+            <text x="707" y="100" text-anchor="middle" fill="#767B87" font-size="10" font-family="JetBrains Mono, monospace">pos. −2</text>
+            <line x1="707" y1="108" x2="707" y2="130" stroke="#9B8AC4" stroke-width="1.4" />
+            <rect x="640" y="132" width="134" height="44" rx="6" fill="#1B1D21" stroke="#2C2F36" />
+            <text x="707" y="151" text-anchor="middle" fill="#EDEDEA" font-size="12" font-weight="600" font-family="JetBrains Mono, monospace">2 × 10⁻²</text>
+            <text x="707" y="167" text-anchor="middle" fill="#C4B8DF" font-size="11" font-family="JetBrains Mono, monospace">= 0,02</text>
           </svg>
         </div>
       </div>
 
-      <!-- LABORATÓRIO INTERATIVO DE CONVERSÃO (3 ABAS) -->
-      <div class="card" style="border-color: rgba(96, 165, 250, 0.4);">
-        <h3 class="card-title">
-          <span class="badge badge-blue">LABORATÓRIO INTERATIVO</span>
-          Mecânica de Conversão Passo a Passo
-        </h3>
-        <p class="card-subtitle">Teste os exemplos dos slides e do Exercício 3 ou digite seus próprios valores para conferir o método completo.</p>
+      <div class="grid-3">
+        <div class="box">
+          <h3>Binário → Hexadecimal (4 em 4)</h3>
+          <p>Agrupe de 4 em 4 bits da direita para a esquerda e substitua cada grupo pelo dígito hex:</p>
+<pre><code>(1101011011001101)₂
+[1101] [0110] [1100] [1101]
+  13     6     12     13
+   D     6      C      D
 
-        <div class="tabs-bar" data-tab-group="conv">
-          <button type="button" class="tab-btn active" data-tab-target="conv-binhex">1. Binário → Hexadecimal (4 em 4)</button>
-          <button type="button" class="tab-btn" data-tab-target="conv-decbase">2. Decimal → Base B (Divisões Sucessivas)</button>
-          <button type="button" class="tab-btn" data-tab-target="conv-frac">3. Parte Fracionária (Multiplicações × 2)</button>
+Resultado: (D6CD)₁₆</code></pre>
         </div>
 
-        <!-- ABA 1: Binário -> Hexadecimal -->
-        <div id="conv-binhex" class="tab-panel active">
-          <div class="controls-row">
-            <label for="input-binhex" style="font-size: 12.5px; font-weight: 700;">Número Binário:</label>
-            <input id="input-binhex" type="text" class="input-field" style="flex: 1; min-width: 220px;" value="1011011011" placeholder="Ex.: 1011011011" />
-            <button id="btn-run-binhex" type="button" class="btn btn-solid">Agrupar de 4 em 4</button>
-          </div>
+        <div class="box">
+          <h3>Decimal → Base B (parte inteira)</h3>
+          <p>Faça divisões sucessivas pela base destino até o quociente zerar; leia os restos <strong>de baixo para cima</strong>:</p>
+<pre><code>(486)₁₀ → Octal (base 8)
+486 ÷ 8 = 60  resto 6 (LSD)
+ 60 ÷ 8 =  7  resto 4
+  7 ÷ 8 =  0  resto 7 (MSD)
 
-          <div class="presets-row">
-            <span class="presets-label">Presets:</span>
-            <button type="button" class="btn-preset" data-preset-binhex="1011011011">1011011011 → 2DB</button>
-            <button type="button" class="btn-preset" data-preset-binhex="110011">110011 → 33</button>
-            <button type="button" class="btn-preset" data-preset-binhex="1101011011001101">1101011011001101 (Ex. 3a)</button>
-          </div>
-
-          <div id="err-binhex" class="error-msg"></div>
-
-          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
-            Regra: agrupar <span class="cloze">de 4 em 4 bits a partir da DIREITA</span>; bits faltantes à esquerda são completados com <span class="text-amber mono">0</span> (tracejado em âmbar).
-          </div>
-
-          <div id="out-binhex-nibbles" class="nibbles-grid"></div>
-          <div id="out-binhex-result" class="result-banner"></div>
+Leitura ↑: (746)₈
+Prova: 7×64 + 4×8 + 6×1 = 486</code></pre>
         </div>
 
-        <!-- ABA 2: Decimal -> Base B -->
-        <div id="conv-decbase" class="tab-panel">
-          <div class="controls-row">
-            <label for="input-decbase" style="font-size: 12.5px; font-weight: 700;">Inteiro Decimal (≥ 0):</label>
-            <input id="input-decbase" type="number" min="0" max="1000000000" step="1" class="input-field" style="width: 150px;" value="486" />
-            <label for="select-base" style="font-size: 12.5px; font-weight: 700;">Base destino:</label>
-            <select id="select-base" class="select-field">
-              <option value="2">Base 2 (Binário)</option>
-              <option value="8" selected>Base 8 (Octal)</option>
-              <option value="16">Base 16 (Hexadecimal)</option>
-            </select>
-            <button id="btn-run-decbase" type="button" class="btn btn-solid">Calcular Divisões</button>
-          </div>
+        <div class="box">
+          <h3>Decimal → Binário (fração)</h3>
+          <p>Multiplique <strong>apenas a parte fracionária</strong> por 2; leia as partes inteiras extraídas <strong>de cima para baixo</strong>:</p>
+<pre><code>(0,8125)₁₀ → Binário
+0,8125 × 2 = 1 + 0,6250  → 1
+0,6250 × 2 = 1 + 0,2500  → 1
+0,2500 × 2 = 0 + 0,5000  → 0
+0,5000 × 2 = 1 + 0,0000  → 1
 
-          <div class="presets-row">
-            <span class="presets-label">Presets:</span>
-            <button type="button" class="btn-preset" data-preset-dec="45" data-preset-base="2">45 → Bin</button>
-            <button type="button" class="btn-preset" data-preset-dec="3964" data-preset-base="8">3964 → Oct</button>
-            <button type="button" class="btn-preset" data-preset-dec="486" data-preset-base="8">486 → Oct (Ex. 3b)</button>
-          </div>
-
-          <div id="err-decbase" class="error-msg"></div>
-
-          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
-            <span style="font-size: 12px; color: var(--text-muted);">
-              O 1º resto é o dígito <span class="cloze">menos significativo (direita)</span>. Continue até o quociente zerar.
-            </span>
-            <span class="direction-pill">↑ Leitura dos restos: DE BAIXO PARA CIMA</span>
-          </div>
-
-          <div class="table-wrap" style="margin-bottom: 14px;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Passo</th>
-                  <th>Operação (Dividendo ÷ Base)</th>
-                  <th>Quociente</th>
-                  <th>Resto</th>
-                  <th>Dígito na Base</th>
-                  <th>Ordem</th>
-                </tr>
-              </thead>
-              <tbody id="out-decbase-rows" class="mono"></tbody>
-            </table>
-          </div>
-          <div id="out-decbase-result" class="result-banner"></div>
-        </div>
-
-        <!-- ABA 3: Parte Fracionária -->
-        <div id="conv-frac" class="tab-panel">
-          <div class="controls-row">
-            <label for="input-frac" style="font-size: 12.5px; font-weight: 700;">Fração Decimal (entre 0 e 1):</label>
-            <input id="input-frac" type="text" class="input-field" style="width: 170px;" value="0,5625" placeholder="Ex.: 0,5625" />
-            <button id="btn-run-frac" type="button" class="btn btn-solid">Multiplicar por 2</button>
-          </div>
-
-          <div class="presets-row">
-            <span class="presets-label">Presets:</span>
-            <button type="button" class="btn-preset" data-preset-frac="0.5625">0,5625 (Aula)</button>
-            <button type="button" class="btn-preset" data-preset-frac="0.8125">0,8125 (Ex. 3c)</button>
-          </div>
-
-          <div id="err-frac" class="error-msg"></div>
-
-          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
-            <span style="font-size: 12px; color: var(--text-muted);">
-              Multiplique <strong>somente a parte fracionária</strong> por 2; extraia a parte inteira (0 ou 1).
-            </span>
-            <span class="direction-pill" style="border-color: rgba(129,140,248,0.45); background: rgba(129,140,248,0.14); color: #C7D2FE;">↓ Leitura dos dígitos: DE CIMA PARA BAIXO</span>
-          </div>
-
-          <div class="table-wrap" style="margin-bottom: 14px;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Passo</th>
-                  <th>Multiplicação (Fração × 2)</th>
-                  <th>Parte Inteira Extraída</th>
-                  <th>Nova Fração Restante</th>
-                  <th>Peso Binário</th>
-                </tr>
-              </thead>
-              <tbody id="out-frac-rows" class="mono"></tbody>
-            </table>
-          </div>
-
-          <div id="out-frac-result" class="result-banner" style="margin-bottom: 12px;"></div>
-          <div id="out-frac-proof" class="card-sub mono" style="font-size: 12.5px; color: var(--text-sec);"></div>
+Leitura ↓: (0,1101)₂
+Prova: 2⁻¹ + 2⁻² + 2⁻⁴ = 0,8125</code></pre>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ======================================================================= -->
-    <!-- 3. SEÇÃO 2 — INTEIROS, COMPLEMENTO DE DOIS E OVERFLOW (Aula 19)         -->
-    <!-- ======================================================================= -->
-    <section id="sec-complemento2">
-      <div class="section-head">
-        <span class="sec-num sec-num-purple">02</span>
-        <div>
-          <h2>Inteiros, Complemento de Dois e Overflow</h2>
-          <p>Aula 19 — Arquitetura da ULA, Sinal-Magnitude vs. Complemento de Dois, negação, extensão de sinal e regra do overflow</p>
-        </div>
+  <!-- ===================================================================== -->
+  <!-- TÓPICO 2                                                              -->
+  <!-- ===================================================================== -->
+  <section class="section-block" id="t2">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <div>
+        <h2>Inteiros, Complemento de Dois e Overflow</h2>
+        <p class="section-sub">Cap. 10 — ULA, Sinal-Magnitude × Complemento de Dois, negação, extensão de sinal e regra do overflow</p>
       </div>
+    </div>
 
-      <!-- Diagrama SVG da ULA + Tabela Comparativa -->
+    <div class="stack">
       <div class="grid-2">
-        <!-- SVG da ULA -->
-        <div class="card">
-          <h3 class="card-title">Anatomia da ULA (Unidade Lógica e Aritmética)</h3>
-          <p class="card-subtitle">Realiza operações aritméticas e lógicas com circuitos booleanos simples.</p>
-          <div class="svg-stage">
-            <svg viewBox="0 0 560 250" role="img" aria-label="Diagrama da ULA recebendo Unidade de Controle e Registradores de Operandos e gerando Resultado e Flags">
+        <div class="box">
+          <h3>Unidade Lógica e Aritmética (ULA)</h3>
+          <p>
+            A ULA executa operações aritméticas e lógicas sobre inteiros com circuitos booleanos
+            simples, controlada pela UC e sinalizando condições de resultado via flags:
+          </p>
+          <div class="diagram">
+            <svg viewBox="0 0 540 236" role="img" aria-label="Diagrama da ULA recebendo Unidade de Controle e Registradores de Operandos e gerando Resultado e Flags">
               <defs>
-                <marker id="arr-ula-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#60A5FA" />
+                <marker id="arr-ula-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#6E9CD2" />
                 </marker>
-                <marker id="arr-ula-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24" />
+                <marker id="arr-ula-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#D4AE6A" />
                 </marker>
-                <marker id="arr-ula-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80" />
+                <marker id="arr-ula-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64B887" />
                 </marker>
               </defs>
 
-              <!-- Unidade de Controle (esquerda) -->
-              <rect x="16" y="92" width="136" height="66" rx="10" fill="#451A03" stroke="#FBBF24" stroke-width="2" />
-              <text x="84" y="121" text-anchor="middle" fill="#FDE68A" font-size="12" font-weight="800" font-family="Inter, sans-serif">Unidade de</text>
-              <text x="84" y="138" text-anchor="middle" fill="#FDE68A" font-size="12" font-weight="800" font-family="Inter, sans-serif">Controle (UC)</text>
-              <line x1="152" y1="125" x2="210" y2="125" stroke="#FBBF24" stroke-width="2.5" marker-end="url(#arr-ula-amber)" />
-              <text x="181" y="114" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-family="Inter, sans-serif">Operação</text>
+              <rect x="14" y="88" width="128" height="60" rx="6" fill="#231E14" stroke="#D4AE6A" stroke-width="1.3" />
+              <text x="78" y="114" text-anchor="middle" fill="#EDEDEA" font-size="11.5" font-weight="600" font-family="Inter, sans-serif">Unidade de</text>
+              <text x="78" y="130" text-anchor="middle" fill="#E5CCA0" font-size="11.5" font-weight="600" font-family="Inter, sans-serif">Controle (UC)</text>
+              <line x1="142" y1="118" x2="198" y2="118" stroke="#D4AE6A" stroke-width="1.8" marker-end="url(#arr-ula-a)" />
+              <text x="170" y="109" text-anchor="middle" fill="#A1A5B0" font-size="9.5" font-family="Inter, sans-serif">Operação</text>
 
-              <!-- Registradores de Operandos (topo) -->
-              <rect x="196" y="14" width="168" height="44" rx="10" fill="#0C4A6E" stroke="#60A5FA" stroke-width="2" />
-              <text x="280" y="34" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="Inter, sans-serif">Registradores</text>
-              <text x="280" y="49" text-anchor="middle" fill="#BAE6FD" font-size="10" font-family="Inter, sans-serif">(Operandos A e B)</text>
-              <line x1="250" y1="58" x2="250" y2="85" stroke="#60A5FA" stroke-width="2.2" marker-end="url(#arr-ula-blue)" />
-              <line x1="310" y1="58" x2="310" y2="85" stroke="#60A5FA" stroke-width="2.2" marker-end="url(#arr-ula-blue)" />
+              <rect x="188" y="12" width="164" height="44" rx="6" fill="#16202C" stroke="#6E9CD2" stroke-width="1.3" />
+              <text x="270" y="31" text-anchor="middle" fill="#EDEDEA" font-size="11.5" font-weight="600" font-family="Inter, sans-serif">Registradores</text>
+              <text x="270" y="46" text-anchor="middle" fill="#A7C4E6" font-size="10" font-family="JetBrains Mono, monospace">Operandos A e B</text>
+              <line x1="242" y1="56" x2="242" y2="82" stroke="#6E9CD2" stroke-width="1.8" marker-end="url(#arr-ula-b)" />
+              <line x1="298" y1="56" x2="298" y2="82" stroke="#6E9CD2" stroke-width="1.8" marker-end="url(#arr-ula-b)" />
 
-              <!-- Bloco ULA central (trapézio clássico) -->
-              <polygon points="214,90 346,90 330,162 230,162" fill="#1E1B4B" stroke="#A78BFA" stroke-width="2.5" />
-              <text x="280" y="128" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800" font-family="JetBrains Mono, monospace">ULA</text>
-              <text x="280" y="146" text-anchor="middle" fill="#C7D2FE" font-size="9.5" font-family="Inter, sans-serif">Lógica Booleana</text>
+              <polygon points="204,86 336,86 320,154 220,154" fill="#1D1926" stroke="#9B8AC4" stroke-width="1.6" />
+              <text x="270" y="122" text-anchor="middle" fill="#EDEDEA" font-size="18" font-weight="600" font-family="JetBrains Mono, monospace">ULA</text>
+              <text x="270" y="139" text-anchor="middle" fill="#C4B8DF" font-size="9.5" font-family="Inter, sans-serif">Lógica Booleana</text>
 
-              <!-- Flags (direita) -->
-              <line x1="340" y1="125" x2="400" y2="125" stroke="#FBBF24" stroke-width="2.5" marker-end="url(#arr-ula-amber)" />
-              <rect x="406" y="92" width="138" height="66" rx="10" fill="#450A0A" stroke="#F87171" stroke-width="2" />
-              <text x="475" y="119" text-anchor="middle" fill="#FCA5A5" font-size="12.5" font-weight="800" font-family="Inter, sans-serif">Flags</text>
-              <text x="475" y="136" text-anchor="middle" fill="#FECACA" font-size="10" font-family="JetBrains Mono, monospace">Overflow, Carry,</text>
-              <text x="475" y="149" text-anchor="middle" fill="#FECACA" font-size="10" font-family="JetBrains Mono, monospace">Zero, Sinal</text>
+              <line x1="330" y1="118" x2="390" y2="118" stroke="#D4AE6A" stroke-width="1.8" marker-end="url(#arr-ula-a)" />
+              <rect x="396" y="88" width="130" height="60" rx="6" fill="#251718" stroke="#D47878" stroke-width="1.3" />
+              <text x="461" y="110" text-anchor="middle" fill="#EDEDEA" font-size="11.5" font-weight="600" font-family="Inter, sans-serif">Flags</text>
+              <text x="461" y="126" text-anchor="middle" fill="#E6A6A6" font-size="9.5" font-family="JetBrains Mono, monospace">Overflow, Carry,</text>
+              <text x="461" y="139" text-anchor="middle" fill="#E6A6A6" font-size="9.5" font-family="JetBrains Mono, monospace">Zero, Sinal</text>
 
-              <!-- Resultado (embaixo) -->
-              <line x1="280" y1="162" x2="280" y2="188" stroke="#4ADE80" stroke-width="2.5" marker-end="url(#arr-ula-green)" />
-              <rect x="196" y="194" width="168" height="42" rx="10" fill="#064E3B" stroke="#4ADE80" stroke-width="2" />
-              <text x="280" y="219" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">Registrador de Resultado</text>
+              <line x1="270" y1="154" x2="270" y2="180" stroke="#64B887" stroke-width="1.8" marker-end="url(#arr-ula-g)" />
+              <rect x="186" y="186" width="168" height="38" rx="6" fill="#14221B" stroke="#64B887" stroke-width="1.3" />
+              <text x="270" y="209" text-anchor="middle" fill="#EDEDEA" font-size="11.5" font-weight="600" font-family="Inter, sans-serif">Registrador de Resultado</text>
             </svg>
           </div>
         </div>
 
-        <!-- Comparativo Sinal-Magnitude vs Complemento de Dois -->
-        <div class="card">
-          <h3 class="card-title">Sinal-Magnitude vs. Complemento de Dois</h3>
-          <p class="card-subtitle">Por que o Complemento de Dois venceu na implementação real de ULAs.</p>
+        <div class="box">
+          <h3>Sinal-Magnitude × Complemento de Dois</h3>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Critério</th>
-                  <th style="color: var(--neon-red);">Sinal-Magnitude</th>
-                  <th style="color: var(--neon-green);">Complemento de Dois</th>
+                  <th>Sinal-Magnitude</th>
+                  <th>Complemento de Dois</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Bit MSB (sinal)</strong></td>
-                  <td>0 = +, 1 = − (restante é módulo)</td>
-                  <td>Peso <span class="cloze mono">−2ⁿ⁻¹</span> (em 8 bits: −128)</td>
+                  <td><strong>Bit MSB</strong></td>
+                  <td><code>0 = +</code>, <code>1 = −</code> (resto é módulo)</td>
+                  <td>Tem peso negativo <code>−2ⁿ⁻¹</code> (em 8 bits: <code>−128</code>)</td>
                 </tr>
                 <tr>
                   <td><strong>Zero</strong></td>
-                  <td><span class="cloze">Dois zeros</span> (<span class="mono">00000000</span> e <span class="mono">10000000</span>)</td>
-                  <td><span class="cloze">Zero único</span> (<span class="mono">00000000</span>)</td>
+                  <td>Dois zeros (<code>+0</code> e <code>−0</code>)</td>
+                  <td><strong>Zero único</strong> (<code>00000000</code>)</td>
                 </tr>
                 <tr>
                   <td><strong>Faixa (8 bits)</strong></td>
-                  <td class="mono">−127 a +127</td>
-                  <td class="mono"><span class="cloze">−128 a +127</span> (−2ⁿ⁻¹ a 2ⁿ⁻¹−1)</td>
+                  <td><code>−127</code> a <code>+127</code></td>
+                  <td><code>−128</code> a <code>+127</code> (<code>−2ⁿ⁻¹</code> a <code>2ⁿ⁻¹ − 1</code>)</td>
                 </tr>
                 <tr>
-                  <td><strong>Extensão (→ 16 bits)</strong></td>
-                  <td>Preenche zeros à esquerda após sinal</td>
-                  <td><span class="cloze">Repete o bit de sinal</span> à esquerda</td>
+                  <td><strong>Extensão de bits</strong></td>
+                  <td>Zeros à esquerda após o sinal</td>
+                  <td><strong>Repete o bit de sinal</strong> à esquerda</td>
                 </tr>
                 <tr>
                   <td><strong>Soma / Subtração</strong></td>
-                  <td>Exige lógica extra de sinais/módulos</td>
-                  <td><span class="cloze">Mesmo circuito somador</span> (A + (−B))</td>
-                </tr>
-                <tr>
-                  <td><strong>Uso em ULAs</strong></td>
-                  <td><span class="badge badge-red">Raramente usado</span></td>
-                  <td><span class="badge badge-green">Padrão absoluto</span></td>
+                  <td>Exige circuitos extras de sinal</td>
+                  <td><strong>Mesmo circuito somador</strong> (<code>A + (−B)</code>)</td>
                 </tr>
               </tbody>
             </table>
@@ -1626,1390 +319,191 @@
         </div>
       </div>
 
-      <!-- SIMULADOR INTERATIVO DE 8 BITS (2 ABAS) -->
-      <div class="card" style="border-color: rgba(167, 139, 250, 0.42);">
-        <h3 class="card-title">
-          <span class="badge badge-purple">SIMULADOR DE 8 BITS</span>
-          Complemento de Dois, Negação, Extensão e ULA
-        </h3>
-        <p class="card-subtitle">Clique nos bits, arraste o controle ou teste os casos clássicos da Aula 19 e do Exercício 3d.</p>
-
-        <div class="tabs-bar" data-tab-group="c2">
-          <button type="button" class="tab-btn active" data-tab-target="c2-xray">Aba A: Raio-X, Negação e Extensão (16 bits)</button>
-          <button type="button" class="tab-btn" data-tab-target="c2-alu">Aba B: Soma, Subtração, Carry vs. Overflow</button>
-        </div>
-
-        <!-- ABA A: Raio-X, Negação e Extensão -->
-        <div id="c2-xray" class="tab-panel active">
-          <div class="controls-row">
-            <label for="c2-dec-input" style="font-size: 12.5px; font-weight: 700;">Valor Decimal (−128 a +127):</label>
-            <input id="c2-dec-input" type="number" min="-128" max="127" step="1" class="input-field" style="width: 110px;" value="18" />
-            <div style="flex: 1; min-width: 180px;">
-              <input id="c2-slider" type="range" min="-128" max="127" value="18" />
-            </div>
-          </div>
-
-          <div class="presets-row">
-            <span class="presets-label">Presets:</span>
-            <button type="button" class="btn-preset" data-c2-preset="18">+18</button>
-            <button type="button" class="btn-preset" data-c2-preset="-18">−18</button>
-            <button type="button" class="btn-preset" data-c2-preset="0">0</button>
-            <button type="button" class="btn-preset" data-c2-preset="-128">−128</button>
-            <button type="button" class="btn-preset" data-c2-preset="-45">−45 (Ex. 3d4)</button>
-          </div>
-
-          <div style="font-size: 12px; color: var(--text-muted);">
-            Clique em qualquer um dos 8 bits abaixo para alternar 0/1 e ver o peso negativo <span class="mono text-red">−128</span> no MSB atuando em tempo real:
-          </div>
-
-          <!-- 8 bits clicáveis -->
-          <div id="c2-bits-grid" class="bits8-grid"></div>
-
-          <!-- Soma ponderada -->
-          <div id="c2-weighted-sum" class="result-banner" style="margin-bottom: 16px;"></div>
-
-          <!-- Negação + Extensão lado a lado -->
-          <div class="grid-2">
-            <div class="card-sub">
-              <div style="font-size: 12px; font-weight: 800; color: var(--neon-purple); text-transform: uppercase; margin-bottom: 10px;">
-                Passo a Passo da Negação (<span class="cloze">Inverter bits + 1</span>)
-              </div>
-              <div id="c2-negation-box" class="mono" style="font-size: 12.5px; line-height: 1.75; color: var(--text-sec);"></div>
-            </div>
-
-            <div class="card-sub">
-              <div style="font-size: 12px; font-weight: 800; color: var(--neon-blue); text-transform: uppercase; margin-bottom: 10px;">
-                Extensão para 16 bits (Repetição do Bit de Sinal)
-              </div>
-              <div id="c2-ext-box" class="mono" style="font-size: 12.5px; line-height: 1.75; color: var(--text-sec);"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ABA B: Soma, Subtração, Carry vs. Overflow -->
-        <div id="c2-alu" class="tab-panel">
-          <div class="presets-row">
-            <span class="presets-label">Presets:</span>
-            <button type="button" class="btn-preset" data-alu-a="4" data-alu-b="2" data-alu-op="-">Aula: 0100 − 0010</button>
-            <button type="button" class="btn-preset" data-alu-a="127" data-alu-b="1" data-alu-op="+">Ex. 3d2: +127 + 1 (Overflow SEM Carry)</button>
-            <button type="button" class="btn-preset" data-alu-a="-128" data-alu-b="-128" data-alu-op="+">Ex. 3d3: −128 + (−128) (Overflow COM Carry)</button>
-            <button type="button" class="btn-preset" data-alu-a="52" data-alu-b="14" data-alu-op="-">Ex. 3d1: 52 − 14</button>
-            <button type="button" class="btn-preset" data-alu-a="100" data-alu-b="-50" data-alu-op="-">Alerta Subtração: +100 − (−50)</button>
-          </div>
-
-          <div class="grid-3" style="margin-bottom: 14px; align-items: end;">
-            <div>
-              <label for="alu-a-dec" style="display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px;">Operando A (Decimal ou Binário 8b)</label>
-              <div style="display: flex; gap: 6px;">
-                <input id="alu-a-dec" type="number" min="-128" max="127" class="input-field" style="width: 88px;" value="127" />
-                <input id="alu-a-bin" type="text" maxlength="8" class="input-field" style="flex: 1;" value="01111111" />
-              </div>
-            </div>
-
-            <div>
-              <label for="alu-op" style="display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px;">Operação</label>
-              <select id="alu-op" class="select-field" style="width: 100%;">
-                <option value="+">+ (Adição: A + B)</option>
-                <option value="-">− (Subtração: A − B = A + (−B))</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="alu-b-dec" style="display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px;">Operando B (Decimal ou Binário 8b)</label>
-              <div style="display: flex; gap: 6px;">
-                <input id="alu-b-dec" type="number" min="-128" max="127" class="input-field" style="width: 88px;" value="1" />
-                <input id="alu-b-bin" type="text" maxlength="8" class="input-field" style="flex: 1;" value="00000001" />
-              </div>
-            </div>
-          </div>
-
-          <div id="err-alu" class="error-msg"></div>
-
-          <!-- Passo de preparação (se subtração) -->
-          <div id="alu-prep-box" class="card-sub mono" style="display: none; font-size: 12px; margin-bottom: 14px; border-color: rgba(167, 139, 250, 0.45);"></div>
-
-          <!-- Tabela da soma bit a bit -->
-          <div class="table-wrap" style="margin-bottom: 14px;">
-            <table class="alu-table">
-              <thead>
-                <tr>
-                  <th style="text-align: left;">Linha</th>
-                  <th class="alu-carry-col">Carry Out</th>
-                  <th>b7 (Sinal)</th>
-                  <th>b6</th>
-                  <th>b5</th>
-                  <th>b4</th>
-                  <th>b3</th>
-                  <th>b2</th>
-                  <th>b1</th>
-                  <th>b0</th>
-                  <th>Decimal (8b)</th>
-                </tr>
-              </thead>
-              <tbody id="alu-table-body"></tbody>
-            </table>
-          </div>
-
-          <!-- Veredicto de Overflow vs Carry -->
-          <div id="alu-verdict-box" class="verdict-box"></div>
-        </div>
-      </div>
-
-      <!-- BOX DE ALERTA TÉCNICO DESTACADO -->
-      <div class="alert-box">
-        <h3>⚠ Alerta Técnico de Prova — Não caia nessas duas confusões</h3>
-        <div class="alert-grid">
-          <div class="alert-item">
-            <strong class="text-amber" style="display: block; margin-bottom: 6px;">1. Overflow ≠ Carry Out</strong>
-            <p style="margin: 0;">
-              O <strong class="mono">Carry Out</strong> é descartado na soma em complemento de dois e <strong>não indica overflow sozinho</strong>.
-              Existe <span class="cloze">overflow SEM carry</span> (<span class="mono">+127 + 1 = 01111111 + 00000001 = 10000000</span>, carry=0) e <span class="cloze">carry SEM overflow</span> (<span class="mono">4 − 2 = 0100 + 1110 = 1 0010</span>, carry=1 descartado). Regra real: overflow só ocorre ao somar parcelas efetivas de <span class="cloze">mesmo sinal</span> e obter resultado de <span class="cloze">sinal oposto</span>.
-            </p>
-          </div>
-
-          <div class="alert-item">
-            <strong class="text-red" style="display: block; margin-bottom: 6px;">2. Atenção à Subtração: A − B = A + (−B)</strong>
-            <p style="margin: 0;">
-              A subtração <strong>SÓ nunca dá overflow quando A e B têm o mesmo sinal</strong> (pois negar B gera sinais opostos na soma efetiva). Se A e B tiverem <strong>sinais opostos</strong> — ex.: <span class="mono text-red">+100 − (−50) = +100 + 50 = +150 &gt; 127</span> — as parcelas efetivas passam a ter o <strong>mesmo sinal</strong> e ocorre <span class="cloze">OVERFLOW</span>!
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================= -->
-    <!-- 4. SEÇÃO 3 — PONTO FLUTUANTE 32 BITS E BIAS 127 (Aula 20)               -->
-    <!-- ======================================================================= -->
-    <section id="sec-ponto-flutuante">
-      <div class="section-head">
-        <span class="sec-num sec-num-green">03</span>
-        <div>
-          <h2>Ponto Flutuante de 32 Bits e Bias 127</h2>
-          <p>Aula 20 — Notação científica binária (±1.bbb… × 2^E), layout 1 + 8 + 23 bits, expoente polarizado e reta real de limites</p>
-        </div>
-      </div>
-
-      <!-- Layout dos 3 Campos + Regra de Bolso -->
       <div class="grid-2">
-        <div class="card">
-          <h3 class="card-title">Anatomia dos 32 Bits (Modelo da Aula 20)</h3>
-          <p class="card-subtitle">Formato normalizado: <span class="mono text-green">± 1,bbb… × 2^E</span> (o dígito "1." antes da vírgula é <span class="cloze">implícito</span>).</p>
-          <div class="svg-stage">
-            <svg viewBox="0 0 580 142" role="img" aria-label="Layout de 32 bits em ponto flutuante: 1 bit sinal, 8 bits expoente polarizado e 23 bits fração com 1 implícito">
-              <!-- Bit 31: Sinal -->
-              <rect x="12" y="28" width="54" height="58" rx="8" fill="#450A0A" stroke="#F87171" stroke-width="2" />
-              <text x="39" y="54" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800" font-family="JetBrains Mono, monospace">S</text>
-              <text x="39" y="73" text-anchor="middle" fill="#FCA5A5" font-size="10" font-family="JetBrains Mono, monospace">1 bit</text>
-              <text x="39" y="18" text-anchor="middle" fill="#F87171" font-size="10" font-weight="700" font-family="Inter, sans-serif">Sinal</text>
-              <text x="39" y="106" text-anchor="middle" fill="#71717A" font-size="9.5" font-family="JetBrains Mono, monospace">0=+, 1=−</text>
+        <div class="box">
+          <h3>Negação e extensão de sinal</h3>
+          <ul>
+            <li><strong>Negar um número (trocar o sinal):</strong> inverta todos os bits (complemento de 1) e <strong>some 1</strong>.</li>
+            <li><strong>Estender para mais bits (ex.: 8 → 16 bits):</strong> basta replicar o bit mais significativo (MSB) nas novas posições à esquerda — <code>0</code> para positivos, <code>1</code> para negativos.</li>
+            <li><strong>Zero único:</strong> negar <code>00000000</code> gera <code>11111111 + 1 = 1 00000000</code>; descartando o carry, volta a <code>00000000</code>. Já <code>10000000₂</code> vale <code>−128</code>.</li>
+          </ul>
+<pre><code>Representar −45 em 8 bits (C2):
++45 = 32 + 8 + 4 + 1 = 00101101₂
+Inverter bits:         11010010
+Somar +1:              11010011₂ (−45)
+Prova: −128 + 64 + 16 + 2 + 1 = −45
 
-              <!-- Bits 30..23: Expoente Polarizado -->
-              <rect x="76" y="28" width="166" height="58" rx="8" fill="#1E1B4B" stroke="#A78BFA" stroke-width="2" />
-              <text x="159" y="54" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800" font-family="JetBrains Mono, monospace">Expoente (E + 127)</text>
-              <text x="159" y="73" text-anchor="middle" fill="#C7D2FE" font-size="10" font-family="JetBrains Mono, monospace">8 bits (0 a 255)</text>
-              <text x="159" y="18" text-anchor="middle" fill="#A78BFA" font-size="10" font-weight="700" font-family="Inter, sans-serif">Expoente Polarizado</text>
-              <text x="159" y="106" text-anchor="middle" fill="#71717A" font-size="9.5" font-family="JetBrains Mono, monospace">Real: −127 a +128</text>
-
-              <!-- Bit implícito 1. -->
-              <rect x="252" y="34" width="54" height="46" rx="8" fill="rgba(74, 222, 128, 0.14)" stroke="#4ADE80" stroke-width="1.5" stroke-dasharray="4 3" />
-              <text x="279" y="58" text-anchor="middle" fill="#4ADE80" font-size="15" font-weight="800" font-family="JetBrains Mono, monospace">1.</text>
-              <text x="279" y="72" text-anchor="middle" fill="#A7F3D0" font-size="8.5" font-family="Inter, sans-serif">Implícito</text>
-              <text x="279" y="106" text-anchor="middle" fill="#4ADE80" font-size="9" font-family="Inter, sans-serif">Não gravado</text>
-
-              <!-- Bits 22..0: Fração -->
-              <rect x="314" y="28" width="254" height="58" rx="8" fill="#0C4A6E" stroke="#60A5FA" stroke-width="2" />
-              <text x="441" y="54" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800" font-family="JetBrains Mono, monospace">Significando / Fração</text>
-              <text x="441" y="73" text-anchor="middle" fill="#BAE6FD" font-size="10" font-family="JetBrains Mono, monospace">23 bits (2⁻¹, 2⁻², …, 2⁻²³)</text>
-              <text x="441" y="18" text-anchor="middle" fill="#60A5FA" font-size="10" font-weight="700" font-family="Inter, sans-serif">Mantissa (Parte Fracionária)</text>
-              <text x="441" y="106" text-anchor="middle" fill="#71717A" font-size="9.5" font-family="JetBrains Mono, monospace">Total armazenado: 1 + 8 + 23 = 32 bits</text>
-            </svg>
-          </div>
+Extensão para 16 bits (repete MSB = 1):
+11111111 11010011₂ = −45</code></pre>
         </div>
 
-        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
-          <div>
-            <h3 class="card-title">Regra de Bolso do Bias 127</h3>
-            <p class="card-subtitle">Nunca inverta o sinal de 127 na hora de codificar ou decodificar.</p>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-              <div class="card-sub" style="border-color: rgba(74, 222, 128, 0.45);">
-                <div style="font-size: 11px; color: var(--neon-green); font-weight: 800; text-transform: uppercase;">Codificar (Real → Campo)</div>
-                <div class="mono" style="font-size: 14px; font-weight: 800; color: #FFFFFF; margin-top: 6px;">
-                  Armazenado = <span class="cloze">Real + 127</span>
-                </div>
-                <div class="mono" style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">
-                  E = +20 → 147 (10010011)<br />
-                  E = −8 → 119 (01110111)
-                </div>
-              </div>
-              <div class="card-sub" style="border-color: rgba(167, 139, 250, 0.45);">
-                <div style="font-size: 11px; color: var(--neon-purple); font-weight: 800; text-transform: uppercase;">Decodificar (Campo → Real)</div>
-                <div class="mono" style="font-size: 14px; font-weight: 800; color: #FFFFFF; margin-top: 6px;">
-                  Real = <span class="cloze">Armazenado − 127</span>
-                </div>
-                <div class="mono" style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">
-                  147 − 127 = +20<br />
-                  129 − 127 = +2
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card-sub" style="border-color: rgba(251, 191, 36, 0.4); font-size: 12.5px; color: var(--text-sec);">
-            <strong class="text-amber">Por que exatamente 127?</strong> Porque <span class="cloze mono">127 = 2⁷ − 1</span> (maior valor em 7 bits). Esse deslocamento permite armazenar expoentes negativos (−127) e positivos (+128) dentro de um único campo sem sinal de 8 bits (0 a 255), dispensando bit de sinal separado.
-          </div>
+        <div class="box">
+          <h3>Subtração e regra do Overflow</h3>
+          <p>
+            A ULA realiza subtração somando o complemento de dois do subtraendo: <code>A − B = A + (−B)</code>.
+            O <strong>Carry Out</strong> gerado além do MSB é descartado e <strong>não indica overflow</strong>.
+          </p>
+<pre><code>52 − 14 = 52 + (−14) em 8 bits:
+  00110100 (+52)       +127 + 1 (Overflow SEM Carry):
++ 11110010 (−14)         01111111 (+127)
+----------             + 00000001 (  +1)
+1 00100110 (+38)       ----------
+Carry=1 descartado     0 10000000 (−128!) → OVERFLOW</code></pre>
+          <p class="note warn">
+            <strong>Regra definitiva do Overflow:</strong> ocorre <em>somente</em> quando somamos duas
+            parcelas efetivas de <strong>mesmo sinal</strong> e o resultado sai com <strong>sinal oposto</strong>.
+            Em <code>−128 + (−128) = 1 00000000</code> há overflow <em>com</em> carry; em
+            <code>+127 + 1 = 0 10000000</code> há overflow <em>sem</em> carry. Na subtração
+            <code>A − B</code>, se <code>A</code> e <code>B</code> têm sinais opostos (ex.: <code>+100 − (−50)</code>),
+            as parcelas efetivas ficam com o mesmo sinal e pode ocorrer overflow.
+          </p>
         </div>
       </div>
+    </div>
+  </section>
 
-      <!-- SIMULADOR INTERATIVO DE PONTO FLUTUANTE 32 BITS -->
-      <div class="card" style="border-color: rgba(74, 222, 128, 0.42);">
-        <h3 class="card-title">
-          <span class="badge badge-green">SIMULADOR 32 BITS</span>
-          Codificador e Decodificador de Ponto Flutuante (Bias 127)
-        </h3>
-        <p class="card-subtitle">Clique individualmente em qualquer um dos 32 bits abaixo OU digite um decimal para codificar automaticamente.</p>
-
-        <div class="presets-row">
-          <span class="presets-label">Presets:</span>
-          <button type="button" class="btn-preset" data-fp-preset="aula">Exemplo da Aula (1,6328125 × 2²⁰)</button>
-          <button type="button" class="btn-preset" data-fp-preset="e1">Extra e1 (0 10000001 1010…)</button>
-          <button type="button" class="btn-preset" data-fp-preset="e2">Extra e2 (3,75)</button>
-        </div>
-
-        <div class="controls-row">
-          <label for="fp-dec-input" style="font-size: 12.5px; font-weight: 700;">Codificar Decimal:</label>
-          <input id="fp-dec-input" type="text" class="input-field" style="width: 180px;" value="3,75" placeholder="Ex.: 3,75 ou -6,5" />
-          <button id="btn-fp-encode" type="button" class="btn btn-solid">Codificar em 32 bits</button>
-          <span id="fp-norm-hint" class="mono" style="font-size: 12px; color: var(--neon-green);"></span>
-        </div>
-
-        <div id="err-fp" class="error-msg"></div>
-
-        <!-- Faixa dos 32 bits clicáveis -->
-        <div class="fp-scroll" style="margin-bottom: 16px;">
-          <div class="fp-fields-header">
-            <div class="text-red">S (1)</div>
-            <div class="text-purple">Expoente Polarizado (8 bits: E + 127)</div>
-            <div class="text-blue">Significando / Fração (23 bits após o "1." implícito)</div>
-          </div>
-          <div id="fp-bits-row" class="fp-bits-row"></div>
-        </div>
-
-        <!-- Decomposição em tempo real -->
-        <div class="grid-3" style="margin-bottom: 14px;">
-          <div class="card-sub">
-            <div style="font-size: 11px; font-weight: 800; color: var(--neon-red); text-transform: uppercase;">1. Sinal (Bit 31)</div>
-            <div id="fp-out-sign" class="mono" style="font-size: 15px; font-weight: 800; margin-top: 6px; color: #FFFFFF;"></div>
-          </div>
-
-          <div class="card-sub">
-            <div style="font-size: 11px; font-weight: 800; color: var(--neon-purple); text-transform: uppercase;">2. Expoente (Bits 30..23)</div>
-            <div id="fp-out-exp" class="mono" style="font-size: 13px; margin-top: 6px; color: var(--text-sec); line-height: 1.55;"></div>
-          </div>
-
-          <div class="card-sub">
-            <div style="font-size: 11px; font-weight: 800; color: var(--neon-blue); text-transform: uppercase;">3. Significando (1. + 23 bits)</div>
-            <div id="fp-out-sig" class="mono" style="font-size: 12.5px; margin-top: 6px; color: var(--text-sec); line-height: 1.55; word-break: break-word;"></div>
-          </div>
-        </div>
-
-        <div id="fp-out-final" class="result-banner"></div>
+  <!-- ===================================================================== -->
+  <!-- TÓPICO 3                                                              -->
+  <!-- ===================================================================== -->
+  <section class="section-block" id="t3">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <div>
+        <h2>Ponto Flutuante de 32 Bits e Bias 127</h2>
+        <p class="section-sub">Cap. 10 — Notação científica binária normalizada, layout 1 + 8 + 23 bits, polarização e limites da reta real</p>
       </div>
+    </div>
 
-      <!-- Diagrama SVG da Reta Real de 32 Bits -->
-      <div class="card">
-        <h3 class="card-title">Reta Real de 32 Bits — Intervalos, Overflow e Underflow (Aula 20)</h3>
-        <p class="card-subtitle">
-          Maior significando = <span class="mono text-blue">2 − 2⁻²³</span>. Menor significando normalizado = <span class="mono text-green">1</span>. Atenção às duas regiões de underflow ao redor do zero.
+    <div class="stack">
+      <div class="box">
+        <h3>Anatomia dos 32 bits (formato normalizado ±1,bbb… × 2^E)</h3>
+        <p>
+          Um número real em ponto flutuante normalizado sempre tem exatamente um dígito <code>1</code>
+          antes da vírgula binária. Como esse <code>1,</code> é fixo, ele fica <strong>implícito</strong>
+          (não ocupa espaço nos 32 bits armazenados), ganhando 1 bit extra de precisão na mantissa.
         </p>
+        <div class="diagram">
+          <svg viewBox="0 0 760 124" role="img" aria-label="Layout de 32 bits em ponto flutuante: 1 bit sinal, 8 bits expoente polarizado, 1 implícito e 23 bits fração">
+            <rect x="14" y="26" width="76" height="54" rx="6" fill="#251718" stroke="#D47878" stroke-width="1.4" />
+            <text x="52" y="18" text-anchor="middle" fill="#E6A6A6" font-size="10.5" font-weight="600" font-family="Inter, sans-serif">Sinal (Bit 31)</text>
+            <text x="52" y="52" text-anchor="middle" fill="#EDEDEA" font-size="14" font-weight="600" font-family="JetBrains Mono, monospace">S</text>
+            <text x="52" y="69" text-anchor="middle" fill="#A1A5B0" font-size="10" font-family="JetBrains Mono, monospace">1 bit</text>
+            <text x="52" y="100" text-anchor="middle" fill="#767B87" font-size="10" font-family="JetBrains Mono, monospace">0=+, 1=−</text>
 
-        <div class="svg-stage">
-          <svg viewBox="0 0 880 190" role="img" aria-label="Reta real de 32 bits com regiões de Overflow Negativo, Intervalo Negativo, Underflow Negativo, Zero, Underflow Positivo, Intervalo Positivo e Overflow Positivo">
-            <!-- Segmentos coloridos da reta -->
-            <!-- 1. Overflow Negativo -->
-            <rect x="16" y="74" width="114" height="32" rx="6" fill="rgba(248, 113, 113, 0.25)" stroke="#F87171" stroke-width="1.8" />
-            <text x="73" y="94" text-anchor="middle" fill="#FCA5A5" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Overflow (−)</text>
+            <rect x="102" y="26" width="218" height="54" rx="6" fill="#1D1926" stroke="#9B8AC4" stroke-width="1.4" />
+            <text x="211" y="18" text-anchor="middle" fill="#C4B8DF" font-size="10.5" font-weight="600" font-family="Inter, sans-serif">Expoente Polarizado (Bits 30..23)</text>
+            <text x="211" y="52" text-anchor="middle" fill="#EDEDEA" font-size="13.5" font-weight="600" font-family="JetBrains Mono, monospace">E + 127</text>
+            <text x="211" y="69" text-anchor="middle" fill="#A1A5B0" font-size="10" font-family="JetBrains Mono, monospace">8 bits sem sinal (0 a 255)</text>
+            <text x="211" y="100" text-anchor="middle" fill="#767B87" font-size="10" font-family="JetBrains Mono, monospace">Expoente real: −127 a +128</text>
 
-            <!-- 2. Intervalo Negativo -->
-            <rect x="134" y="74" width="176" height="32" rx="6" fill="rgba(96, 165, 250, 0.2)" stroke="#60A5FA" stroke-width="1.8" />
-            <text x="222" y="94" text-anchor="middle" fill="#E0F2FE" font-size="11" font-weight="800" font-family="Inter, sans-serif">Intervalo Negativo</text>
+            <rect x="332" y="30" width="70" height="46" rx="6" fill="#14221B" stroke="#64B887" stroke-width="1.3" stroke-dasharray="4 3" />
+            <text x="367" y="54" text-anchor="middle" fill="#9BD5B2" font-size="14" font-weight="600" font-family="JetBrains Mono, monospace">1.</text>
+            <text x="367" y="68" text-anchor="middle" fill="#9BD5B2" font-size="9" font-family="Inter, sans-serif">implícito</text>
+            <text x="367" y="100" text-anchor="middle" fill="#767B87" font-size="9.5" font-family="Inter, sans-serif">não gravado</text>
 
-            <!-- 3. Underflow Negativo -->
-            <rect x="314" y="74" width="110" height="32" rx="6" fill="rgba(251, 191, 36, 0.22)" stroke="#FBBF24" stroke-width="1.8" />
-            <text x="369" y="94" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="800" font-family="Inter, sans-serif">Underflow (−)</text>
+            <rect x="414" y="26" width="332" height="54" rx="6" fill="#16202C" stroke="#6E9CD2" stroke-width="1.4" />
+            <text x="580" y="18" text-anchor="middle" fill="#A7C4E6" font-size="10.5" font-weight="600" font-family="Inter, sans-serif">Significando / Fração (Bits 22..0)</text>
+            <text x="580" y="52" text-anchor="middle" fill="#EDEDEA" font-size="13.5" font-weight="600" font-family="JetBrains Mono, monospace">2⁻¹  2⁻²  2⁻³  …  2⁻²³</text>
+            <text x="580" y="69" text-anchor="middle" fill="#A1A5B0" font-size="10" font-family="JetBrains Mono, monospace">23 bits fracionários</text>
+            <text x="580" y="100" text-anchor="middle" fill="#767B87" font-size="10" font-family="JetBrains Mono, monospace">Total armazenado: 1 + 8 + 23 = 32 bits</text>
+          </svg>
+        </div>
+      </div>
 
-            <!-- 4. Zero -->
-            <circle cx="440" cy="90" r="14" fill="#0F172A" stroke="#4ADE80" stroke-width="2.5" />
-            <text x="440" y="95" text-anchor="middle" fill="#4ADE80" font-size="13" font-weight="800" font-family="JetBrains Mono, monospace">0</text>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Regra do Bias 127</h3>
+          <p>
+            O deslocamento <code>127 = 2⁷ − 1</code> permite guardar expoentes negativos e positivos
+            em um único campo inteiro sem sinal de 8 bits, simplificando comparações em hardware:
+          </p>
+          <ul>
+            <li><strong>Codificar (real → campo):</strong> <code>Armazenado = E + 127</code> (ex.: <code>E = +20 → 147</code>; <code>E = −8 → 119</code>).</li>
+            <li><strong>Decodificar (campo → real):</strong> <code>E = Armazenado − 127</code> (ex.: <code>129 − 127 = +2</code>).</li>
+          </ul>
+<pre><code>Decodificar: 0  10000001  10100000000000000000000
+• Sinal = 0 (+)
+• Expoente armazenado = 10000001₂ = 129 ⇒ E = 129 − 127 = +2
+• Significando = 1 (implícito) + 2⁻¹ + 2⁻³ = 1,625
+• Valor = +1,625 × 2² = 6,5</code></pre>
+        </div>
 
-            <!-- 5. Underflow Positivo -->
-            <rect x="456" y="74" width="110" height="32" rx="6" fill="rgba(251, 191, 36, 0.22)" stroke="#FBBF24" stroke-width="1.8" />
-            <text x="511" y="94" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="800" font-family="Inter, sans-serif">Underflow (+)</text>
+        <div class="box">
+          <h3>Exemplo de codificação passo a passo</h3>
+          <p>Para codificar um decimal (ex.: <code>3,75</code>) em 32 bits com bias 127:</p>
+<pre><code>Codificar 3,75 em 32 bits:
+1. Sinal: positivo → S = 0
+2. Binário: 3 = 11₂ e 0,75 = 0,11₂ ⇒ 3,75₁₀ = 11,11₂
+3. Normalizar: 11,11₂ = 1,111₂ × 2¹ ⇒ E = +1
+4. Expoente polarizado: 1 + 127 = 128 = 10000000₂
+5. Fração (sem o "1," implícito): 111 + vinte zeros
 
-            <!-- 6. Intervalo Positivo -->
-            <rect x="570" y="74" width="176" height="32" rx="6" fill="rgba(74, 222, 128, 0.2)" stroke="#4ADE80" stroke-width="1.8" />
-            <text x="658" y="94" text-anchor="middle" fill="#D1FAE5" font-size="11" font-weight="800" font-family="Inter, sans-serif">Intervalo Positivo</text>
+Palavra 32 bits:
+0 10000000 11100000000000000000000</code></pre>
+        </div>
+      </div>
 
-            <!-- 7. Overflow Positivo -->
-            <rect x="750" y="74" width="114" height="32" rx="6" fill="rgba(248, 113, 113, 0.25)" stroke="#F87171" stroke-width="1.8" />
-            <text x="807" y="94" text-anchor="middle" fill="#FCA5A5" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Overflow (+)</text>
+      <div class="box">
+        <h3>Reta real de 32 bits: intervalos, Overflow e Underflow</h3>
+        <p>
+          O maior significando vale <code>2 − 2⁻²³</code> e o menor significando normalizado vale
+          <code>1</code>. A reta real se divide em faixas representáveis cercadas por duas regiões
+          de <strong>underflow</strong> (próximas de zero) e duas de <strong>overflow</strong> (extremos):
+        </p>
+        <div class="diagram">
+          <svg viewBox="0 0 880 176" role="img" aria-label="Reta real de 32 bits com regiões de Overflow Negativo, Intervalo Negativo, Underflow Negativo, Zero, Underflow Positivo, Intervalo Positivo e Overflow Positivo">
+            <rect x="14" y="64" width="114" height="34" rx="5" fill="#251718" stroke="#D47878" stroke-width="1.4" />
+            <text x="71" y="85" text-anchor="middle" fill="#E6A6A6" font-size="11" font-weight="600" font-family="Inter, sans-serif">Overflow (−)</text>
 
-            <!-- Marcadores verticais de fronteira -->
-            <!-- -(2-2^-23)*2^128 -->
-            <line x1="132" y1="42" x2="132" y2="128" stroke="#F87171" stroke-width="1.5" stroke-dasharray="3 3" />
-            <text x="132" y="34" text-anchor="middle" fill="#FCA5A5" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">−(2−2⁻²³)×2¹²⁸</text>
+            <rect x="134" y="64" width="174" height="34" rx="5" fill="#16202C" stroke="#6E9CD2" stroke-width="1.4" />
+            <text x="221" y="85" text-anchor="middle" fill="#EDEDEA" font-size="11" font-weight="600" font-family="Inter, sans-serif">Intervalo Negativo</text>
 
-            <!-- -2^-127 -->
-            <line x1="312" y1="54" x2="312" y2="136" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="3 3" />
-            <text x="312" y="152" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">−1×2⁻¹²⁷</text>
+            <rect x="314" y="64" width="106" height="34" rx="5" fill="#231E14" stroke="#D4AE6A" stroke-width="1.4" />
+            <text x="367" y="85" text-anchor="middle" fill="#E5CCA0" font-size="10.5" font-weight="600" font-family="Inter, sans-serif">Underflow (−)</text>
 
-            <!-- +2^-127 -->
-            <line x1="568" y1="54" x2="568" y2="136" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="3 3" />
-            <text x="568" y="152" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">+1×2⁻¹²⁷</text>
+            <circle cx="440" cy="81" r="14" fill="#151619" stroke="#64B887" stroke-width="1.8" />
+            <text x="440" y="86" text-anchor="middle" fill="#9BD5B2" font-size="13" font-weight="600" font-family="JetBrains Mono, monospace">0</text>
 
-            <!-- +(2-2^-23)*2^128 -->
-            <line x1="748" y1="42" x2="748" y2="128" stroke="#F87171" stroke-width="1.5" stroke-dasharray="3 3" />
-            <text x="748" y="34" text-anchor="middle" fill="#FCA5A5" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">+(2−2⁻²³)×2¹²⁸</text>
+            <rect x="460" y="64" width="106" height="34" rx="5" fill="#231E14" stroke="#D4AE6A" stroke-width="1.4" />
+            <text x="513" y="85" text-anchor="middle" fill="#E5CCA0" font-size="10.5" font-weight="600" font-family="Inter, sans-serif">Underflow (+)</text>
 
-            <!-- Legenda inferior -->
-            <text x="440" y="178" text-anchor="middle" fill="#71717A" font-size="10.5" font-family="Inter, sans-serif">
-              Valores muito próximos de 0 (|x| &lt; 2⁻¹²⁷) caem em Underflow • Valores muito grandes (|x| &gt; (2−2⁻²³)×2¹²⁸) caem em Overflow
+            <rect x="572" y="64" width="174" height="34" rx="5" fill="#14221B" stroke="#64B887" stroke-width="1.4" />
+            <text x="659" y="85" text-anchor="middle" fill="#EDEDEA" font-size="11" font-weight="600" font-family="Inter, sans-serif">Intervalo Positivo</text>
+
+            <rect x="752" y="64" width="114" height="34" rx="5" fill="#251718" stroke="#D47878" stroke-width="1.4" />
+            <text x="809" y="85" text-anchor="middle" fill="#E6A6A6" font-size="11" font-weight="600" font-family="Inter, sans-serif">Overflow (+)</text>
+
+            <line x1="131" y1="36" x2="131" y2="114" stroke="#D47878" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="131" y="27" text-anchor="middle" fill="#E6A6A6" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">−(2−2⁻²³)×2¹²⁸</text>
+
+            <line x1="311" y1="48" x2="311" y2="124" stroke="#D4AE6A" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="311" y="140" text-anchor="middle" fill="#E5CCA0" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">−1×2⁻¹²⁷</text>
+
+            <line x1="569" y1="48" x2="569" y2="124" stroke="#D4AE6A" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="569" y="140" text-anchor="middle" fill="#E5CCA0" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">+1×2⁻¹²⁷</text>
+
+            <line x1="749" y1="36" x2="749" y2="114" stroke="#D47878" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="749" y="27" text-anchor="middle" fill="#E6A6A6" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">+(2−2⁻²³)×2¹²⁸</text>
+
+            <text x="440" y="164" text-anchor="middle" fill="#767B87" font-size="10.5" font-family="Inter, sans-serif">
+              Valores muito próximos de 0 (|x| &lt; 2⁻¹²⁷) caem em Underflow  •  Valores grandes demais (|x| &gt; (2−2⁻²³)×2¹²⁸) caem em Overflow
             </text>
           </svg>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>ATC — Arquitetura de Computadores (Parte 1) • Síntese teórica baseada nos roteiros e no livro-texto do semestre.</p>
+  <div class="foot-links">
+    <a href="../linguagem_de_programacao_1/LGP1-index.html">← Anterior: LGP1 — Linguagem de Programação 1</a>
+    <a href="../index.html#ref-atc">Ver referências bibliográficas de ATC</a>
+    <a href="ATC-index-p2.html">Próxima: ATC — Parte 2 →</a>
+  </div>
+</footer>
 
-    <!-- ======================================================================= -->
-    <!-- 5. SEÇÃO 4 — TREINO GUIADO (EXERCÍCIO 3 E EXTRA COM SOLUÇÃO OCULTA)     -->
-    <!-- ======================================================================= -->
-    <section id="sec-treino">
-      <div class="section-head" style="justify-content: space-between; flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: 14px;">
-          <span class="sec-num sec-num-amber">04</span>
-          <div>
-            <h2>Treino Guiado — Exercício 3 e Extra</h2>
-            <p>Resolva primeiro no papel e clique em "Mostrar passo a passo" para conferir o desenvolvimento matemático verificado</p>
-          </div>
-        </div>
-        <button id="btn-toggle-all-ex" type="button" class="btn btn-sm no-print">Mostrar todos</button>
-      </div>
-
-      <div class="ex-grid">
-        <!-- 3a -->
-        <article class="ex-card">
-          <div class="ex-head">
-            <span class="badge badge-blue">Ex. 3a</span>
-            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar passo a passo</button>
-          </div>
-          <p class="ex-enunciado">
-            Converta <strong class="mono text-blue">(1101011011001101)₂</strong> para hexadecimal mostrando o agrupamento.
-          </p>
-          <div class="ex-solution">
-            <strong>Resolução (4 bits em 4 bits, da direita para a esquerda):</strong>
-            <pre>16 bits exatos (não precisa completar zeros à esquerda):
-[1101] [0110] [1100] [1101]
-
-• 1101₂ = 8 + 4 + 0 + 1 = 13 → D
-• 0110₂ = 0 + 4 + 2 + 0 =  6 → 6
-• 1100₂ = 8 + 4 + 0 + 0 = 12 → C
-• 1101₂ = 8 + 4 + 0 + 1 = 13 → D
-
-Resultado final: (D6CD)₁₆</pre>
-          </div>
-        </article>
-
-        <!-- 3b -->
-        <article class="ex-card">
-          <div class="ex-head">
-            <span class="badge badge-blue">Ex. 3b</span>
-            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar passo a passo</button>
-          </div>
-          <p class="ex-enunciado">
-            Converta <strong class="mono text-blue">(486)₁₀</strong> para octal usando divisões sucessivas.
-          </p>
-          <div class="ex-solution">
-            <strong>Resolução (Divisões sucessivas por 8):</strong>
-            <pre>486 ÷ 8 = 60   resto 6  (menos significativo)
- 60 ÷ 8 =  7   resto 4
-  7 ÷ 8 =  0   resto 7  (mais significativo)
-
-Lendo os restos DE BAIXO PARA CIMA ↑: (746)₈
-
-Prova real: 7×8² + 4×8¹ + 6×8⁰ = 448 + 32 + 6 = 486₁₀</pre>
-          </div>
-        </article>
-
-        <!-- 3c -->
-        <article class="ex-card">
-          <div class="ex-head">
-            <span class="badge badge-blue">Ex. 3c</span>
-            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar passo a passo</button>
-          </div>
-          <p class="ex-enunciado">
-            Converta <strong class="mono text-blue">(0,8125)₁₀</strong> para binário (multiplicações sucessivas) e faça a volta para decimal.
-          </p>
-          <div class="ex-solution">
-            <strong>Resolução (Multiplicações sucessivas × 2):</strong>
-            <pre>0,8125 × 2 = 1 + 0,6250  → dígito 1
-0,6250 × 2 = 1 + 0,2500  → dígito 1
-0,2500 × 2 = 0 + 0,5000  → dígito 0
-0,5000 × 2 = 1 + 0,0000  → dígito 1 (fração zerou!)
-
-Lendo DE CIMA PARA BAIXO ↓: (0,1101)₂
-
-Volta para decimal (potências negativas):
-1×2⁻¹ + 1×2⁻² + 0×2⁻³ + 1×2⁻⁴
-= 0,5 + 0,25 + 0 + 0,0625 = 0,8125₁₀</pre>
-          </div>
-        </article>
-
-        <!-- 3d1 -->
-        <article class="ex-card">
-          <div class="ex-head">
-            <span class="badge badge-purple">Ex. 3d1</span>
-            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar passo a passo</button>
-          </div>
-          <p class="ex-enunciado">
-            Em 8 bits (complemento de dois), calcule <strong class="mono text-purple">(00110100)₂ − (00001110)₂</strong>.
-          </p>
-          <div class="ex-solution">
-            <strong>Resolução (A − B = A + complemento de dois de B):</strong>
-            <pre>Minuendo A   = 00110100₂ (+52)
-Subtraendo B = 00001110₂ (+14)
-
-1) Negar B:
-   Inverter bits: 11110001
-   Somar +1:      11110010₂ (−14)
-
-2) Somar A + (−B):
-     00110100  (+52)
-   + 11110010  (−14)
-   ----------
-   1 00100110
-
-Carry out = 1 (DESCARTADO!).
-Resultado: 00100110₂ = +38 (SEM overflow: sinais efetivos opostos).</pre>
-          </div>
-        </article>
-
-        <!-- 3d2 -->
-        <article class="ex-card">
-          <div class="ex-head">
-            <span class="badge badge-red">Ex. 3d2</span>
-            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar passo a passo</button>
-          </div>
-          <p class="ex-enunciado">
-            Some <strong class="mono text-purple">(01111111)₂ + (00000001)₂</strong> em 8 bits. Há carry out? Há overflow? Justifique pelos sinais.
-          </p>
-          <div class="ex-solution">
-            <strong>Resolução (Overflow SEM Carry):</strong>
-            <pre>  01111111  (+127, sinal 0 = positivo)
-+ 00000001  (  +1, sinal 0 = positivo)
-----------
-0 10000000  (−128, sinal 1 = negativo!)
-
-• Carry out: NÃO (0)
-• Overflow:  SIM!
-• Justificativa: somamos dois números de MESMO sinal (+)
-  e obtivemos resultado de sinal OPOSTO (−). +128 não cabe em 8 bits.</pre>
-          </div>
-        </article>
-
-        <!-- 3d3 -->
-        <article class="ex-card">
-          <div class="ex-head">
-            <span class="badge badge-red">Ex. 3d3</span>
-            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar passo a passo</button>
-          </div>
-          <p class="ex-enunciado">
-            Some <strong class="mono text-purple">(10000000)₂ + (10000000)₂</strong> em 8 bits. O que difere do item 3d2 quanto ao carry?
-          </p>
-          <div class="ex-solution">
-            <strong>Resolução (Overflow COM Carry):</strong>
-            <pre>  10000000  (−128, sinal 1 = negativo)
-+ 10000000  (−128, sinal 1 = negativo)
-----------
-1 00000000  (   0, sinal 0 = positivo/não-negativo!)
-
-• Carry out: SIM (1, descartado)
-• Overflow:  SIM! (dois negativos deram resultado com MSB 0)
-• Diferença p/ 3d2: no 3d2 houve overflow SEM carry (0);
-  no 3d3 houve overflow COM carry (1) — provando que Carry ≠ Overflow.</pre>
-          </div>
-        </article>
-
-        <!-- 3d4 -->
-        <article class="ex-card">
-          <div class="ex-head">
-            <span class="badge badge-purple">Ex. 3d4</span>
-            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar passo a passo</button>
-          </div>
-          <p class="ex-enunciado">
-            Escreva <strong class="mono text-purple">−45</strong> em 8 bits (complemento de dois) e verifique que o zero tem representação única.
-          </p>
-          <div class="ex-solution">
-            <strong>Resolução:</strong>
-            <pre>1) Representar −45:
-   +45 = 32 + 8 + 4 + 1 = 00101101₂
-   Inverter bits:         11010010
-   Somar +1:              11010011₂ = −45
-   Prova: −128 + 64 + 16 + 2 + 1 = −45
-
-2) Zero único:
-   +0 = 00000000₂
-   Negação de +0 → inverte (11111111) + 1 = 1 00000000
-   Descarta o carry out → 00000000₂ (logo −0 = +0 = 00000000).
-   Já 10000000₂ não é −0: vale −128.</pre>
-          </div>
-        </article>
-
-        <!-- Extra e -->
-        <article class="ex-card">
-          <div class="ex-head">
-            <span class="badge badge-green">Extra (e)</span>
-            <button type="button" class="btn btn-sm btn-toggle-ex no-print">Mostrar passo a passo</button>
-          </div>
-          <p class="ex-enunciado">
-            Decodifique <strong class="mono text-green">0 10000001 10100000000000000000000</strong> e depois codifique <strong class="mono text-green">3,75</strong> em 32 bits (bias 127).
-          </p>
-          <div class="ex-solution">
-            <strong>Resolução Completa:</strong>
-            <pre>Parte 1 — Decodificar 0 10000001 10100000000000000000000:
-• Sinal: 0 (positivo +)
-• Exp. armazenado: 10000001₂ = 128 + 1 = 129
-• Exp. real: E = 129 − 127 = +2
-• Significando: 1 (implícito) + 2⁻¹ + 2⁻³ = 1 + 0,5 + 0,125 = 1,625
-• Valor final: +1,625 × 2² = 1,625 × 4 = 6,5
-
-Parte 2 — Codificar 3,75 em 32 bits:
-• Sinal: 0 (positivo)
-• Em binário: 3 = 11₂ e 0,75 = 0,11₂ ⇒ 3,75₁₀ = 11,11₂
-• Normalizar: 11,11₂ = 1,111₂ × 2¹ ⇒ E = +1
-• Exp. polarizado: 1 + 127 = 128 = 10000000₂
-• Bit implícito: o "1," antes da vírgula NÃO é gravado;
-  os 23 bits armazenam apenas "111" seguido de 20 zeros.
-• Palavra 32b: 0 10000000 11100000000000000000000</pre>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <footer class="footer">
-      ATC — Parte 1: Guia Visual de Revisão • IFSP Campinas • Baseado nos slides do Prof. Diego Martins e William Stallings
-    </footer>
-  </main>
-
-  <!-- ==================== JAVASCRIPT PURO (ZERO DEPENDÊNCIAS) ==================== -->
-  <script>
-    (function () {
-      'use strict';
-
-      /* =====================================================================
-       * 1. MODO REVISÃO ATIVA (.cloze) & IMPRESSÃO
-       * ===================================================================== */
-      const btnReview = document.getElementById('btn-review-toggle');
-      const btnPrint = document.getElementById('btn-print');
-      const btnRevealAll = document.getElementById('btn-reveal-all');
-      const btnBlurAll = document.getElementById('btn-blur-all');
-
-      let reviewMode = false;
-
-      btnReview.addEventListener('click', () => {
-        reviewMode = !reviewMode;
-        document.body.classList.toggle('review-active', reviewMode);
-        btnReview.setAttribute('aria-pressed', String(reviewMode));
-        document.querySelectorAll('.cloze').forEach((el) => el.classList.remove('revealed'));
-      });
-
-      document.addEventListener('click', (e) => {
-        if (!reviewMode) return;
-        const cloze = e.target.closest('.cloze');
-        if (cloze) {
-          cloze.classList.toggle('revealed');
-        }
-      });
-
-      btnRevealAll.addEventListener('click', () => {
-        document.querySelectorAll('.cloze').forEach((el) => el.classList.add('revealed'));
-      });
-
-      btnBlurAll.addEventListener('click', () => {
-        document.querySelectorAll('.cloze').forEach((el) => el.classList.remove('revealed'));
-      });
-
-      btnPrint.addEventListener('click', () => window.print());
-
-      /* =====================================================================
-       * 2. CONTROLE GENÉRICO DE ABAS (TABS)
-       * ===================================================================== */
-      document.querySelectorAll('.tabs-bar').forEach((bar) => {
-        const buttons = bar.querySelectorAll('.tab-btn');
-        buttons.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const targetId = btn.dataset.tabTarget;
-            buttons.forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            buttons.forEach((b) => {
-              const panel = document.getElementById(b.dataset.tabTarget);
-              if (panel) panel.classList.toggle('active', b.dataset.tabTarget === targetId);
-            });
-          });
-        });
-      });
-
-      /* =====================================================================
-       * 3. SEÇÃO 1 — LABORATÓRIO DE CONVERSÃO
-       * ===================================================================== */
-
-      // --- ABA 1: Binário -> Hexadecimal ---
-      const inputBinHex = document.getElementById('input-binhex');
-      const btnRunBinHex = document.getElementById('btn-run-binhex');
-      const errBinHex = document.getElementById('err-binhex');
-      const outBinHexNibbles = document.getElementById('out-binhex-nibbles');
-      const outBinHexResult = document.getElementById('out-binhex-result');
-
-      const NIBBLE_PALETTE = [
-        { border: '#60A5FA', text: '#60A5FA' },
-        { border: '#A78BFA', text: '#A78BFA' },
-        { border: '#4ADE80', text: '#4ADE80' },
-        { border: '#FBBF24', text: '#FBBF24' },
-      ];
-
-      function runBinToHex() {
-        const raw = inputBinHex.value.replace(/[\s_]/g, '');
-        if (!raw || !/^[01]+$/.test(raw)) {
-          errBinHex.textContent = 'Digite apenas dígitos 0 e 1 (ex.: 1011011011).';
-          errBinHex.classList.add('visible');
-          return;
-        }
-        errBinHex.classList.remove('visible');
-
-        const padCount = (4 - (raw.length % 4)) % 4;
-        const padded = '0'.repeat(padCount) + raw;
-        const groups = [];
-        for (let i = 0; i < padded.length; i += 4) {
-          groups.push(padded.slice(i, i + 4));
-        }
-
-        let hexStr = '';
-        outBinHexNibbles.innerHTML = groups
-          .map((grp, gIdx) => {
-            const dec = parseInt(grp, 2);
-            const hexDigit = dec.toString(16).toUpperCase();
-            hexStr += hexDigit;
-            const color = NIBBLE_PALETTE[gIdx % NIBBLE_PALETTE.length];
-
-            const bitsHtml = grp
-              .split('')
-              .map((bit, bIdx) => {
-                const globalPos = gIdx * 4 + bIdx;
-                const isPad = globalPos < padCount;
-                return `<span class="nibble-bit ${isPad ? 'padded' : ''}" title="${isPad ? 'Zero de preenchimento à esquerda' : 'Bit original'}">${bit}</span>`;
-              })
-              .join('');
-
-            return `
-              <div class="nibble-box" style="border-color: ${color.border};">
-                <div style="font-size: 10px; color: #71717A; margin-bottom: 6px; font-family: var(--font-mono);">Bloco ${gIdx + 1}</div>
-                <div class="nibble-bits">${bitsHtml}</div>
-                <div class="nibble-dec">= ${dec}₁₀</div>
-                <div class="nibble-hex" style="color: ${color.text};">${hexDigit}</div>
-              </div>
-            `;
-          })
-          .join('');
-
-        const decTotal = BigInt('0b' + raw).toString(10);
-        outBinHexResult.innerHTML = `
-          <span><strong>Resultado:</strong> (${raw})₂ = <span class="text-blue" style="font-size: 17px; font-weight: 800;">(${hexStr})₁₆</span></span>
-          <span style="font-size: 12px; color: #71717A;">${padCount > 0 ? `+${padCount} zero(s) à esquerda` : 'Múltiplo exato de 4 bits'} • Decimal: ${decTotal}₁₀</span>
-        `;
-      }
-
-      btnRunBinHex.addEventListener('click', runBinToHex);
-      inputBinHex.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') runBinToHex();
-      });
-      document.querySelectorAll('[data-preset-binhex]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          inputBinHex.value = btn.dataset.presetBinhex;
-          runBinToHex();
-        });
-      });
-      runBinToHex();
-
-      // --- ABA 2: Decimal -> Base B (Divisões Sucessivas) ---
-      const inputDecBase = document.getElementById('input-decbase');
-      const selectBase = document.getElementById('select-base');
-      const btnRunDecBase = document.getElementById('btn-run-decbase');
-      const errDecBase = document.getElementById('err-decbase');
-      const outDecBaseRows = document.getElementById('out-decbase-rows');
-      const outDecBaseResult = document.getElementById('out-decbase-result');
-
-      function runDecToBase() {
-        const valStr = inputDecBase.value.trim();
-        const num = Number(valStr);
-        const base = Number(selectBase.value);
-
-        if (valStr === '' || !Number.isInteger(num) || num < 0) {
-          errDecBase.textContent = 'Informe um número inteiro não negativo (0 ou maior).';
-          errDecBase.classList.add('visible');
-          return;
-        }
-        errDecBase.classList.remove('visible');
-
-        const steps = [];
-        let q = num;
-        if (q === 0) {
-          steps.push({ step: 1, dividend: 0, quotient: 0, remainder: 0, digit: '0' });
-        } else {
-          let s = 1;
-          while (q > 0) {
-            const nextQ = Math.floor(q / base);
-            const rem = q % base;
-            steps.push({
-              step: s++,
-              dividend: q,
-              quotient: nextQ,
-              remainder: rem,
-              digit: rem.toString(16).toUpperCase(),
-            });
-            q = nextQ;
-          }
-        }
-
-        outDecBaseRows.innerHTML = steps
-          .map((st, idx) => {
-            let role = '↑';
-            if (steps.length === 1) role = 'Único dígito';
-            else if (idx === 0) role = 'Último (direita / LSB)';
-            else if (idx === steps.length - 1) role = '1º a ler (esquerda / MSB) ↑';
-
-            return `
-              <tr>
-                <td>#${st.step}</td>
-                <td>${st.dividend} ÷ ${base}</td>
-                <td>${st.quotient}</td>
-                <td style="color: #FBBF24; font-weight: 800;">${st.remainder}</td>
-                <td style="color: #4ADE80; font-weight: 800; font-size: 14px;">${st.digit}</td>
-                <td style="font-family: var(--font-sans); font-size: 11.5px; color: #71717A;">${role}</td>
-              </tr>
-            `;
-          })
-          .join('');
-
-        const converted = steps
-          .map((s) => s.digit)
-          .reverse()
-          .join('');
-        const baseName = base === 2 ? 'Binário' : base === 8 ? 'Octal' : 'Hexadecimal';
-
-        outDecBaseResult.innerHTML = `
-          <span><strong>Resultado (${baseName}):</strong> (${num})₁₀ = <span class="text-green" style="font-size: 17px; font-weight: 800;">(${converted})<sub>${base}</sub></span></span>
-          <span style="font-size: 12px; color: #71717A;">Lido de baixo para cima: ${steps.map((s) => s.digit).reverse().join(' → ')}</span>
-        `;
-      }
-
-      btnRunDecBase.addEventListener('click', runDecToBase);
-      selectBase.addEventListener('change', runDecToBase);
-      inputDecBase.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') runDecToBase();
-      });
-      document.querySelectorAll('[data-preset-dec]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          inputDecBase.value = btn.dataset.presetDec;
-          selectBase.value = btn.dataset.presetBase;
-          runDecToBase();
-        });
-      });
-      runDecToBase();
-
-      // --- ABA 3: Parte Fracionária (Multiplicações Sucessivas) ---
-      const inputFrac = document.getElementById('input-frac');
-      const btnRunFrac = document.getElementById('btn-run-frac');
-      const errFrac = document.getElementById('err-frac');
-      const outFracRows = document.getElementById('out-frac-rows');
-      const outFracResult = document.getElementById('out-frac-result');
-      const outFracProof = document.getElementById('out-frac-proof');
-
-      function formatBr(n, maxDec = 6) {
-        return Number(n.toFixed(maxDec)).toString().replace('.', ',');
-      }
-
-      function runFracToBin() {
-        const cleaned = inputFrac.value.trim().replace(',', '.');
-        const val = Number(cleaned);
-        if (!cleaned || Number.isNaN(val) || val <= 0 || val >= 1) {
-          errFrac.textContent = 'Digite uma fração decimal estritamente entre 0 e 1 (ex.: 0,5625 ou 0,8125).';
-          errFrac.classList.add('visible');
-          return;
-        }
-        errFrac.classList.remove('visible');
-
-        const MAX_STEPS = 12;
-        const rows = [];
-        let frac = val;
-        let truncated = false;
-
-        for (let i = 1; i <= MAX_STEPS; i++) {
-          // Arredondamento defensivo contra ruído binário IEEE de 12 casas
-          const prod = Number((frac * 2).toFixed(12));
-          const intPart = prod >= 1 ? 1 : 0;
-          const nextFrac = Number((prod - intPart).toFixed(12));
-
-          rows.push({
-            step: i,
-            before: frac,
-            prod,
-            bit: intPart,
-            after: nextFrac,
-          });
-
-          frac = nextFrac;
-          if (frac === 0) break;
-          if (i === MAX_STEPS && frac > 0) truncated = true;
-        }
-
-        outFracRows.innerHTML = rows
-          .map(
-            (r) => `
-            <tr>
-              <td>#${r.step}</td>
-              <td>${formatBr(r.before, 8)} × 2 = ${formatBr(r.prod, 8)}</td>
-              <td style="color: ${r.bit === 1 ? '#4ADE80' : '#71717A'}; font-weight: 800; font-size: 15px;">${r.bit} ↓</td>
-              <td>${formatBr(r.after, 8)}</td>
-              <td style="color: #A78BFA;">2⁻${r.step}</td>
-            </tr>
-          `
-          )
-          .join('');
-
-        const binFrac = rows.map((r) => r.bit).join('');
-        outFracResult.innerHTML = `
-          <span><strong>Resultado:</strong> (${formatBr(val, 8)})₁₀ = <span class="text-purple" style="font-size: 17px; font-weight: 800;">(0,${binFrac}${truncated ? '…' : ''})₂</span></span>
-          <span style="font-size: 12px; color: #71717A;">${truncated ? 'Dízima binária (truncada em 12 bits)' : 'Conversão exata (fração zerou!)'}</span>
-        `;
-
-        // Prova real de volta para decimal
-        const activeTerms = [];
-        let sumBack = 0;
-        rows.forEach((r) => {
-          if (r.bit === 1) {
-            const termVal = Math.pow(2, -r.step);
-            sumBack += termVal;
-            activeTerms.push(`1·2⁻${r.step} (${formatBr(termVal, 8)})`);
-          }
-        });
-
-        outFracProof.innerHTML = `
-          <strong class="text-green">Prova real (volta para decimal com potências negativas):</strong><br />
-          0,${binFrac}₂ = ${rows.map((r) => `${r.bit}·2⁻${r.step}`).join(' + ')}<br />
-          = ${activeTerms.join(' + ')} = <strong style="color: #FFFFFF;">${formatBr(sumBack, 10)}₁₀</strong>
-        `;
-      }
-
-      btnRunFrac.addEventListener('click', runFracToBin);
-      inputFrac.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') runFracToBin();
-      });
-      document.querySelectorAll('[data-preset-frac]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          inputFrac.value = btn.dataset.presetFrac.replace('.', ',');
-          runFracToBin();
-        });
-      });
-      runFracToBin();
-
-      /* =====================================================================
-       * 4. SEÇÃO 2 — SIMULADOR DE 8 BITS (COMPLEMENTO DE DOIS & ULA)
-       * ===================================================================== */
-      function int8ToBin(n) {
-        return ((n & 0xFF) >>> 0).toString(2).padStart(8, '0');
-      }
-
-      function bin8ToInt(binStr) {
-        const unsigned = parseInt(binStr, 2);
-        return unsigned >= 128 ? unsigned - 256 : unsigned;
-      }
-
-      // --- ABA A: Raio-X, Negação e Extensão ---
-      const WEIGHTS_8 = [-128, 64, 32, 16, 8, 4, 2, 1];
-      let currentC2Val = 18;
-
-      const c2DecInput = document.getElementById('c2-dec-input');
-      const c2Slider = document.getElementById('c2-slider');
-      const c2BitsGrid = document.getElementById('c2-bits-grid');
-      const c2WeightedSum = document.getElementById('c2-weighted-sum');
-      const c2NegationBox = document.getElementById('c2-negation-box');
-      const c2ExtBox = document.getElementById('c2-ext-box');
-
-      function renderC2Xray(val) {
-        currentC2Val = Math.max(-128, Math.min(127, Math.trunc(val)));
-        c2DecInput.value = currentC2Val;
-        c2Slider.value = currentC2Val;
-
-        const bin = int8ToBin(currentC2Val);
-        const bits = bin.split('').map(Number);
-
-        c2BitsGrid.innerHTML = bits
-          .map((b, i) => {
-            const isMsb = i === 0;
-            const w = WEIGHTS_8[i];
-            return `
-              <button type="button" class="bit-cell ${isMsb ? 'msb' : ''} ${b === 1 ? 'bit-on' : ''}" data-c2-bit="${i}" title="Clique para inverter o bit ${7 - i}">
-                <span class="bit-weight">${w > 0 ? '+' + w : w}</span>
-                <span class="bit-val">${b}</span>
-                <span class="bit-idx">${isMsb ? 'b7 (sinal)' : 'b' + (7 - i)}</span>
-              </button>
-            `;
-          })
-          .join('');
-
-        // Soma ponderada
-        const activeParts = [];
-        bits.forEach((b, i) => {
-          if (b === 1) activeParts.push(WEIGHTS_8[i] < 0 ? `(${WEIGHTS_8[i]})` : `${WEIGHTS_8[i]}`);
-        });
-        const expr = activeParts.length ? activeParts.join(' + ') : '0';
-        c2WeightedSum.innerHTML = `
-          <span><strong>Valor:</strong> ${expr} = <span class="text-blue" style="font-size: 17px; font-weight: 800;">${currentC2Val >= 0 ? '+' + currentC2Val : currentC2Val}</span></span>
-          <span style="font-size: 12px; color: #71717A;">Binário 8b: <strong style="color:#FFF;">${bin}</strong></span>
-        `;
-
-        // Negação passo a passo
-        const inverted = bits.map((b) => (b === 1 ? 0 : 1)).join('');
-        const invNum = parseInt(inverted, 2);
-        const sumRaw = invNum + 1;
-        const carryOut = sumRaw > 255 ? 1 : 0;
-        const negBin = (sumRaw & 0xFF).toString(2).padStart(8, '0');
-        const negDec = bin8ToInt(negBin);
-
-        let specialNote = '';
-        if (currentC2Val === 0) {
-          specialNote = `<div style="margin-top: 8px; padding: 8px; border-radius: 8px; background: rgba(52,211,153,0.12); color: #A7F3D0; font-family: var(--font-sans); font-size: 11.5px;"><strong>Caso-limite Zero:</strong> o carry out (1) é descartado e o resultado volta a ser <code class="mono">00000000</code> → prova que existe apenas UM zero!</div>`;
-        } else if (currentC2Val === -128) {
-          specialNote = `<div style="margin-top: 8px; padding: 8px; border-radius: 8px; background: rgba(248,113,113,0.14); color: #FCA5A5; font-family: var(--font-sans); font-size: 11.5px;"><strong>Caso-limite −128:</strong> negar <code class="mono">10000000</code> retorna o próprio <code class="mono">10000000</code> (−128), porque +128 não existe em 8 bits (faixa vai até +127).</div>`;
-        }
-
-        c2NegationBox.innerHTML = `
-          Original:      <strong style="color:#FFF;">${bin}</strong> (${currentC2Val})<br />
-          1. Inverter:   <span class="text-amber">${inverted}</span><br />
-          2. Somar +1:   ${carryOut ? '<span class="text-amber">[1]</span> ' : ''}<strong class="text-green">${negBin}</strong> (${negDec})
-          ${specialNote}
-        `;
-
-        // Extensão 16 bits
-        const signBit = bits[0];
-        const extPrefix = String(signBit).repeat(8);
-        const smPrefix = signBit === 1 ? '10000000' : '00000000';
-        const absBin7 = Math.min(127, Math.abs(currentC2Val)).toString(2).padStart(8, '0');
-        c2ExtBox.innerHTML = `
-          Bit de sinal (MSB) = <strong class="${signBit ? 'text-red' : 'text-green'}">${signBit}</strong><br />
-          <strong>Compl. de Dois (16b):</strong><br />
-          <span style="color: ${signBit ? '#F87171' : '#4ADE80'}; font-weight: 800;">${extPrefix}</span> <strong style="color:#FFF;">${bin}</strong><br />
-          <span style="font-family: var(--font-sans); font-size: 11.5px; color: #71717A;">
-            Repete o bit ${signBit} oito vezes à esquerda preservando o valor ${currentC2Val}.
-            ${currentC2Val !== -128 ? `<br />(Em Sinal-Magnitude seria <code class="mono">${smPrefix} ${absBin7}</code> com zeros no meio.)` : ''}
-          </span>
-        `;
-      }
-
-      c2BitsGrid.addEventListener('click', (e) => {
-        const cell = e.target.closest('.bit-cell');
-        if (!cell) return;
-        const idx = Number(cell.dataset.c2Bit);
-        const bits = int8ToBin(currentC2Val).split('');
-        bits[idx] = bits[idx] === '1' ? '0' : '1';
-        renderC2Xray(bin8ToInt(bits.join('')));
-      });
-
-      c2Slider.addEventListener('input', () => renderC2Xray(Number(c2Slider.value)));
-      c2DecInput.addEventListener('input', () => {
-        const n = Number(c2DecInput.value);
-        if (!Number.isNaN(n) && n >= -128 && n <= 127) renderC2Xray(n);
-      });
-      document.querySelectorAll('[data-c2-preset]').forEach((btn) => {
-        btn.addEventListener('click', () => renderC2Xray(Number(btn.dataset.c2Preset)));
-      });
-      renderC2Xray(18);
-
-      // --- ABA B: Soma, Subtração, Carry vs. Overflow ---
-      const aluADec = document.getElementById('alu-a-dec');
-      const aluABin = document.getElementById('alu-a-bin');
-      const aluBDec = document.getElementById('alu-b-dec');
-      const aluBBin = document.getElementById('alu-b-bin');
-      const aluOp = document.getElementById('alu-op');
-      const errAlu = document.getElementById('err-alu');
-      const aluPrepBox = document.getElementById('alu-prep-box');
-      const aluTableBody = document.getElementById('alu-table-body');
-      const aluVerdictBox = document.getElementById('alu-verdict-box');
-
-      function computeAlu() {
-        const aVal = Number(aluADec.value);
-        const bVal = Number(aluBDec.value);
-        const op = aluOp.value;
-
-        if (
-          Number.isNaN(aVal) || Number.isNaN(bVal) ||
-          !Number.isInteger(aVal) || !Number.isInteger(bVal) ||
-          aVal < -128 || aVal > 127 || bVal < -128 || bVal > 127
-        ) {
-          errAlu.textContent = 'Os operandos A e B devem ser inteiros entre −128 e +127 (8 bits).';
-          errAlu.classList.add('visible');
-          return;
-        }
-        errAlu.classList.remove('visible');
-
-        const binA = int8ToBin(aVal);
-        const binB = int8ToBin(bVal);
-        aluABin.value = binA;
-        aluBBin.value = binB;
-
-        let effBinB = binB;
-        let effBLabel = `${bVal >= 0 ? '+' + bVal : bVal}`;
-        let specialSubNeg128 = false;
-
-        if (op === '-') {
-          const invB = binB.split('').map((x) => (x === '1' ? '0' : '1')).join('');
-          const negBInt = (parseInt(invB, 2) + 1) & 0xFF;
-          effBinB = negBInt.toString(2).padStart(8, '0');
-          const effBDec = bin8ToInt(effBinB);
-          effBLabel = `${effBDec >= 0 ? '+' + effBDec : effBDec}`;
-          if (bVal === -128) specialSubNeg128 = true;
-
-          aluPrepBox.style.display = 'block';
-          aluPrepBox.innerHTML = `
-            <strong class="text-purple">Preparação da Subtração (A − B = A + (−B)):</strong><br />
-            Subtraendo B = <strong>${binB}</strong> (${bVal}) → Inverter: <span class="text-amber">${invB}</span> → +1 = <strong class="text-green">${effBinB}</strong> (${specialSubNeg128 ? '−128! Caso-limite: +128 não cabe em 8 bits' : effBLabel})
-          `;
-        } else {
-          aluPrepBox.style.display = 'none';
-        }
-
-        // Soma bit a bit da direita (7) para esquerda (0)
-        const bitsA = binA.split('').map(Number);
-        const bitsB = effBinB.split('').map(Number);
-        const resBits = new Array(8).fill(0);
-        const carriesInto = new Array(8).fill(0); // carry entrando na coluna i
-        let carry = 0;
-
-        for (let i = 7; i >= 0; i--) {
-          carriesInto[i] = carry;
-          const sum = bitsA[i] + bitsB[i] + carry;
-          resBits[i] = sum % 2;
-          carry = sum >= 2 ? 1 : 0;
-        }
-
-        const carryOut = carry;
-        const resBin = resBits.join('');
-        const resDec = bin8ToInt(resBin);
-
-        const mathExpected = op === '+' ? aVal + bVal : aVal - bVal;
-        const signA = bitsA[0];
-        const signEffB = bitsB[0];
-        const signRes = resBits[0];
-
-        // Overflow na soma de complemento de 2 (incluindo o caso especial A - (-128) onde resultado real extrapola)
-        const overflow = specialSubNeg128
-          ? mathExpected < -128 || mathExpected > 127
-          : signA === signEffB && signRes !== signA;
-
-        // Renderiza tabela bit a bit
-        const carryCells = carriesInto.map((c) => `<td style="color:#64748B; font-size:11px;">${c}</td>`).join('');
-        const aCells = bitsA.map((b, i) => `<td style="${i === 0 ? 'color:#60A5FA; font-weight:800;' : ''}">${b}</td>`).join('');
-        const bCells = bitsB.map((b, i) => `<td style="${i === 0 ? 'color:#A78BFA; font-weight:800;' : ''}">${b}</td>`).join('');
-        const rCells = resBits.map((b, i) => `<td style="font-weight:800; ${i === 0 ? (overflow ? 'color:#F87171;' : 'color:#4ADE80;') : 'color:#FFFFFF;'}">${b}</td>`).join('');
-
-        aluTableBody.innerHTML = `
-          <tr>
-            <td style="text-align:left; color:#64748B;">Vai-um (Carry in)</td>
-            <td class="alu-carry-col">${carryOut}</td>
-            ${carryCells}
-            <td style="color:#64748B; font-size:11px;">—</td>
-          </tr>
-          <tr>
-            <td style="text-align:left; font-weight:700;">Parcela A</td>
-            <td class="alu-carry-col" style="opacity:0.35;">·</td>
-            ${aCells}
-            <td>${aVal >= 0 ? '+' + aVal : aVal}</td>
-          </tr>
-          <tr>
-            <td style="text-align:left; font-weight:700;">${op === '-' ? 'Parcela (−B)' : 'Parcela B'}</td>
-            <td class="alu-carry-col" style="opacity:0.35;">+</td>
-            ${bCells}
-            <td>${effBLabel}</td>
-          </tr>
-          <tr style="background-color: rgba(96, 165, 250, 0.08); border-top: 2px solid #475569;">
-            <td style="text-align:left; font-weight:800; color:#FFFFFF;">Resultado (8b)</td>
-            <td class="alu-carry-col" title="Descartado em 8 bits">${carryOut} <span style="font-size:9px; display:block;">descarta</span></td>
-            ${rCells}
-            <td style="font-weight:800; color:${overflow ? '#F87171' : '#4ADE80'};">${resDec >= 0 ? '+' + resDec : resDec}</td>
-          </tr>
-        `;
-
-        const signTxt = (s) => (s === 0 ? 'Positivo (0)' : 'Negativo (1)');
-        aluVerdictBox.className = `verdict-box ${overflow ? 'verdict-overflow' : 'verdict-ok'}`;
-        aluVerdictBox.innerHTML = `
-          <div style="font-size: 12.5px; line-height: 1.55;">
-            <div>
-              <strong>Sinais das parcelas efetivas:</strong> A = <span class="mono">${signTxt(signA)}</span> • ${op === '-' ? '(−B)' : 'B'} = <span class="mono">${signTxt(signEffB)}</span> → Resultado = <span class="mono">${signTxt(signRes)}</span>
-            </div>
-            <div>
-              <strong>Carry Out:</strong> <span class="mono">${carryOut}</span> (${carryOut ? 'descartado' : 'ausente'}) • <strong>Conta matemática real:</strong> <span class="mono">${aVal} ${op} (${bVal}) = ${mathExpected}</span>
-              ${overflow ? ' <em>(fora da faixa −128..+127!)</em>' : ' <em>(bate com os 8 bits!)</em>'}
-            </div>
-          </div>
-          <span class="badge ${overflow ? 'badge-red' : 'badge-green'}" style="font-size: 13px; padding: 6px 14px;">
-            ${overflow ? '⚠ OVERFLOW DETECTADO' : '✅ SEM OVERFLOW'}
-          </span>
-        `;
-      }
-
-      aluADec.addEventListener('input', computeAlu);
-      aluBDec.addEventListener('input', computeAlu);
-      aluOp.addEventListener('change', computeAlu);
-
-      aluABin.addEventListener('input', () => {
-        const s = aluABin.value.trim();
-        if (/^[01]{8}$/.test(s)) {
-          aluADec.value = bin8ToInt(s);
-          computeAlu();
-        }
-      });
-
-      aluBBin.addEventListener('input', () => {
-        const s = aluBBin.value.trim();
-        if (/^[01]{8}$/.test(s)) {
-          aluBDec.value = bin8ToInt(s);
-          computeAlu();
-        }
-      });
-
-      document.querySelectorAll('[data-alu-a]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          aluADec.value = btn.dataset.aluA;
-          aluBDec.value = btn.dataset.aluB;
-          aluOp.value = btn.dataset.aluOp;
-          computeAlu();
-        });
-      });
-      computeAlu();
-
-      /* =====================================================================
-       * 5. SEÇÃO 3 — SIMULADOR DE PONTO FLUTUANTE 32 BITS (MODELO AULA 20)
-       * ===================================================================== */
-      // Estado inicial: Exemplo da Aula (0 10010011 10100010000000000000000)
-      let fpBits = '01001001110100010000000000000000'.split('').map(Number);
-
-      const fpBitsRow = document.getElementById('fp-bits-row');
-      const fpDecInput = document.getElementById('fp-dec-input');
-      const btnFpEncode = document.getElementById('btn-fp-encode');
-      const fpNormHint = document.getElementById('fp-norm-hint');
-      const errFp = document.getElementById('err-fp');
-      const fpOutSign = document.getElementById('fp-out-sign');
-      const fpOutExp = document.getElementById('fp-out-exp');
-      const fpOutSig = document.getElementById('fp-out-sig');
-      const fpOutFinal = document.getElementById('fp-out-final');
-
-      function renderFpSimulator() {
-        fpBitsRow.innerHTML = fpBits
-          .map((b, idx) => {
-            const cls = idx === 0 ? 'fp-bit-sign' : idx <= 8 ? 'fp-bit-exp' : 'fp-bit-frac';
-            const title =
-              idx === 0
-                ? 'Bit de Sinal (0=+, 1=−)'
-                : idx <= 8
-                ? `Expoente bit ${8 - idx}`
-                : `Fração bit 2⁻${idx - 8}`;
-            return `<button type="button" class="fp-bit-btn ${cls} ${b === 1 ? 'on' : ''}" data-fp-idx="${idx}" title="${title}">${b}</button>`;
-          })
-          .join('');
-
-        const signBit = fpBits[0];
-        const expBits = fpBits.slice(1, 9).join('');
-        const fracBits = fpBits.slice(9).join('');
-
-        const storedExp = parseInt(expBits, 2);
-        const realExp = storedExp - 127;
-
-        const isAllZero = storedExp === 0 && !fracBits.includes('1');
-
-        // Calcula significando = 1 + soma de 2^-k
-        let fracSum = 0;
-        const activeNegPowers = [];
-        for (let i = 0; i < 23; i++) {
-          if (fpBits[9 + i] === 1) {
-            fracSum += Math.pow(2, -(i + 1));
-            activeNegPowers.push(`2⁻${i + 1}`);
-          }
-        }
-        const significand = isAllZero ? 0 : 1 + fracSum;
-        const value = isAllZero ? 0 : (signBit ? -1 : 1) * significand * Math.pow(2, realExp);
-
-        fpOutSign.innerHTML = signBit === 0
-          ? `<span class="text-green">0 → Positivo (+)</span>`
-          : `<span class="text-red">1 → Negativo (−)</span>`;
-
-        fpOutExp.innerHTML = `
-          Armazenado: <strong style="color:#FFF;">${expBits}₂ = ${storedExp}</strong><br />
-          Real: ${storedExp} − 127 = <strong class="text-purple">${realExp >= 0 ? '+' + realExp : realExp}</strong>
-        `;
-
-        if (isAllZero) {
-          fpOutSig.innerHTML = `Todos os bits em 0 → representa <strong>Zero (0)</strong>`;
-        } else {
-          const termsTxt = activeNegPowers.length
-            ? `1 + ${activeNegPowers.slice(0, 6).join(' + ')}${activeNegPowers.length > 6 ? ' + …' : ''}`
-            : '1 (somente bit implícito)';
-          fpOutSig.innerHTML = `
-            ${termsTxt}<br />
-            S = <strong class="text-blue">${Number(significand.toPrecision(10)).toString().replace('.', ',')}</strong>
-          `;
-        }
-
-        const signSym = signBit === 1 ? '−' : '+';
-        const sigStr = Number(significand.toPrecision(10)).toString().replace('.', ',');
-        let decDisplay = '0';
-        if (!isAllZero) {
-          if (Math.abs(value) >= 1e-4 && Math.abs(value) < 1e12) {
-            decDisplay = Number(value.toPrecision(10)).toString().replace('.', ',');
-          } else {
-            decDisplay = value.toExponential(6).replace('.', ',');
-          }
-        }
-
-        fpOutFinal.innerHTML = `
-          <span>
-            <strong>Notação Científica:</strong>
-            <span class="text-green" style="font-size: 16px; font-weight: 800;">
-              ${isAllZero ? '0' : `${signSym}${sigStr} × 2^(${realExp})`}
-            </span>
-          </span>
-          <span>
-            <strong>Decimal:</strong>
-            <span class="text-blue" style="font-size: 16px; font-weight: 800;">${decDisplay}</span>
-          </span>
-        `;
-      }
-
-      function encodeDecimalToFp(rawStr) {
-        const cleaned = String(rawStr).trim().replace(',', '.');
-        const num = Number(cleaned);
-        if (cleaned === '' || Number.isNaN(num) || !Number.isFinite(num)) {
-          errFp.textContent = 'Digite um número decimal válido (ex.: 3,75, -6,5 ou 0,5625).';
-          errFp.classList.add('visible');
-          return;
-        }
-        errFp.classList.remove('visible');
-
-        if (num === 0) {
-          fpBits = new Array(32).fill(0);
-          fpNormHint.textContent = 'Zero (0)';
-          renderFpSimulator();
-          return;
-        }
-
-        const sign = num < 0 ? 1 : 0;
-        const absVal = Math.abs(num);
-        const realExp = Math.floor(Math.log2(absVal));
-
-        if (realExp < -127 || realExp > 128) {
-          errFp.textContent = `Expoente real (${realExp}) fora da faixa da Aula 20 (−127 a +128: ${realExp < -127 ? 'Underflow' : 'Overflow'}).`;
-          errFp.classList.add('visible');
-          return;
-        }
-
-        const storedExp = realExp + 127;
-        const expStr = storedExp.toString(2).padStart(8, '0');
-
-        // Normalizado: absVal / 2^realExp está em [1, 2)
-        const norm = absVal / Math.pow(2, realExp);
-        let frac = norm - 1;
-        const fracArr = [];
-        for (let i = 0; i < 23; i++) {
-          frac *= 2;
-          if (frac >= 1 - 1e-12) {
-            fracArr.push(1);
-            frac = Math.max(0, frac - 1);
-          } else {
-            fracArr.push(0);
-          }
-        }
-
-        fpBits = [sign, ...expStr.split('').map(Number), ...fracArr];
-        const shortFrac = fracArr.join('').replace(/0+$/, '') || '0';
-        fpNormHint.textContent = `Normalizado: ${sign ? '−' : '+'}1,${shortFrac}₂ × 2^(${realExp}) • Campo exp: ${storedExp}`;
-        renderFpSimulator();
-      }
-
-      fpBitsRow.addEventListener('click', (e) => {
-        const btn = e.target.closest('.fp-bit-btn');
-        if (!btn) return;
-        const idx = Number(btn.dataset.fpIdx);
-        fpBits[idx] = fpBits[idx] === 1 ? 0 : 1;
-        fpNormHint.textContent = 'Editado manualmente nos bits';
-        errFp.classList.remove('visible');
-        renderFpSimulator();
-      });
-
-      btnFpEncode.addEventListener('click', () => encodeDecimalToFp(fpDecInput.value));
-      fpDecInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') encodeDecimalToFp(fpDecInput.value);
-      });
-
-      document.querySelectorAll('[data-fp-preset]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          errFp.classList.remove('visible');
-          const p = btn.dataset.fpPreset;
-          if (p === 'aula') {
-            fpBits = '01001001110100010000000000000000'.split('').map(Number);
-            fpDecInput.value = '1712128';
-            fpNormHint.textContent = 'Exemplo Aula 20: E = 147 − 127 = 20';
-            renderFpSimulator();
-          } else if (p === 'e1') {
-            fpBits = '01000000110100000000000000000000'.split('').map(Number);
-            fpDecInput.value = '6,5';
-            fpNormHint.textContent = 'Extra e1: E = 129 − 127 = +2 → 1,625 × 4 = 6,5';
-            renderFpSimulator();
-          } else if (p === 'e2') {
-            fpDecInput.value = '3,75';
-            encodeDecimalToFp('3.75');
-          }
-        });
-      });
-
-      // Inicializa com o Exemplo da Aula 20
-      fpNormHint.textContent = 'Exemplo Aula 20: E = 147 − 127 = 20';
-      renderFpSimulator();
-
-      /* =====================================================================
-       * 6. SEÇÃO 4 — TREINO GUIADO (MOSTRAR / OCULTAR SOLUÇÕES)
-       * ===================================================================== */
-      const exToggleBtns = document.querySelectorAll('.btn-toggle-ex');
-      const btnToggleAllEx = document.getElementById('btn-toggle-all-ex');
-      let allExOpen = false;
-
-      exToggleBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const card = btn.closest('.ex-card');
-          const sol = card.querySelector('.ex-solution');
-          const isOpen = sol.classList.toggle('open');
-          btn.textContent = isOpen ? 'Ocultar passo a passo' : 'Mostrar passo a passo';
-        });
-      });
-
-      btnToggleAllEx.addEventListener('click', () => {
-        allExOpen = !allExOpen;
-        document.querySelectorAll('.ex-card').forEach((card) => {
-          const sol = card.querySelector('.ex-solution');
-          const btn = card.querySelector('.btn-toggle-ex');
-          sol.classList.toggle('open', allExOpen);
-          btn.textContent = allExOpen ? 'Ocultar passo a passo' : 'Mostrar passo a passo';
-        });
-        btnToggleAllEx.textContent = allExOpen ? 'Ocultar todos' : 'Mostrar todos';
-      });
-    })();
-  </script>
 </body>
 </html>
