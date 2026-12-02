@@ -5,33 +5,45 @@
    ========================================================================== */
 
 :root {
-  /* superfícies */
-  --bg-main: #0A0A0B;
-  --bg-card: #121215;
-  --bg-sub: #18181B;
-  --bg-hover: #18181C;
-  --bg-deep: #0A0A0B;
+  /* Superfícies (grafite neutro levemente aquecido) */
+  --bg-main: #0F1012;
+  --bg-card: #151619;
+  --bg-sub: #1B1D21;
+  --bg-hover: #1E2025;
+  --bg-deep: #0B0C0E;
 
-  /* bordas */
-  --border: #242429;
-  --border-strong: #3F3F46;
-  --border-subtle: #27272A;
+  /* Bordas nítidas e discretas */
+  --border: #26282E;
+  --border-subtle: #2C2F36;
+  --border-strong: #3E424C;
 
-  /* texto */
-  --text-main: #F4F4F5;
-  --text-bright: #E4E4E7;
-  --text-sec: #A1A1AA;
-  --text-muted: #71717A;
+  /* Texto de alto conforto */
+  --text-main: #EDEDEA;
+  --text-bright: #E2E3DF;
+  --text-sec: #A1A5B0;
+  --text-muted: #767B87;
 
-  /* acentos dessaturados — apenas diferenciam a matéria, não dominam a tela */
-  --accent-blue: #60A5FA;
-  --accent-violet: #A78BFA;
-  --accent-green: #4ADE80;
-  --accent-amber: #FBBF24;
+  /* Acentos editoriais dessaturados (usados com parcimônia, nunca como glow) */
+  --accent-blue: #6E9CD2;
+  --accent-sky: #5FA7C8;
+  --accent-violet: #9B8AC4;
+  --accent-green: #64B887;
+  --accent-amber: #D4AE6A;
+  --accent-red: #D47878;
+  --neon-blue: var(--accent-blue);
+  --neon-purple: var(--accent-violet);
+  --neon-green: var(--accent-green);
+  --neon-amber: var(--accent-amber);
+  --neon-red: var(--accent-red);
 
-  --radius: 10px;
-  --radius-sm: 6px;
-  --radius-lg: 14px;
+  /* Geometria sóbria (sem rounded-2xl nem pílulas em tudo) */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 10px;
+
+  /* Largura padrão única em TODAS as páginas */
+  --container-max: 1120px;
+
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
@@ -135,7 +147,7 @@ body {
 
 /* --------------------------------------------------------------- wrap */
 .wrap {
-  max-width: 1180px;
+  max-width: var(--container-max);
   margin: 0 auto;
   padding: clamp(24px, 4vw, 48px) clamp(14px, 3vw, 34px) 72px;
 }
@@ -147,10 +159,9 @@ body {
 
 /* --------------------------------------------------------------- hero */
 .hero {
-  max-width: 72ch;
-  margin-left: auto;
-  margin-right: auto;
+  padding-bottom: 20px;
   margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
 }
 .hero--primary { margin-bottom: 36px; }
 .hero--secondary { margin-bottom: 20px; }
@@ -166,7 +177,7 @@ body {
 .lead {
   margin: 0;
   color: var(--text-sec);
-  max-width: 72ch;
+  max-width: 70ch;
   font-size: clamp(14px, 1.5vw, 16px);
   line-height: 1.65;
 }
@@ -529,4 +540,8 @@ h4.grp .cnt {
 @media print {
   .topbar, .foot, .tabs { display: none; }
   body { background: #fff; color: #000; }
+}
+:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
 }
