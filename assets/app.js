@@ -13,7 +13,7 @@
       nome: 'Algoritmos e Programação 1',
       desc: 'Lógica de programação, etapas de resolução de problemas, estruturas de controle, vetores, matrizes e modularização.',
       href: 'algoritmos_e_programacao_1/AP1-index.html',
-      cor: '#60A5FA',
+      cor: '#6E9CD2',
       tags: ['Algoritmos', 'Pseudocódigo', 'Matrizes', 'Sub-rotinas']
     },
     {
@@ -21,7 +21,7 @@
       nome: 'Linguagem de Programação 1',
       desc: 'Fundamentos de C++: compilação, tipos e divisão inteira, precedência, decisão, laços, arrays e passagem por referência.',
       href: 'linguagem_de_programacao_1/LGP1-index.html',
-      cor: '#38BDF8',
+      cor: '#5FA7C8',
       tags: ['C++', 'Tipos', 'Arrays', 'Funções &']
     },
     {
@@ -29,7 +29,7 @@
       nome: 'Arquitetura de Computadores — Parte 1',
       desc: 'Sistemas de numeração, complemento de dois, overflow e ponto flutuante com bias 127.',
       href: 'arquitetura_de_computadores/ATC-index-p1.html',
-      cor: '#A78BFA',
+      cor: '#9B8AC4',
       tags: ['Bases', 'Conversão', 'Complemento de 2', 'Float']
     },
     {
@@ -37,7 +37,7 @@
       nome: 'Arquitetura de Computadores — Parte 2',
       desc: 'Hierarquia de memória e cache, código de Hamming e anatomia das instruções de máquina.',
       href: 'arquitetura_de_computadores/ATC-index-p2.html',
-      cor: '#A78BFA',
+      cor: '#9B8AC4',
       tags: ['Memória', 'Cache', 'Hamming', 'Instruções']
     },
     {
@@ -45,7 +45,7 @@
       nome: 'Sistemas Operacionais — Bloco 1',
       desc: 'Escalonamento de CPU, comunicação interprocessos, mutex e as condições de Coffman.',
       href: 'Sistemas_operacionais/SO-index-p1.html',
-      cor: '#4ADE80',
+      cor: '#64B887',
       tags: ['Escalonamento', 'IPC', 'Deadlocks', 'Gantt']
     },
     {
@@ -53,7 +53,7 @@
       nome: 'Sistemas Operacionais — Bloco 2',
       desc: 'Memória virtual, paginação, sistemas de arquivos, E/S e segurança no Linux.',
       href: 'Sistemas_operacionais/SO-index-p2.html',
-      cor: '#4ADE80',
+      cor: '#64B887',
       tags: ['Memória virtual', 'E/S', 'chmod', 'Segurança']
     }
   ];

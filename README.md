@@ -59,7 +59,7 @@ Pages/                                     ← raiz do repositório no GitHub
 | `assets/style.css`             | escrito à mão                          | sim           |
 | `assets/biblioteca.js`         | gerado por `tools/gerar_biblioteca.py`  | **não**       |
 | `biblioteca/index.html`        | gerado por `tools/gerar_biblioteca.py`  | **não**       |
-| os 6 arquivos `*-index*.html`  | escritos à mão (`style.css` / CSS inline / Tailwind CDN) | sim |
+| os 6 arquivos `*-index*.html`  | escritos à mão (CSS compartilhado `assets/style.css`) | sim |
 
 Regra: se você quiser mudar uma referência ou uma sigla, edite
 `tools/gerar_biblioteca.py` e rode o gerador. Editar `assets/biblioteca.js` à
@@ -96,16 +96,12 @@ GitHub Pages não é um problema aqui — justamente porque não subimos PDFs.
 
 ## Os guias (páginas-guia)
 
-Os 6 guias são arquivos HTML organizados por disciplina:
+Todos os 6 guias seguem o mesmo padrão limpo, neutro e estático (HTML puro +
+`assets/style.css`, sem JavaScript pesado nem dependências de CDN), abrindo
+100% offline.
 
-- **CSS compartilhado (`assets/style.css`)** em `AP1-index.html` e `LGP1-index.html` — abrem offline.
-- **CSS inline** em `ATC-index-p1/p2.html` — abrem offline.
-- **Tailwind via CDN** em `SO-index-p1/p2.html` — precisam de internet para
-  o estilo (o conteúdo funciona sem).
-
-Todos os 6 têm um link **← Início** no cabeçalho, que volta ao `index.html`,
-e o subtítulo traz a disciplina por extenso (para quem chega pelo link de uma
-página isolada e não sabe o que é "SO" ou "ATC1").
+Todos têm um link **← Início** e a marca clicável no cabeçalho para voltar ao
+`index.html`, além de navegação entre tópicos e links encadeados no rodapé.
 
 ## Onde vêm as referências
 
